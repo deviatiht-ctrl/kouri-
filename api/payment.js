@@ -92,6 +92,56 @@ module.exports = async (req, res) => {
   const action = pathname.replace('/api/payment', '').replace(/^\/+/, '') || req.query?.action || (req.body && req.body.action) || 'status';
 
   try {
+    // 0. IN-APP PROXY FOR MONCASH / NATCASH EMBEDDED IFRAME
+    if (action === 'proxy' || action === 'frame') {
+      const targetUrl = req.query?.url || req.body?.url;
+      if (!targetUrl) {
+        return res.status(400).send('Target URL required for proxy');
+      }
+
+      return new Promise((resolve) => {
+        try {
+          const parsed = new URL(targetUrl);
+          const proxyReq = https.request({
+            hostname: parsed.hostname,
+            port: 443,
+            path: parsed.pathname + parsed.search,
+            method: 'GET',
+            headers: {
+              'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15',
+              'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
+            }
+          }, (proxyRes) => {
+            let html = '';
+            proxyRes.on('data', chunk => html += chunk);
+            proxyRes.on('end', () => {
+              // Strip security frame blockers and inject base tag
+              res.setHeader('Content-Type', 'text/html; charset=utf-8');
+              res.removeHeader('X-Frame-Options');
+              res.removeHeader('Content-Security-Policy');
+
+              const baseTag = `<base href="${parsed.origin}/">`;
+              const injected = html.includes('<head>') 
+                ? html.replace('<head>', `<head>${baseTag}`)
+                : `${baseTag}${html}`;
+
+              res.status(200).send(injected);
+              resolve();
+            });
+          });
+
+          proxyReq.on('error', (err) => {
+            res.status(502).send(`Proxy error: ${err.message}`);
+            resolve();
+          });
+          proxyReq.end();
+        } catch(e) {
+          res.status(400).send(`Invalid URL: ${e.message}`);
+          resolve();
+        }
+      });
+    }
+
     // 1. CREATE PAYMENT
     if (action === 'create' && req.method === 'POST') {
       const { amount, method = 'moncash', ride_id = null, user_id = null, phone = null } = req.body || {};

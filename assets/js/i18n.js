@@ -36,6 +36,8 @@ const DICTIONARY = {
     action_back: "Retounen",
     action_next: "Swivan",
     action_copy: "Kopye",
+    btn_continue_vehicles: "Kontinye nan Chwa Machin",
+    trip_code_help: "Chofè a pap ka kòmanse kous la san kòd sa a.",
 
     // Landing Page
     hero_title: "Chak deplasman ou vin pi senp, rapid e an sekirite.",
@@ -175,6 +177,8 @@ const DICTIONARY = {
     action_back: "Retour",
     action_next: "Suivant",
     action_copy: "Copier",
+    btn_continue_vehicles: "Continuer vers le choix du véhicule",
+    trip_code_help: "Le chauffeur ne pourra pas démarrer la course sans ce code.",
 
     // Landing Page
     hero_title: "Chaque trajet devient plus simple, rapide et sécurisé.",
@@ -488,6 +492,14 @@ class I18nEngine {
           el.textContent = text;
         }
       }
+    });
+
+    // Translate placeholder attributes
+    const placeholderEls = container.querySelectorAll('[data-i18n-placeholder]');
+    placeholderEls.forEach(el => {
+      const key = el.getAttribute('data-i18n-placeholder');
+      const text = this.t(key);
+      if (text) el.setAttribute('placeholder', text);
     });
 
     // Translate currency values

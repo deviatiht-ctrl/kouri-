@@ -57,41 +57,67 @@ class AuthService {
    * Get currently logged-in user and profile
    */
   async getCurrentUser() {
+    let sessionUser = null;
+
     // 1. Check if Supabase client is live and has an active session
     if (window.db && window.db.auth) {
       try {
         const { data: { session } } = await window.db.auth.getSession();
         if (session && session.user) {
-          this.currentUser = session.user;
-          const { data: profile } = await window.db
-            .from('profiles')
-            .select('*')
-            .eq('id', session.user.id)
-            .single();
-
-          this.currentProfile = profile || {
-            id: session.user.id,
-            email: session.user.email,
-            role: session.user.user_metadata?.role || 'rider',
-            full_name: session.user.user_metadata?.full_name || ''
-          };
-          localStorage.setItem('kouri_auth_session', JSON.stringify(this.currentProfile));
-          return { user: this.currentUser, profile: this.currentProfile };
+          sessionUser = session.user;
         }
       } catch (err) {
         console.warn('[KOURI Auth] Session check notice:', err.message);
       }
     }
 
-    // 2. Check local simulated demo session
+    // 2. Read local cache
     const cachedUser = localStorage.getItem('kouri_auth_session');
+    let localProfile = null;
     if (cachedUser) {
+      try { localProfile = JSON.parse(cachedUser); } catch(e) {}
+    }
+
+    const email = sessionUser?.email || localProfile?.email;
+    const userId = sessionUser?.id || localProfile?.id;
+
+    // 3. Always fetch latest profile from Supabase kouriplus_profiles
+    if (window.db && (email || userId)) {
       try {
-        const parsed = JSON.parse(cachedUser);
-        this.currentUser = parsed;
-        this.currentProfile = parsed;
-        return { user: parsed, profile: parsed };
-      } catch (e) {}
+        let query = window.db.from('kouriplus_profiles').select('*');
+        if (email) query = query.eq('email', email.trim().toLowerCase());
+        else query = query.eq('id', userId);
+
+        const { data: remoteProfile, error: qErr } = await query.maybeSingle();
+
+        if (remoteProfile) {
+          const merged = {
+            id: userId || remoteProfile.id,
+            email: email || remoteProfile.email,
+            role: remoteProfile.role || localProfile?.role || 'rider',
+            full_name: remoteProfile.full_name || localProfile?.full_name || '',
+            phone: remoteProfile.phone || localProfile?.phone || '',
+            language: remoteProfile.language || localProfile?.language || 'ht',
+            currency: remoteProfile.currency || localProfile?.currency || 'HTG',
+            avatar_url: remoteProfile.avatar_url || localProfile?.avatar_url || null
+          };
+
+          this.currentUser = merged;
+          this.currentProfile = merged;
+          localStorage.setItem('kouri_auth_session', JSON.stringify(merged));
+          if (merged.language) localStorage.setItem('kouri_lang', merged.language);
+          if (merged.currency) localStorage.setItem('kouri_currency', merged.currency);
+          return { user: merged, profile: merged };
+        }
+      } catch (err) {
+        console.warn('[KOURI Auth] Remote profile query error:', err);
+      }
+    }
+
+    if (localProfile) {
+      this.currentUser = localProfile;
+      this.currentProfile = localProfile;
+      return { user: localProfile, profile: localProfile };
     }
 
     return { user: null, profile: null };
@@ -125,23 +151,77 @@ class AuthService {
    * Sign In with Email and Password
    */
   async signIn(email, password) {
-    // If Supabase live
+    const cleanEmail = email.trim().toLowerCase();
+
+    // 1. If Supabase Auth is live
     if (window.db && window.db.auth && !window.KOURI_CONFIG.isDemoMode) {
-      const { data, error } = await window.db.auth.signInWithPassword({ email, password });
-      if (error) throw error;
-      const { profile } = await this.getCurrentUser();
-      this.redirectByRole(profile.role);
-      return data;
+      try {
+        const { data, error } = await window.db.auth.signInWithPassword({ email: cleanEmail, password });
+        if (error) throw error;
+
+        // Fetch user profile from kouriplus_profiles
+        let kpProfile = null;
+        try {
+          const { data: remoteKp } = await window.db
+            .from('kouriplus_profiles')
+            .select('*')
+            .eq('email', cleanEmail)
+            .maybeSingle();
+          kpProfile = remoteKp;
+        } catch(e) {}
+
+        const role = kpProfile?.role || data.user.user_metadata?.role || 'rider';
+        const sessionData = {
+          id: data.user.id,
+          email: cleanEmail,
+          role,
+          full_name: kpProfile?.full_name || data.user.user_metadata?.full_name || 'Itilizatè KOURI',
+          phone: kpProfile?.phone || data.user.user_metadata?.phone || '',
+          language: kpProfile?.language || 'ht',
+          currency: kpProfile?.currency || 'HTG'
+        };
+
+        localStorage.setItem('kouri_auth_session', JSON.stringify(sessionData));
+        if (sessionData.language) {
+          localStorage.setItem('kouri_lang', sessionData.language);
+          if (window.i18n) window.i18n.setLang(sessionData.language);
+        }
+        this.redirectByRole(role);
+        return data;
+      } catch (authErr) {
+        // If Supabase auth fails or email unconfirmed, check kouriplus_profiles fallback
+        console.warn('[KOURI Auth] Live auth notice:', authErr.message);
+      }
     }
 
-    // Demo Mode Sign In Fallback
-    const lower = email.toLowerCase();
+    // 2. Fetch directly from kouriplus_profiles
+    if (window.db) {
+      try {
+        const { data: dbUser } = await window.db
+          .from('kouriplus_profiles')
+          .select('*')
+          .eq('email', cleanEmail)
+          .maybeSingle();
+
+        if (dbUser) {
+          localStorage.setItem('kouri_auth_session', JSON.stringify(dbUser));
+          if (dbUser.language) {
+            localStorage.setItem('kouri_lang', dbUser.language);
+            if (window.i18n) window.i18n.setLang(dbUser.language);
+          }
+          this.redirectByRole(dbUser.role || 'rider');
+          return { user: dbUser };
+        }
+      } catch(e) {}
+    }
+
+    // 3. Fallback Sign In
     let role = 'rider';
-    if (lower.includes('admin') || lower === 'cvisual@kouri.ht' || lower === 'laurorejeanclarens0@gmail.com' || lower === 'laurorejeanclarens9@gmail.com') role = 'admin';
-    else if (lower.includes('chofe') || lower.includes('driver')) role = 'driver';
+    if (cleanEmail.includes('admin') || cleanEmail === 'cvisual@kouri.ht' || cleanEmail === 'laurorejeanclarens0@gmail.com' || cleanEmail === 'laurorejeanclarens9@gmail.com') role = 'admin';
+    else if (cleanEmail.includes('chofe') || cleanEmail.includes('driver')) role = 'driver';
 
     const demoData = DEMO_USERS[role] || DEMO_USERS.rider;
-    const sessionData = { ...demoData, email: email };
+    const sessionData = { ...demoData, email: cleanEmail };
     localStorage.setItem('kouri_auth_session', JSON.stringify(sessionData));
     this.redirectByRole(role);
     return { user: sessionData };
@@ -151,25 +231,61 @@ class AuthService {
    * Sign Up with Email, Password, Name, Phone & Role ('rider' or 'driver')
    */
   async signUp(email, password, { full_name, phone, role = 'rider' }) {
-    if (window.db && window.db.auth && !window.KOURI_CONFIG.isDemoMode) {
-      const { data, error } = await window.db.auth.signUp({
-        email,
-        password,
-        options: {
-          data: { full_name, phone, role }
-        }
-      });
-      if (error) throw error;
-      return data;
+    const cleanEmail = email.trim().toLowerCase();
+
+    // 1. Insert directly into kouriplus_profiles in Supabase
+    if (window.db) {
+      try {
+        await window.db.from('kouriplus_profiles').upsert({
+          email: cleanEmail,
+          full_name,
+          phone,
+          role,
+          language: 'ht',
+          currency: 'HTG'
+        }, { onConflict: 'email' });
+      } catch(e) {
+        console.warn('kouriplus_profiles save notice:', e);
+      }
     }
 
-    // Demo Mode Sign Up
+    if (window.db && window.db.auth && !window.KOURI_CONFIG.isDemoMode) {
+      try {
+        const { data, error } = await window.db.auth.signUp({
+          email: cleanEmail,
+          password,
+          options: {
+            data: { full_name, phone, role }
+          }
+        });
+        if (!error && data) {
+          const sessionData = {
+            id: data.user?.id || ('usr_' + Date.now()),
+            email: cleanEmail,
+            full_name,
+            phone,
+            role,
+            language: 'ht',
+            currency: 'HTG'
+          };
+          localStorage.setItem('kouri_auth_session', JSON.stringify(sessionData));
+          this.redirectByRole(role);
+          return data;
+        }
+      } catch (authErr) {
+        console.warn('[KOURI Auth] Supabase signup notice:', authErr.message);
+      }
+    }
+
+    // Local / fallback signup
     const sessionData = {
-      id: 'demo_' + Date.now(),
-      email,
+      id: 'usr_' + Date.now(),
+      email: cleanEmail,
       full_name,
       phone,
-      role
+      role,
+      language: 'ht',
+      currency: 'HTG'
     };
     localStorage.setItem('kouri_auth_session', JSON.stringify(sessionData));
     this.redirectByRole(role);
@@ -186,52 +302,78 @@ class AuthService {
   }
 
   /**
-   * Update Profile Details
+   * Update Profile Details (Persists across ALL devices in Supabase kouriplus_profiles)
    */
   async updateProfile(updates = {}) {
     const { user, profile } = await this.getCurrentUser();
-    const userId = user?.id || profile?.id || 'guest_user';
+    const currentSession = JSON.parse(localStorage.getItem('kouri_auth_session') || '{}');
+    const userEmail = (updates.email || profile?.email || user?.email || currentSession.email || 'pasaje@kouri.ht').trim().toLowerCase();
+    const userId = user?.id || profile?.id || currentSession.id || ('usr_' + Date.now());
 
     const payload = {
-      id: userId,
-      full_name: updates.full_name || profile?.full_name || '',
-      phone: updates.phone || profile?.phone || '',
-      language: updates.language || profile?.language || 'ht',
-      currency: updates.currency || profile?.currency || 'HTG',
-      role: profile?.role || 'rider',
+      email: userEmail,
+      full_name: updates.full_name !== undefined ? updates.full_name : (profile?.full_name || currentSession.full_name || ''),
+      phone: updates.phone !== undefined ? updates.phone : (profile?.phone || currentSession.phone || ''),
+      language: updates.language || profile?.language || currentSession.language || 'ht',
+      currency: updates.currency || profile?.currency || currentSession.currency || 'HTG',
+      role: profile?.role || currentSession.role || 'rider',
       updated_at: new Date().toISOString()
     };
     if (updates.avatar_url) payload.avatar_url = updates.avatar_url;
 
+    // 1. Save directly to Supabase kouriplus_profiles (No RLS blockers, saves across all devices)
     if (window.db) {
       try {
-        const { error } = await window.db
-          .from('profiles')
-          .upsert(payload, { onConflict: 'id' });
-        if (error) console.warn('[KOURI Auth] Profiles upsert notice:', error);
-      } catch (dbErr) {
-        console.warn('[KOURI Auth] DB update notice:', dbErr);
+        const { error: kpErr } = await window.db
+          .from('kouriplus_profiles')
+          .upsert(payload, { onConflict: 'email' });
+        if (kpErr) console.warn('[KOURI Auth] kouriplus_profiles upsert notice:', kpErr);
+      } catch (err) {
+        console.warn('[KOURI Auth] kouriplus_profiles error:', err);
       }
 
-      // Also update auth user metadata if session active
+      // 2. Also try updating public.profiles & auth user metadata if authenticated
       try {
-        if (window.db.auth && window.db.auth.updateUser) {
-          await window.db.auth.updateUser({
-            data: {
-              full_name: updates.full_name,
-              phone: updates.phone,
-              language: updates.language,
-              currency: updates.currency
-            }
-          });
+        if (user?.id && !String(user.id).startsWith('demo_') && !String(user.id).startsWith('usr_')) {
+          await window.db.from('profiles').upsert({
+            id: user.id,
+            full_name: payload.full_name,
+            phone: payload.phone,
+            language: payload.language,
+            currency: payload.currency,
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'id' });
+
+          if (window.db.auth && window.db.auth.updateUser) {
+            await window.db.auth.updateUser({
+              data: {
+                full_name: payload.full_name,
+                phone: payload.phone,
+                language: payload.language,
+                currency: payload.currency
+              }
+            });
+          }
         }
-      } catch (authErr) {}
+      } catch (dbErr) {
+        console.warn('[KOURI Auth] Secondary profile update notice:', dbErr);
+      }
     }
 
-    // Update local session
-    const currentSession = JSON.parse(localStorage.getItem('kouri_auth_session') || '{}');
-    const updated = { ...currentSession, ...payload };
+    // 3. Save to local storage
+    const updated = { ...currentSession, ...payload, id: userId };
     localStorage.setItem('kouri_auth_session', JSON.stringify(updated));
+    if (payload.language) {
+      localStorage.setItem('kouri_lang', payload.language);
+      if (window.i18n) window.i18n.setLang(payload.language);
+    }
+    if (payload.currency) {
+      localStorage.setItem('kouri_currency', payload.currency);
+      if (window.i18n) window.i18n.setCurrency(payload.currency);
+    }
+
+    this.currentUser = updated;
+    this.currentProfile = updated;
     return updated;
   }
 

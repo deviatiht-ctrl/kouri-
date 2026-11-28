@@ -147,9 +147,11 @@ class NavigationBar {
     navPlaceholder.innerHTML = `
       <div class="navbar-desktop-wrapper">
         <header class="navbar-pill">
-          <a href="/" class="navbar-brand" style="text-decoration:none; display:flex; align-items:center;">
-            <img src="/assets/img/logo-placeholder.svg" alt="KOURI +" style="height:34px; width:auto;">
-          </a>
+          <div data-kouri-logo data-logo-height="34" class="navbar-brand">
+            <a href="/" style="display:flex; align-items:center; text-decoration:none;">
+              <img src="/assets/logo.jfif" alt="KOURI +" style="height:34px; width:34px; border-radius:50%; object-fit:cover;">
+            </a>
+          </div>
           <nav class="navbar-links">
             ${links}
           </nav>

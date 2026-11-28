@@ -6,9 +6,9 @@
  * ======================================================================
  */
 
-const DEFAULT_LOGO_URL = '/assets/img/logo.svg';
-const DEFAULT_ICON_URL = '/assets/img/icon.svg';
-const DEFAULT_CIRCLE_LOGO_URL = '/assets/img/logo-circle.svg';
+const DEFAULT_LOGO_URL = '/assets/logo.jfif';
+const DEFAULT_ICON_URL = '/assets/logo.jfif';
+const DEFAULT_CIRCLE_LOGO_URL = '/assets/logo.jfif';
 
 class LogoComponent {
   constructor() {
@@ -85,26 +85,31 @@ class LogoComponent {
 
   renderLogoHTML(options = {}) {
     const { variant = 'full', height = 36, className = '', linkToHome = true } = options;
-    let url = this.getLogoUrl();
-    let isRound = false;
-
-    if (variant === 'icon') {
-      url = this.getIconUrl();
-      isRound = true;
-    } else if (variant === 'circle' || variant === 'round') {
-      url = DEFAULT_CIRCLE_LOGO_URL;
-      isRound = true;
-    }
-
+    const url = (variant === 'icon' || variant === 'circle' || variant === 'round') ? this.getIconUrl() : this.getLogoUrl();
     const appName = (this.cachedSettings && this.cachedSettings.app_name) || 'KOURI +';
-    const roundStyle = isRound ? 'border-radius:50%; aspect-ratio:1/1; object-fit:cover;' : '';
 
-    const imgTag = `<img src="${url}" alt="${appName}" class="kouri-logo-img ${className}" style="height:${height}px; width:auto; ${roundStyle} display:block;" onerror="this.onerror=null;this.src='${DEFAULT_LOGO_URL}';">`;
-    
-    if (linkToHome) {
-      return `<a href="/" class="kouri-logo-link" style="display:inline-flex; align-items:center; text-decoration:none;">${imgTag}</a>`;
+    // Round circular styling for the logo image from assets/logo.jfif
+    const roundImgTag = `<img src="${url}" alt="${appName}" class="kouri-logo-img ${className}" style="height:${height}px; width:${height}px; min-width:${height}px; border-radius:50%; aspect-ratio:1/1; object-fit:cover; display:inline-block; vertical-align:middle; border:1.5px solid rgba(11,15,26,0.1); box-shadow:0 1px 3px rgba(0,0,0,0.08);" onerror="this.onerror=null;this.src='/assets/logo.png';">`;
+
+    let content = '';
+    if (variant === 'icon' || variant === 'circle' || variant === 'round') {
+      content = roundImgTag;
+    } else {
+      // Full lockup: Round circle emblem + bold 'KOURI' wordmark + '+' badge
+      content = `
+        <div style="display:inline-flex; align-items:center; gap:8px;">
+          ${roundImgTag}
+          <span style="font-family:'Plus Jakarta Sans','Inter',sans-serif; font-size:${Math.max(16, height * 0.55)}px; font-weight:800; letter-spacing:-0.5px; color:var(--ink, #0B0F1A); line-height:1;">
+            KOURI <span style="display:inline-flex; align-items:center; justify-content:center; background:#2563EB; color:#FFFFFF; width:${Math.max(16, height * 0.48)}px; height:${Math.max(16, height * 0.48)}px; border-radius:6px; font-size:${Math.max(11, height * 0.35)}px; font-weight:900; vertical-align:middle; margin-left:2px;">+</span>
+          </span>
+        </div>
+      `;
     }
-    return imgTag;
+
+    if (linkToHome) {
+      return `<a href="/" class="kouri-logo-link" style="display:inline-flex; align-items:center; text-decoration:none;">${content}</a>`;
+    }
+    return content;
   }
 
   renderAll(container = document) {

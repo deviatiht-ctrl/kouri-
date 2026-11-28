@@ -29,8 +29,8 @@
         <a href="/pages/rider/home.html" class="btn btn-ghost btn-sm" style="width:38px; height:38px; padding:0; border-radius:50%; display:flex; align-items:center; justify-content:center; border:1px solid var(--border);" title="Retounen">
           <i data-lucide="arrow-left" style="width:18px; height:18px;"></i>
         </a>
-        <div data-kouri-logo data-logo-height="24">
-          <img src="/assets/img/logo-placeholder.svg" alt="KOURI" style="height:24px;">
+        <div data-kouri-logo data-logo-height="28">
+          <img src="/assets/logo.jfif" alt="KOURI +" style="height:28px; width:28px; border-radius:50%; object-fit:cover;">
         </div>
       </div>
       <div>
@@ -147,8 +147,42 @@
   <script src="/assets/js/auth.js"></script>
 
   <script>
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', async () => {
       if (window.lucide) window.lucide.createIcons();
+
+      const langSelect = document.getElementById('setting-lang');
+      const curSelect = document.getElementById('setting-currency');
+
+      // Get current settings
+      const currentLang = localStorage.getItem('kouri_lang') || (window.i18n && window.i18n.getLang()) || 'ht';
+      const currentCur = localStorage.getItem('kouri_currency') || (window.i18n && window.i18n.getCurrency()) || 'HTG';
+
+      if (langSelect) langSelect.value = currentLang;
+      if (curSelect) curSelect.value = currentCur;
+
+      // Handle language change
+      langSelect?.addEventListener('change', async (e) => {
+        const newLang = e.target.value;
+        if (window.i18n) window.i18n.setLang(newLang);
+        localStorage.setItem('kouri_lang', newLang);
+        try {
+          await window.authService.updateProfile({ language: newLang });
+        } catch(err) {}
+
+        const msg = newLang === 'fr' ? 'Langue changée en Français.' : (newLang === 'en' ? 'Language switched to English.' : 'Lang chanje an Kreyòl Ayisyen.');
+        showToast('success', newLang === 'fr' ? 'Langue' : 'Lang', msg);
+      });
+
+      // Handle currency change
+      curSelect?.addEventListener('change', async (e) => {
+        const newCur = e.target.value;
+        if (window.i18n) window.i18n.setCurrency(newCur);
+        localStorage.setItem('kouri_currency', newCur);
+        try {
+          await window.authService.updateProfile({ currency: newCur });
+        } catch(err) {}
+        showToast('success', 'Lajan', `Lajan prensipal chanje an ${newCur}.`);
+      });
 
       document.getElementById('btn-settings-logout')?.addEventListener('click', async () => {
         await window.authService.signOut();

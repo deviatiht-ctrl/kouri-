@@ -114,8 +114,8 @@
         <!-- App Brand Header (Desktop and Mobile) with Wallet, Trips, and Menu -->
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border);">
           <a href="/index.html" style="display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink);">
-            <div data-kouri-logo data-logo-height="26">
-              <img src="/assets/img/logo-placeholder.svg" alt="KOURI" style="height:26px;">
+            <div data-kouri-logo data-logo-height="28">
+              <img src="/assets/logo.jfif" alt="KOURI +" style="height:28px; width:28px; border-radius:50%; object-fit:cover;">
             </div>
           </a>
           <div style="display: flex; align-items: center; gap: 6px;">
@@ -149,14 +149,14 @@
             <div class="form-group" style="margin-bottom:8px; position:relative;">
               <div class="input-with-icon">
                 <i data-lucide="circle-dot" class="input-icon" style="color:var(--ink);"></i>
-                <input type="text" id="input-pickup" class="form-input" placeholder="Kote pou pran w lan" value="Aéroport Toussaint Louverture" autocomplete="off">
+                <input type="text" id="input-pickup" class="form-input" placeholder="Kote pou pran w lan" data-i18n-placeholder="pickup_location" value="Aéroport Toussaint Louverture" autocomplete="off">
               </div>
               <div id="pickup-autocomplete-list" class="autocomplete-dropdown" style="display:none;"></div>
             </div>
             <div class="form-group" style="margin-bottom:0; position:relative;">
               <div class="input-with-icon">
                 <i data-lucide="square" class="input-icon" style="color:var(--accent);"></i>
-                <input type="text" id="input-destination" class="form-input" placeholder="Destinasyon ou" value="Place Saint-Pierre, Pétion-Ville" autocomplete="off">
+                <input type="text" id="input-destination" class="form-input" placeholder="Destinasyon ou" data-i18n-placeholder="destination_location" value="Place Saint-Pierre, Pétion-Ville" autocomplete="off">
               </div>
               <div id="dest-autocomplete-list" class="autocomplete-dropdown" style="display:none;"></div>
             </div>
@@ -191,7 +191,7 @@
           </div>
 
           <button type="button" id="btn-show-categories" class="btn btn-primary btn-block btn-lg">
-            <span>Kontinye nan Chwa Machin</span>
+            <span data-i18n="btn_continue_vehicles">Kontinye nan Chwa Machin</span>
             <i data-lucide="arrow-right"></i>
           </button>
         </div>
@@ -200,7 +200,7 @@
         <div id="step-categories" class="step-panel" style="display:none;">
           <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
             <button type="button" id="btn-back-to-location" class="btn btn-ghost btn-sm" style="padding:0;">
-              <i data-lucide="arrow-left"></i> Retounen
+              <i data-lucide="arrow-left"></i> <span data-i18n="action_back">Retounen</span>
             </button>
             <div id="trip-metrics-badge" class="badge badge-accent">
               <span id="trip-distance-val">8.4 km</span> • <span id="trip-duration-val">22 min</span>
@@ -344,7 +344,7 @@
             <div style="font-size:2rem; font-weight:800; letter-spacing:4px; font-family:var(--font-heading); color:var(--ink);" id="rider-trip-code">
               582 914
             </div>
-            <div style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;">
+            <div style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;" data-i18n="trip_code_help">
               Chofè a pap ka kòmanse kous la san kòd sa a.
             </div>
           </div>
@@ -417,8 +417,8 @@
       
       <!-- Drawer Top Bar -->
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
-        <div data-kouri-logo data-logo-height="24">
-          <img src="/assets/img/logo-placeholder.svg" alt="KOURI" style="height:24px;">
+        <div data-kouri-logo data-logo-height="28">
+          <img src="/assets/logo.jfif" alt="KOURI +" style="height:28px; width:28px; border-radius:50%; object-fit:cover;">
         </div>
         <button type="button" id="btn-close-user-menu" class="btn btn-ghost btn-sm" style="width:32px; height:32px; padding:0; border-radius:50%; display:flex; align-items:center; justify-content:center;">
           <i data-lucide="x" style="width:18px; height:18px;"></i>
@@ -439,23 +439,23 @@
       <div style="display:flex; flex-direction:column; gap:6px; flex:1;">
         <a href="/pages/account/wallet.html" class="btn btn-ghost btn-lg" style="justify-content:flex-start; padding:12px 14px; border-radius:var(--radius-md); font-weight:600;">
           <i data-lucide="wallet" style="color:var(--accent);"></i>
-          <span style="flex:1; text-align:left;">Bous Mwen</span>
+          <span style="flex:1; text-align:left;" data-i18n="nav_wallet">Bous Mwen</span>
           <span class="badge badge-primary">1,250 G</span>
         </a>
 
         <a href="/pages/account/trips.html" class="btn btn-ghost btn-lg" style="justify-content:flex-start; padding:12px 14px; border-radius:var(--radius-md); font-weight:600;">
           <i data-lucide="clock" style="color:var(--ink);"></i>
-          <span style="flex:1; text-align:left;">Kous Mwen</span>
+          <span style="flex:1; text-align:left;" data-i18n="nav_trips">Kous Mwen</span>
         </a>
 
         <a href="/pages/account/profile.html" class="btn btn-ghost btn-lg" style="justify-content:flex-start; padding:12px 14px; border-radius:var(--radius-md); font-weight:600;">
           <i data-lucide="user" style="color:var(--ink);"></i>
-          <span style="flex:1; text-align:left;">Pwofil Mwen</span>
+          <span style="flex:1; text-align:left;" data-i18n="nav_account">Pwofil Mwen</span>
         </a>
 
         <a href="/pages/account/settings.html" class="btn btn-ghost btn-lg" style="justify-content:flex-start; padding:12px 14px; border-radius:var(--radius-md); font-weight:600;">
           <i data-lucide="settings" style="color:var(--ink);"></i>
-          <span style="flex:1; text-align:left;">Paramèt</span>
+          <span style="flex:1; text-align:left;" data-i18n="admin_settings">Paramèt</span>
         </a>
 
         <a href="https://wa.me/50956164468" target="_blank" class="btn btn-ghost btn-lg" style="justify-content:flex-start; padding:12px 14px; border-radius:var(--radius-md); font-weight:600;">
@@ -468,7 +468,7 @@
       <div style="border-top:1px solid var(--border); padding-top:16px; margin-top:20px; display:flex; flex-direction:column; gap:8px;">
         <button type="button" id="btn-drawer-logout" class="btn btn-outline btn-block" style="justify-content:center;">
           <i data-lucide="log-out"></i>
-          <span>Dekonekte</span>
+          <span data-i18n="nav_logout">Dekonekte</span>
         </button>
 
         <button type="button" id="btn-drawer-delete" class="btn btn-danger btn-block" style="justify-content:center; background:rgba(220, 38, 38, 0.08); color:var(--danger); border-color:transparent;">
@@ -532,6 +532,14 @@
     // 2. Initialize Draggable Bottom Sheet
     const sheet = new BottomSheet('rider-sheet');
     window.riderSheet = sheet;
+
+    // Apply language translation
+    if (window.i18n) {
+      window.i18n.translateDOM();
+    }
+    window.addEventListener('kouri:language-changed', () => {
+      if (window.i18n) window.i18n.translateDOM();
+    });
 
     // Coords [lng, lat]
     let pickupCoord = [-72.2926, 18.5796]; // Mais Gâté Airport

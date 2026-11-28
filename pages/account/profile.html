@@ -29,8 +29,8 @@
         <a href="/pages/rider/home.html" class="btn btn-ghost btn-sm" style="width:38px; height:38px; padding:0; border-radius:50%; display:flex; align-items:center; justify-content:center; border:1px solid var(--border);" title="Retounen">
           <i data-lucide="arrow-left" style="width:18px; height:18px;"></i>
         </a>
-        <div data-kouri-logo data-logo-height="24">
-          <img src="/assets/img/logo-placeholder.svg" alt="KOURI" style="height:24px;">
+        <div data-kouri-logo data-logo-height="28">
+          <img src="/assets/logo.jfif" alt="KOURI +" style="height:28px; width:28px; border-radius:50%; object-fit:cover;">
         </div>
       </div>
       <div style="display:flex; align-items:center; gap:10px;">
@@ -195,8 +195,10 @@
       document.getElementById('profile-role-badge').textContent = (profile.role === 'driver') ? 'Chofè' : (profile.role === 'admin' ? 'Admin' : 'Pasaje');
       document.getElementById('header-wallet-bal').textContent = '1,250 HTG';
 
-      if (profile.language) document.getElementById('profile-lang').value = profile.language;
-      if (profile.currency) document.getElementById('profile-currency').value = profile.currency;
+      const currentLang = profile.language || localStorage.getItem('kouri_lang') || 'ht';
+      const currentCur = profile.currency || localStorage.getItem('kouri_currency') || 'HTG';
+      if (document.getElementById('profile-lang')) document.getElementById('profile-lang').value = currentLang;
+      if (document.getElementById('profile-currency')) document.getElementById('profile-currency').value = currentCur;
 
       // Handle Save
       document.getElementById('form-edit-profile').addEventListener('submit', async (e) => {
@@ -207,8 +209,14 @@
         const currency = document.getElementById('profile-currency').value;
 
         try {
+          if (window.i18n) window.i18n.setLang(language);
+          localStorage.setItem('kouri_lang', language);
+          if (window.i18n) window.i18n.setCurrency(currency);
+          localStorage.setItem('kouri_currency', currency);
+
           await window.authService.updateProfile({ full_name, phone, language, currency });
-          showToast('success', 'Pwofil Mete Ajou', 'Enfòmasyon ou yo anrejistre avèk siksè.');
+          const successMsg = language === 'fr' ? 'Profil mis à jour avec succès.' : 'Enfòmasyon ou yo anrejistre avèk siksè.';
+          showToast('success', language === 'fr' ? 'Profil' : 'Pwofil Mete Ajou', successMsg);
           document.getElementById('profile-display-name').textContent = full_name;
         } catch (err) {
           showToast('error', 'Erè', err.message);
