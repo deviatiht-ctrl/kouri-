@@ -9,7 +9,7 @@
  * ======================================================================
  */
 
-const CACHE_VERSION = 'kouri-v2.6-' + Date.now();
+const CACHE_VERSION = 'kouri-v3.0';
 const CACHE_NAME_SHELL = 'kouri-shell-' + CACHE_VERSION;
 const CACHE_NAME_TILES = 'kouri-map-tiles-v1';
 const MAX_TILE_CACHE_ITEMS = 800;
@@ -24,9 +24,8 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) => {
       return Promise.all(
         keys.map((key) => {
-          // Delete old shell versions immediately so users never see stale cache
+          // Delete all old shell caches immediately so users never see stale cache
           if (key.startsWith('kouri-shell-') && key !== CACHE_NAME_SHELL) {
-            console.log('[KOURI SW] Pruning old cache:', key);
             return caches.delete(key);
           }
         })
@@ -39,8 +38,8 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   const url = new URL(req.url);
 
-  // Ignore non-GET requests (POST, PUT, DELETE bypass SW)
-  if (req.method !== 'GET') return;
+  // Ignore non-GET requests and never intercept /api/ endpoints
+  if (req.method !== 'GET' || url.pathname.startsWith('/api/')) return;
 
   // 1. Map Tiles (OpenFreeMap, Esri, OSM, Terrarium) -> Cache-First
   if (
@@ -69,11 +68,10 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. HTML Navigation Requests -> STRICT Network-First with Offline Fallback
-  // This solves the Ctrl+Shift+R cache issue completely: online users ALWAYS get latest HTML!
+  // 2. HTML Navigation Requests -> STRICT Network-First (no-cache) with Offline Fallback
   if (req.mode === 'navigate' || req.headers.get('accept')?.includes('text/html')) {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-cache' })
         .then((networkRes) => {
           if (networkRes.status === 200) {
             const copy = networkRes.clone();
@@ -82,7 +80,6 @@ self.addEventListener('fetch', (event) => {
           return networkRes;
         })
         .catch(async () => {
-          console.log('[KOURI SW] Offline navigation, falling back to cache:', req.url);
           const cached = await caches.match(req);
           if (cached) return cached;
           return caches.match('/pages/rider/home.html') || caches.match('/index.html');
@@ -91,7 +88,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 3. API / External Endpoints -> Network-First
+  // 3. API / External Endpoints -> Direct Network
   if (
     url.pathname.includes('/rest/v1/') ||
     url.pathname.includes('/auth/v1/') ||
@@ -102,19 +99,25 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 4. CSS, JS, Images, Fonts -> Stale-While-Revalidate
-  // Fast local response, but updates cache immediately in background
-  event.respondWith(
-    caches.match(req).then((cached) => {
-      const fetchPromise = fetch(req).then((networkRes) => {
-        if (networkRes.status === 200) {
-          caches.open(CACHE_NAME_SHELL).then((cache) => cache.put(req, networkRes.clone()));
-        }
-        return networkRes;
-      }).catch(() => cached);
+  // 4. Same-origin CSS, JS, Images -> Network-First (no-cache) so Ctrl+Shift+R is NEVER needed
+  if (url.origin === self.location.origin) {
+    event.respondWith(
+      fetch(req, { cache: 'no-cache' })
+        .then((networkRes) => {
+          if (networkRes.status === 200) {
+            const copy = networkRes.clone();
+            caches.open(CACHE_NAME_SHELL).then((cache) => cache.put(req, copy));
+          }
+          return networkRes;
+        })
+        .catch(() => caches.match(req))
+    );
+    return;
+  }
 
-      return cached || fetchPromise;
-    })
+  // 5. External CDN fonts/icons -> Cache-First with network fallback
+  event.respondWith(
+    caches.match(req).then((cached) => cached || fetch(req))
   );
 });
 
