@@ -34,20 +34,23 @@
   border-top: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  transition: transform var(--transition-bounce), height var(--transition-bounce);
-  max-height: 94dvh;
-  touch-action: none; /* Controlled via touch listeners */
+  transition: height 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  height: 64dvh;
+  max-height: 92dvh;
+  min-height: 180px;
 }
 
 /* Drag handle bar */
 .sheet-handle-wrapper {
   width: 100%;
-  padding: 12px 0 6px 0;
+  padding: 12px 0 8px 0;
   display: flex;
   justify-content: center;
   align-items: center;
   cursor: grab;
   user-select: none;
+  touch-action: none;
+  flex-shrink: 0;
 }
 
 .sheet-handle-bar {
@@ -64,24 +67,26 @@
 
 /* Scrollable Sheet Content */
 .sheet-content {
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 12px 20px calc(80px + env(safe-area-inset-bottom, 12px)) 20px;
+  touch-action: pan-y;
+  padding: 8px 18px calc(92px + env(safe-area-inset-bottom, 12px)) 18px;
   -webkit-overflow-scrolling: touch;
 }
 
-/* Snap State Classes (Mobile) */
+/* Snap State Classes (Mobile) — height-based so bottom buttons are NEVER pushed off-screen */
 .bottom-sheet.snap-peek {
-  transform: translateY(calc(100% - 160px));
+  height: 190px;
 }
 
 .bottom-sheet.snap-half {
-  transform: translateY(calc(100% - 48dvh));
+  height: 64dvh;
 }
 
 .bottom-sheet.snap-full {
-  transform: translateY(calc(100% - 88dvh));
+  height: 90dvh;
 }
 
 /* Desktop Transformation: converts bottom sheet to left side panel (420px) */

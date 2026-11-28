@@ -41,11 +41,11 @@
     </div>
   </header>
 
-  <main style="flex:1; padding:32px 0 60px 0;">
+  <main style="flex:1; padding:24px 0 96px 0;">
     <div class="container" style="max-width:680px;">
       
       <!-- Nav Tabs -->
-      <div style="display:flex; gap:8px; border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:28px; overflow-x:auto;">
+      <div class="account-tabs">
         <a href="/pages/account/profile.html" class="btn btn-ghost btn-sm btn-pill">
           <i data-lucide="user" style="width:15px; height:15px;"></i> <span data-i18n="nav_account">Pwofil</span>
         </a>
@@ -140,11 +140,14 @@
     </div>
   </div>
 
+  <div id="kouri-mobile-nav"></div>
+
   <script src="/assets/js/supabase.js"></script>
   <script src="/assets/js/i18n.js"></script>
   <script src="/assets/js/components/toast.js"></script>
   <script src="/assets/js/components/logo.js"></script>
   <script src="/assets/js/auth.js"></script>
+  <script src="/assets/js/navbar.js"></script>
 
   <script>
     document.addEventListener('DOMContentLoaded', async () => {

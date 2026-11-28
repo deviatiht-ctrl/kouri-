@@ -62,11 +62,11 @@
   </header>
 
   <!-- Main Wallet Content -->
-  <main style="flex:1; padding:32px 0 60px 0;">
+  <main style="flex:1; padding:24px 0 96px 0;">
     <div class="container" style="max-width:680px;">
       
       <!-- Nav Tabs -->
-      <div style="display:flex; gap:8px; border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:28px; overflow-x:auto;">
+      <div class="account-tabs">
         <a href="/pages/account/profile.html" class="btn btn-ghost btn-sm btn-pill">
           <i data-lucide="user" style="width:15px; height:15px;"></i> Pwofil
         </a>
@@ -96,7 +96,7 @@
           ≈ $0.00 USD (To: 132.00)
         </div>
 
-        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <div class="wallet-actions-row">
           <button type="button" id="btn-open-topup" class="btn btn-primary btn-pill" style="background:#FFFFFF; color:var(--ink);">
             <i data-lucide="plus-circle" style="width:16px; height:16px; color:var(--accent);"></i>
             <span>Rechaje Bous la</span>
@@ -152,12 +152,15 @@
     </div>
   </main>
 
+  <div id="kouri-mobile-nav"></div>
+
   <script src="/assets/js/supabase.js"></script>
   <script src="/assets/js/i18n.js"></script>
   <script src="/assets/js/components/toast.js"></script>
   <script src="/assets/js/components/logo.js"></script>
   <script src="/assets/js/components/payment-modal.js"></script>
   <script src="/assets/js/auth.js"></script>
+  <script src="/assets/js/navbar.js"></script>
 
   <script>
     document.addEventListener('DOMContentLoaded', async () => {

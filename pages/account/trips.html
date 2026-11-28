@@ -41,11 +41,11 @@
     </div>
   </header>
 
-  <main style="flex:1; padding:32px 0 60px 0;">
+  <main style="flex:1; padding:24px 0 96px 0;">
     <div class="container" style="max-width:680px;">
       
       <!-- Nav Tabs -->
-      <div style="display:flex; gap:8px; border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:28px; overflow-x:auto;">
+      <div class="account-tabs">
         <a href="/pages/account/profile.html" class="btn btn-ghost btn-sm btn-pill">
           <i data-lucide="user" style="width:15px; height:15px;"></i> Pwofil
         </a>
@@ -60,7 +60,7 @@
         </a>
       </div>
 
-      <div style="margin-bottom:24px; display:flex; justify-content:space-between; align-items:center;">
+      <div style="margin-bottom:24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
         <div>
           <h1 style="font-size:1.8rem; margin-bottom:4px;">Istwa Kous Ou yo</h1>
           <p style="color:var(--text-muted); font-size:0.95rem;">Tout vwayaj ou te fè ak KOURI.</p>
@@ -134,10 +134,13 @@
     </div>
   </main>
 
+  <div id="kouri-mobile-nav"></div>
+
   <script src="/assets/js/supabase.js"></script>
   <script src="/assets/js/i18n.js"></script>
   <script src="/assets/js/components/logo.js"></script>
   <script src="/assets/js/auth.js"></script>
+  <script src="/assets/js/navbar.js"></script>
 
   <script>
     document.addEventListener('DOMContentLoaded', () => {

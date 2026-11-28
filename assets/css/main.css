@@ -574,6 +574,58 @@ section {
   color: var(--ink);
 }
 
+/* Account Sub-navigation & Responsive Helpers */
+.account-tabs {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 12px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+.account-tabs .btn {
+  min-height: 40px;
+  padding: 0 14px;
+}
+.account-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.wallet-actions-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+@media (max-width: 640px) {
+  .account-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .account-tabs .btn {
+    width: 100%;
+    min-width: 0;
+    padding: 0 10px;
+    font-size: 0.85rem;
+    justify-content: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .account-grid-2 {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .wallet-actions-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .wallet-actions-row .btn {
+    width: 100%;
+  }
+}
+
 /* Responsive Mobile Optimizations */
 @media (max-width: 480px) {
   .hero-categories-grid {
