@@ -11,52 +11,46 @@
 
   function createModalHtml() {
     return `
-      <div id="kouri-pay-modal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(11, 15, 26, 0.78); backdrop-filter:blur(8px); align-items:center; justify-content:center; padding:12px;">
-        <div class="card" style="max-width:480px; width:100%; max-height:94vh; display:flex; flex-direction:column; padding:18px; box-shadow:var(--shadow-float); border-radius:var(--radius-xl); position:relative; background:#FFFFFF; overflow:hidden;">
+      <div id="kouri-pay-modal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(11, 15, 26, 0.8); backdrop-filter:blur(8px); align-items:center; justify-content:center; padding:8px;">
+        <div class="card" style="max-width:540px; width:100%; height:92dvh; max-height:760px; display:flex; flex-direction:column; padding:14px; box-shadow:var(--shadow-float); border-radius:var(--radius-xl); position:relative; background:#FFFFFF; overflow:hidden;">
           
-          <!-- Modal Top Header -->
-          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid var(--border);">
-            <div style="display:flex; align-items:center; gap:10px;">
-              <div style="width:36px; height:36px; border-radius:50%; background:#FFFFFF; border:1.5px solid var(--border); display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0;">
+          <!-- Compact Modal Top Header + Amount -->
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; padding-bottom:8px; border-bottom:1px solid var(--border); flex-shrink:0;">
+            <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+              <div style="width:32px; height:32px; border-radius:50%; background:#FFFFFF; border:1.5px solid var(--border); display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0;">
                 <img id="kouri-pay-logo-img" src="/assets/logo-circle.png" alt="KOURI +" style="width:100%; height:100%; object-fit:contain; display:block;" onerror="this.onerror=null;this.src='/assets/logo.jfif';">
               </div>
-              <div>
-                <h3 style="font-size:1.02rem; margin:0;" id="kouri-pay-title" data-i18n="payment_inapp_title">Peman Sekirize KOURI +</h3>
-                <div style="font-size:0.75rem; color:var(--text-muted);" id="kouri-pay-subtitle" data-i18n="payment_inapp_subtitle">MonCash & NatCash In-App</div>
+              <div style="min-width:0;">
+                <h3 style="font-size:0.95rem; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="kouri-pay-title" data-i18n="payment_inapp_title">Peman Sekirize KOURI +</h3>
+                <div style="font-size:0.7rem; color:var(--text-muted);" id="kouri-pay-subtitle" data-i18n="payment_inapp_subtitle">MonCash & NatCash In-App</div>
               </div>
             </div>
-            <button type="button" id="kouri-pay-btn-close" style="background:none; border:none; cursor:pointer; color:var(--text-muted); padding:6px; border-radius:50%;" title="Fèmen">
-              <i data-lucide="x" style="width:20px; height:20px;"></i>
-            </button>
-          </div>
-
-          <!-- Amount & Reference Bar -->
-          <div style="display:flex; align-items:center; justify-content:space-between; background:var(--surface-alt); border-radius:var(--radius-md); padding:10px 14px; margin-bottom:10px;">
-            <div>
-              <div style="font-size:0.7rem; text-transform:uppercase; color:var(--text-muted);" data-i18n="payment_amount_label">Montan</div>
-              <div style="font-size:1.3rem; font-weight:800; font-family:var(--font-heading); color:var(--ink);" id="kouri-pay-amount-label">0 HTG</div>
-            </div>
-            <div style="text-align:right;">
-              <div style="font-size:0.7rem; text-transform:uppercase; color:var(--text-muted);" data-i18n="payment_ref_label">Referans Tranzaksyon</div>
-              <code style="font-size:0.78rem; font-weight:700;" id="kouri-pay-ref-code">KP-...</code>
+            <div style="display:flex; align-items:center; gap:10px; flex-shrink:0;">
+              <div style="text-align:right;">
+                <div style="font-size:1.05rem; font-weight:800; font-family:var(--font-heading); color:var(--ink); line-height:1.1;" id="kouri-pay-amount-label">0 HTG</div>
+                <code style="font-size:0.68rem; font-weight:700; color:var(--text-muted);" id="kouri-pay-ref-code">KP-...</code>
+              </div>
+              <button type="button" id="kouri-pay-btn-close" style="background:var(--surface-alt); border:1px solid var(--border); cursor:pointer; color:var(--ink); width:32px; height:32px; display:flex; align-items:center; justify-content:center; border-radius:50%;" title="Fèmen">
+                <i data-lucide="x" style="width:18px; height:18px;"></i>
+              </button>
             </div>
           </div>
 
           <!-- Step 1: Loading / Gateway Initialization -->
-          <div id="kouri-pay-step-init" style="text-align:center; padding:32px 0;">
+          <div id="kouri-pay-step-init" style="text-align:center; padding:48px 0; margin:auto;">
             <div class="spinner" style="width:38px; height:38px; border:3px solid var(--border); border-top-color:var(--accent); border-radius:50%; animation:spin 0.8s linear infinite; margin:0 auto 12px auto;"></div>
             <div style="font-size:0.95rem; font-weight:700;" id="kouri-pay-init-title">Koneksyon ak pasrèl peman an...</div>
             <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;" id="kouri-pay-init-desc">N ap ouvri paj peman an anndan app la.</div>
           </div>
 
-          <!-- Step 2: Embedded In-App Gateway Checkout -->
-          <div id="kouri-pay-step-ready" style="display:none; flex:1; flex-direction:column; overflow:hidden;">
-            <div id="kouri-pay-iframe-wrap" style="flex:1; min-height:380px; height:430px; max-height:60vh; width:100%; border:1px solid var(--border); border-radius:var(--radius-md); overflow:hidden; background:#FFFFFF; position:relative; margin-bottom:10px;">
-              <iframe id="kouri-pay-iframe" src="about:blank" sandbox="allow-forms allow-scripts allow-same-origin" style="width:100%; height:100%; border:none; display:block;"></iframe>
+          <!-- Step 2: Embedded In-App Gateway Checkout (Full Available Height) -->
+          <div id="kouri-pay-step-ready" style="display:none; flex:1 1 auto; min-height:0; flex-direction:column; overflow:hidden;">
+            <div id="kouri-pay-iframe-wrap" style="flex:1 1 auto; min-height:0; width:100%; border:1px solid var(--border); border-radius:var(--radius-md); overflow:auto; -webkit-overflow-scrolling:touch; background:#FFFFFF; position:relative; margin-bottom:8px;">
+              <iframe id="kouri-pay-iframe" src="about:blank" sandbox="allow-forms allow-scripts allow-same-origin" scrolling="yes" style="width:100%; height:100%; min-height:480px; border:none; display:block;"></iframe>
             </div>
 
             <!-- Real-time Gateway Verification Bar -->
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 12px; background:var(--surface-alt); border-radius:var(--radius-md);">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 10px; background:var(--surface-alt); border-radius:var(--radius-md); flex-shrink:0;">
               <div style="display:flex; align-items:center; gap:8px; min-width:0;">
                 <div style="width:8px; height:8px; border-radius:50%; background:var(--success); animation:pulse 1.2s infinite; flex-shrink:0;"></div>
                 <span style="font-size:0.75rem; font-weight:600; color:var(--text-muted);" id="kouri-pay-status-msg">N ap tann konfimasyon peman an otomatikman...</span>

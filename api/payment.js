@@ -231,6 +231,16 @@ module.exports = async (req, res) => {
         const antiFramebuster = `<script>
           try { window.top = window.self; window.parent = window.self; } catch(e) {}
         </script>`;
+        const embedCss = `<style>
+          html, body { margin:0 !important; padding:0 !important; background:#FFFFFF !important; height:auto !important; min-height:0 !important; overflow-y:auto !important; }
+          .app-container.app-login { min-height:auto !important; height:auto !important; padding:6px 10px !important; }
+          .app-header, .app-footer { display:none !important; }
+          .flex-center { display:block !important; width:100% !important; height:auto !important; }
+          .app-body { width:100% !important; padding:0 !important; margin:0 !important; }
+          .checkout { width:100% !important; max-width:100% !important; margin:0 auto !important; padding:8px !important; box-shadow:none !important; border:none !important; }
+          .checkout-input { font-size:16px !important; height:46px !important; padding:8px 12px !important; }
+          .checkout-btn-red { width:100% !important; height:48px !important; font-size:16px !important; margin-top:8px !important; cursor:pointer !important; }
+        </style>`;
 
         let cleanHtml = result.body
           .replace(/top\.location/g, 'window.location')
@@ -242,9 +252,12 @@ module.exports = async (req, res) => {
             return `<form${pre}action="${proxiedAction}"${post}>`;
           });
 
-        const injected = cleanHtml.includes('<head>')
+        let injected = cleanHtml.includes('<head>')
           ? cleanHtml.replace('<head>', `<head>${baseTag}${antiFramebuster}`)
           : `${baseTag}${antiFramebuster}${cleanHtml}`;
+        injected = injected.includes('</head>')
+          ? injected.replace('</head>', `${embedCss}</head>`)
+          : `${injected}${embedCss}`;
 
         return res.status(200).send(injected);
       } catch (err) {
