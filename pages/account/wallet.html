@@ -167,13 +167,24 @@
   <script src="/assets/js/i18n.js"></script>
   <script src="/assets/js/components/toast.js"></script>
   <script src="/assets/js/components/logo.js"></script>
+  <script src="/assets/js/components/payment-modal.js"></script>
   <script src="/assets/js/auth.js"></script>
 
   <script>
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', async () => {
       if (window.lucide) window.lucide.createIcons();
 
       const topupCard = document.getElementById('topup-card');
+      let selectedMethod = 'moncash';
+
+      document.querySelectorAll('.topup-method-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.topup-method-btn').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          selectedMethod = btn.dataset.method;
+        });
+      });
+
       document.getElementById('btn-open-topup')?.addEventListener('click', () => {
         topupCard.style.display = 'block';
         topupCard.scrollIntoView({ behavior: 'smooth' });
@@ -184,9 +195,22 @@
       });
 
       document.getElementById('btn-confirm-topup')?.addEventListener('click', () => {
-        const amount = document.getElementById('topup-amount').value || 500;
-        showToast('success', 'Rechaj Reyisi!', `Ou rechaje bous ou a ${amount} HTG avèk siksè.`);
+        const amount = Number(document.getElementById('topup-amount').value) || 500;
         topupCard.style.display = 'none';
+
+        window.openKouriPaymentModal({
+          amount,
+          method: selectedMethod,
+          phone: '50937123456',
+          onSuccess: (paymentData) => {
+            showToast('success', 'Rechaj Reyisi!', `Ou rechaje bous ou a ${amount} HTG avèk siksè. Kòd: ${paymentData.reference_id}`);
+            const balEl = document.getElementById('wallet-balance-htg');
+            if (balEl) balEl.textContent = `${(1250 + amount).toLocaleString()} HTG`;
+          },
+          onCancel: () => {
+            showToast('info', 'Anile', 'Operasyon rechaj la anile.');
+          }
+        });
       });
     });
   </script>

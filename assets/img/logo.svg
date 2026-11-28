@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 80" width="320" height="80" fill="none">
+  <!-- Round Circular Emblem on the Left -->
+  <g transform="translate(6, 6)">
+    <circle cx="34" cy="34" r="33" fill="#0B0F1A" stroke="#1E293B" stroke-width="2"/>
+    <circle cx="34" cy="34" r="30" stroke="url(#k-grad)" stroke-width="1.5" opacity="0.8"/>
+    <!-- Letter K -->
+    <path d="M22 18V50M22 34L39 18M28 29L42 50" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Plus indicator -->
+    <circle cx="50" cy="20" r="8" fill="#2563EB"/>
+    <path d="M50 15V25M45 20H55" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+  </g>
+
+  <!-- Wordmark 'KOURI' -->
+  <text x="88" y="52" font-family="'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif" font-size="40" font-weight="900" letter-spacing="-1.2" fill="#0B0F1A">
+    KOURI
+  </text>
+
+  <!-- Iconic '+' Badge Symbol -->
+  <g transform="translate(242, 18)">
+    <circle cx="22" cy="22" r="20" fill="#2563EB"/>
+    <path d="M22 12V32M12 22H32" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+  </g>
+
+  <defs>
+    <linearGradient id="k-grad" x1="4" y1="4" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#38BDF8"/>
+      <stop offset="1" stop-color="#2563EB"/>
+    </linearGradient>
+  </defs>
+</svg>

@@ -12,7 +12,7 @@ const crypto = require('crypto');
 class CvisualWhatsAppClient {
   constructor(config = {}) {
     this.apiKey = config.apiKey || process.env.CVISUAL_WA_API_KEY;
-    this.baseUrl = (config.baseUrl || process.env.CVISUAL_WA_BASE_URL || 'https://cvisual-whatsapp-gateway.onrender.com').replace(/\/+$/, '');
+    this.baseUrl = (config.baseUrl || process.env.CVISUAL_WA_BASE_URL || 'https://cvisual-whatsapp-gateway-e79p.onrender.com').replace(/\/+$/, '');
     this.webhookSecret = config.webhookSecret || process.env.CVISUAL_WA_WEBHOOK_SECRET || '';
 
     if (!this.apiKey) {

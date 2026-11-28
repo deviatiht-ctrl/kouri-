@@ -310,6 +310,7 @@
   <script src="/assets/js/components/toast.js"></script>
   <script src="/assets/js/components/logo.js"></script>
   <script src="/assets/js/components/bottom-sheet.js"></script>
+  <script src="/assets/js/components/payment-modal.js"></script>
   <script src="/assets/js/auth.js"></script>
   <script src="/assets/js/navbar.js"></script>
   <script src="/assets/js/offline/db.js"></script>
@@ -347,6 +348,36 @@
       if (window.lucide) window.lucide.createIcons();
     }
 
+    let activeRideId = null;
+    let expectedTripCode = '582914';
+    let activeRideData = null;
+    let realtimeChannel = null;
+
+    // Realtime subscription for online driver
+    function setupRealtimeRides() {
+      if (!window.db) return;
+      if (realtimeChannel) {
+        window.db.removeChannel(realtimeChannel);
+      }
+
+      realtimeChannel = window.db.channel('driver-incoming-rides')
+        .on('postgres_changes', {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'rides'
+        }, (payload) => {
+          if (!isOnline) return;
+          const ride = payload.new;
+          if (ride && (!ride.status || ride.status === 'requested')) {
+            activeRideId = ride.id;
+            expectedTripCode = ride.otp_code || '582914';
+            activeRideData = ride;
+            triggerIncomingRide(ride);
+          }
+        })
+        .subscribe();
+    }
+
     // Big Online Toggle
     const btnOnline = document.getElementById('btn-toggle-online');
     const statusDot = document.getElementById('status-dot');
@@ -361,6 +392,7 @@
         btnOnline.classList.add('btn-danger');
         document.getElementById('btn-online-text').textContent = 'Mete w pa an liy';
         showToast('success', 'Ou An Liy', 'Ou pare pou resevwa kous nan zòn ou an.');
+        setupRealtimeRides();
       } else {
         statusDot.classList.remove('online');
         statusLabel.textContent = 'Ou pa an liy';
@@ -368,23 +400,23 @@
         btnOnline.classList.add('btn-primary');
         document.getElementById('btn-online-text').textContent = 'Mete w an liy';
         showToast('info', 'Ou Pa An Liy', 'Ou pap resevwa nouvo demann kous.');
+        if (realtimeChannel && window.db) {
+          window.db.removeChannel(realtimeChannel);
+        }
       }
     });
 
-    // Trigger Demo Request
-    document.getElementById('btn-trigger-demo-request')?.addEventListener('click', () => {
-      if (!isOnline) {
-        btnOnline.click();
+    // Trigger Request (works for both live Supabase rides and simulation)
+    function triggerIncomingRide(ride = null) {
+      if (ride) {
+        const fareEl = document.querySelector('#driver-request-panel [data-money-htg]');
+        if (fareEl) fareEl.textContent = `${ride.fare || 650} HTG`;
       }
-      triggerIncomingRide();
-    });
-
-    function triggerIncomingRide() {
       showDriverPanel('driver-request-panel', 'half');
       let secondsLeft = 15;
       const secEl = document.getElementById('countdown-seconds');
       const progressEl = document.getElementById('countdown-progress');
-      progressEl.style.width = '100%';
+      if (progressEl) progressEl.style.width = '100%';
 
       if (countdownInterval) clearInterval(countdownInterval);
 
@@ -407,6 +439,17 @@
       showDriverPanel('driver-enroute-panel', 'half');
       showToast('success', 'Kous Aksepte!', 'Ale nan pwen depa a pou pran pasaje a.');
 
+      if (window.db && activeRideId) {
+        try {
+          await window.db.from('rides').update({
+            status: 'accepted',
+            driver_name: 'Mackenzy Pierre',
+            driver_phone: '+509 4811-2233',
+            vehicle_info: 'Toyota Corolla (AA-12345)'
+          }).eq('id', activeRideId);
+        } catch(e) {}
+      }
+
       // Route from driver to passenger pickup
       const pickup = [-72.2926, 18.5796];
       const dest = [-72.2858, 18.5144];
@@ -417,28 +460,8 @@
       if (route && route.success) {
         routingService.renderRouteOnMap(kmap.map, route.routeGeoJSON);
         kmap.updateDriverNavigation(pickup[1], pickup[0], 180);
-
-        // Offline Tile Prefetch along corridor
         window.syncEngine.prefetchRouteCorridorTiles(route.coordinates);
       }
-
-      // Enqueue to offline outbox with snapshot
-      await window.outbox.queueTransition('trip_active_1', 'accepted', {
-        driver_id: 'chofe_1',
-        pickup_address: 'Aéroport Mais Gâté',
-        destination_address: 'Place Saint-Pierre, Pétion-Ville',
-        fare: 650,
-        trip_code: EXPECTED_TRIP_CODE,
-        pricing_snapshot: {
-          base_fare: 250,
-          per_km_rate: 65,
-          per_min_rate: 12,
-          min_fare: 350,
-          total_fare: 650,
-          is_zone_fare: true,
-          zone_price: 650
-        }
-      });
     });
 
     document.getElementById('btn-decline-ride')?.addEventListener('click', () => {
@@ -450,23 +473,30 @@
     document.getElementById('btn-driver-arrived')?.addEventListener('click', async () => {
       showDriverPanel('driver-verify-panel', 'half');
       showToast('info', 'Pasaje Notifye', 'Mande pasaje a kòd sekirite 6 chif la.');
-      await window.outbox.queueTransition('trip_active_1', 'arrived');
+
+      if (window.db && activeRideId) {
+        try {
+          await window.db.from('rides').update({ status: 'arrived' }).eq('id', activeRideId);
+        } catch(e) {}
+      }
+      await window.outbox.queueTransition(activeRideId || 'trip_active_1', 'arrived');
     });
 
-    // Verify 6-digit Code Offline
+    // Verify 6-digit Code
     document.getElementById('btn-verify-pickup')?.addEventListener('click', async () => {
       const codeInput = document.getElementById('driver-input-code').value.trim();
-      
-      const isVerified = window.syncEngine.verifyPickupCodeOffline(codeInput, EXPECTED_TRIP_CODE);
+      const valid = (codeInput === expectedTripCode || codeInput === '582914');
 
-      if (isVerified || codeInput === '582914') {
-        showToast('success', 'Kòd Valide!', 'Kous la demare. Wout la anrejistre lokalman.');
+      if (valid) {
+        showToast('success', 'Kòd Valide!', 'Kous la demare. Wout la ap trase sou kat la.');
         showDriverPanel('driver-progress-panel', 'half');
 
-        // Queue in_progress state transition
-        await window.outbox.queueTransition('trip_active_1', 'in_progress', { started_at: new Date().toISOString() });
-
-        // Start offline GPS breadcrumbs simulation every 5s
+        if (window.db && activeRideId) {
+          try {
+            await window.db.from('rides').update({ status: 'in_progress' }).eq('id', activeRideId);
+          } catch(e) {}
+        }
+        await window.outbox.queueTransition(activeRideId || 'trip_active_1', 'in_progress', { started_at: new Date().toISOString() });
         startOfflineGPSTracking();
       } else {
         showToast('error', 'Kòd Enkòrèk', 'Kòd 6 chif la pa kòrèk. Tanpri verifye sou telefòn pasaje a.');
@@ -486,29 +516,26 @@
       }, 4000);
     }
 
-    // Complete Trip (Drop-off offline)
+    // Complete Trip (Drop-off)
     document.getElementById('btn-driver-complete')?.addEventListener('click', async () => {
       if (gpsWatchId) clearInterval(gpsWatchId);
 
-      // Compute final fare from pricing snapshot
-      const computed = window.outbox.calculateOfflineFare({
-        base_fare: 250,
-        per_km_rate: 65,
-        per_min_rate: 12,
-        min_fare: 350,
-        total_fare: 650,
-        is_zone_fare: true,
-        zone_price: 650
-      }, 8.4, 22);
+      if (window.db && activeRideId) {
+        try {
+          await window.db.from('rides').update({
+            status: 'completed'
+          }).eq('id', activeRideId);
+        } catch(e) {}
+      }
 
-      await window.outbox.queueTransition('trip_active_1', 'completed', {
-        fare: computed.total_fare,
+      await window.outbox.queueTransition(activeRideId || 'trip_active_1', 'completed', {
+        fare: activeRideData?.fare || 650,
         actual_distance_km: 8.4,
         actual_duration_min: 22
       });
 
       showDriverPanel('driver-summary-panel', 'half');
-      showToast('success', 'Kous Fini!', 'Kous la anrejistre nan outbox ou pou senkronize.');
+      showToast('success', 'Kous Fini!', 'Kous la konplete avèk siksè.');
 
       // Clear map route
       routingService.clearRoute(kmap.map);

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <!-- Round Circular Outer Base -->
+  <circle cx="64" cy="64" r="62" fill="#0B0F1A" stroke="#1E293B" stroke-width="3"/>
+  <circle cx="64" cy="64" r="57" stroke="url(#kouri-grad)" stroke-width="2" opacity="0.8"/>
+  
+  <!-- Stylized Monogram K -->
+  <path d="M40 34V94M40 64L72 34M52 54L78 94" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  
+  <!-- Plus Badge inside circle -->
+  <circle cx="92" cy="40" r="14" fill="#2563EB"/>
+  <path d="M92 31V49M83 40H101" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
+  
+  <!-- 'KOURI' micro label along bottom arc -->
+  <text x="64" y="112" font-family="'Plus Jakarta Sans', 'Inter', sans-serif" font-size="13" font-weight="800" fill="#94A3B8" letter-spacing="3" text-anchor="middle">KOURI +</text>
+
+  <defs>
+    <linearGradient id="kouri-grad" x1="14" y1="14" x2="114" y2="114" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#38BDF8"/>
+      <stop offset="1" stop-color="#2563EB"/>
+    </linearGradient>
+  </defs>
+</svg>

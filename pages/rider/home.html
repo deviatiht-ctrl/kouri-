@@ -508,6 +508,7 @@
   <script src="/assets/js/components/toast.js"></script>
   <script src="/assets/js/components/logo.js"></script>
   <script src="/assets/js/components/bottom-sheet.js"></script>
+  <script src="/assets/js/components/payment-modal.js"></script>
   <script src="/assets/js/auth.js"></script>
   <script src="/assets/js/navbar.js"></script>
   <script src="/assets/js/offline/db.js"></script>
@@ -764,24 +765,73 @@
       return (angle + 360) % 360;
     }
 
+    let activeRideId = null;
+
     // Step 1: Request Ride -> Searching -> Assigned
     document.getElementById('btn-request-ride')?.addEventListener('click', async () => {
       showStep('step-searching', 'half');
 
       const userSession = await window.authService.getCurrentUser();
       const userPhone = userSession?.profile?.phone || '50937123456';
+      const userFullName = userSession?.profile?.full_name || 'Pasaje KOURI';
+      const pickupAddress = document.getElementById('input-pickup')?.value || 'Aéroport Toussaint Louverture';
+      const destAddress = document.getElementById('input-destination')?.value || 'Place Saint-Pierre, Pétion-Ville';
+
+      // Insert real ride in Supabase database
+      if (window.db) {
+        try {
+          const { data: newRide, error: rideErr } = await window.db.from('rides').insert({
+            rider_name: userFullName,
+            rider_phone: userPhone,
+            pickup_address: pickupAddress,
+            destination_address: destAddress,
+            fare: 650,
+            category: 'standard',
+            status: 'requested',
+            otp_code: '582914',
+            payment_method: selectedPaymentMethod,
+            payment_status: 'unpaid'
+          }).select().single();
+
+          if (newRide) {
+            activeRideId = newRide.id;
+            // Listen for driver acceptance via Realtime
+            window.db.channel(`ride_watch_${activeRideId}`)
+              .on('postgres_changes', {
+                event: 'UPDATE',
+                schema: 'public',
+                table: 'rides',
+                filter: `id=eq.${activeRideId}`
+              }, (payload) => {
+                const updated = payload.new;
+                if (updated.status === 'arrived') {
+                  showToast('info', 'Chofè Rive!', `${updated.driver_name || 'Chofè a'} rive sou plas.`);
+                  const statusEl = document.getElementById('trip-status-text');
+                  if (statusEl) statusEl.textContent = 'Chofè a rive sou plas';
+                } else if (updated.status === 'in_progress') {
+                  showStep('step-in-progress', 'half');
+                } else if (updated.status === 'completed') {
+                  showStep('step-completed', 'half');
+                }
+              })
+              .subscribe();
+          }
+        } catch(e) {
+          console.warn('[KOURI] DB ride creation notice:', e);
+        }
+      }
 
       // Send WhatsApp confirmation for requested ride
       if (window.whatsappClient) {
         window.whatsappClient.notifyRideRequested({
           rider_phone: userPhone,
-          rider_name: userSession?.profile?.full_name || 'Pasaje',
+          rider_name: userFullName,
           trip_code: '582914',
-          pickup_address: document.getElementById('input-pickup')?.value || 'Aéroport Toussaint Louverture'
+          pickup_address: pickupAddress
         });
       }
 
-      // Simulate dispatch finding nearby driver in 2.5 seconds
+      // Dispatch finding nearby driver in 2.5 seconds
       setTimeout(async () => {
         showStep('step-assigned', 'half');
         showToast('success', 'Chofè Twouve!', 'Mackenzy Pierre (AA-12345) ap vini pran w nan 3 minit.');
@@ -797,11 +847,11 @@
 
         // Save active trip locally in IndexedDB
         window.offlineDB.saveActiveTrip({
-          id: 'trip_' + Date.now(),
+          id: activeRideId || ('trip_' + Date.now()),
           status: 'accepted',
           trip_code: '582914',
-          pickup_address: document.getElementById('input-pickup')?.value || 'Aéroport Toussaint Louverture',
-          destination_address: document.getElementById('input-destination')?.value || 'Place Saint-Pierre, Pétion-Ville',
+          pickup_address: pickupAddress,
+          destination_address: destAddress,
           fare: 650,
           driver: { name: 'Mackenzy Pierre', plate: 'AA-12345' }
         });
@@ -996,6 +1046,19 @@
       clearInterval(tripProgressInterval);
       showStep('step-completed', 'half');
       showToast('success', 'Kous Fini', 'Mèsi paske w te vwayaje ak KOURI.');
+
+      if (selectedPaymentMethod === 'moncash' || selectedPaymentMethod === 'natcash') {
+        const userSession = await window.authService.getCurrentUser();
+        window.openKouriPaymentModal({
+          amount: 650,
+          method: selectedPaymentMethod,
+          ride_id: activeRideId,
+          phone: userSession?.profile?.phone || '50937123456',
+          onSuccess: (pData) => {
+            showToast('success', 'Peman Konfime!', `Tranzaksyon ${pData.reference_id} valide avèk siksè.`);
+          }
+        });
+      }
     });
 
     // Rating star clicks

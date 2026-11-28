@@ -9,7 +9,7 @@ const { CvisualWhatsAppClient } = require('../backend/whatsapp-gateway.js');
 
 const waClient = new CvisualWhatsAppClient({
   apiKey: process.env.CVISUAL_WA_API_KEY || 'cv_live_laurore9_ec0b28c5a0b729162c63c6e2',
-  baseUrl: process.env.CVISUAL_WA_BASE_URL || 'https://cvisual-whatsapp-gateway.onrender.com',
+  baseUrl: process.env.CVISUAL_WA_BASE_URL || 'https://cvisual-whatsapp-gateway-e79p.onrender.com',
   webhookSecret: process.env.CVISUAL_WA_WEBHOOK_SECRET || 'kouri_wa_secret_2026_webhook'
 });
 

@@ -1,10 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
-  <rect width="128" height="128" rx="32" fill="#0B0F1A"/>
-  <!-- Directional arrow -->
-  <path d="M34 84L54 36H78L60 64H82L44 94L50 72H34Z" fill="#2563EB"/>
-  <!-- Plus Badge -->
-  <g transform="translate(76, 76)">
-    <rect width="42" height="42" rx="12" fill="#2563EB"/>
-    <path d="M21 12V30M12 21H30" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
-  </g>
+  <!-- Outer Circular Base -->
+  <circle cx="64" cy="64" r="62" fill="#0B0F1A" stroke="#1E293B" stroke-width="4"/>
+  <!-- Subtle Gradient Accent Ring -->
+  <circle cx="64" cy="64" r="58" stroke="url(#kouri-accent-grad)" stroke-width="2.5" opacity="0.6"/>
+  <!-- Stylized Letter 'K' & Motion -->
+  <path d="M42 32V96M42 64L76 32M54 53L82 96" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Vibrant '+' symbol badge in upper right corner -->
+  <circle cx="94" cy="38" r="16" fill="#2563EB"/>
+  <path d="M94 28V48M84 38H104" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+  <defs>
+    <linearGradient id="kouri-accent-grad" x1="10" y1="10" x2="118" y2="118" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#38BDF8"/>
+      <stop offset="1" stop-color="#2563EB"/>
+    </linearGradient>
+  </defs>
 </svg>

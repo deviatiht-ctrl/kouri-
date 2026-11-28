@@ -190,19 +190,47 @@ class AuthService {
    */
   async updateProfile(updates = {}) {
     const { user, profile } = await this.getCurrentUser();
-    if (!user) throw new Error('Not logged in');
+    const userId = user?.id || profile?.id || 'guest_user';
 
-    if (window.db && !window.KOURI_CONFIG.isDemoMode) {
-      const { error } = await window.db
-        .from('profiles')
-        .update(updates)
-        .eq('id', user.id);
-      if (error) throw error;
+    const payload = {
+      id: userId,
+      full_name: updates.full_name || profile?.full_name || '',
+      phone: updates.phone || profile?.phone || '',
+      language: updates.language || profile?.language || 'ht',
+      currency: updates.currency || profile?.currency || 'HTG',
+      role: profile?.role || 'rider',
+      updated_at: new Date().toISOString()
+    };
+    if (updates.avatar_url) payload.avatar_url = updates.avatar_url;
+
+    if (window.db) {
+      try {
+        const { error } = await window.db
+          .from('profiles')
+          .upsert(payload, { onConflict: 'id' });
+        if (error) console.warn('[KOURI Auth] Profiles upsert notice:', error);
+      } catch (dbErr) {
+        console.warn('[KOURI Auth] DB update notice:', dbErr);
+      }
+
+      // Also update auth user metadata if session active
+      try {
+        if (window.db.auth && window.db.auth.updateUser) {
+          await window.db.auth.updateUser({
+            data: {
+              full_name: updates.full_name,
+              phone: updates.phone,
+              language: updates.language,
+              currency: updates.currency
+            }
+          });
+        }
+      } catch (authErr) {}
     }
 
     // Update local session
     const currentSession = JSON.parse(localStorage.getItem('kouri_auth_session') || '{}');
-    const updated = { ...currentSession, ...updates };
+    const updated = { ...currentSession, ...payload };
     localStorage.setItem('kouri_auth_session', JSON.stringify(updated));
     return updated;
   }
@@ -212,15 +240,20 @@ class AuthService {
    */
   async deleteAccount() {
     const { user } = await this.getCurrentUser();
-    if (!user) return;
+    const userId = user?.id;
 
-    if (window.db && !window.KOURI_CONFIG.isDemoMode) {
+    if (window.db && userId) {
       try {
-        // Delete profile which cascades or soft deletes
-        await window.db.from('profiles').delete().eq('id', user.id);
+        await window.db.from('profiles').delete().eq('id', userId);
       } catch (err) {
-        console.warn('DB delete cascade notice:', err);
+        console.warn('DB delete profiles notice:', err);
       }
+      try {
+        await window.db.from('kouriplus_drivers').delete().eq('user_id', userId);
+      } catch (err) {}
+      try {
+        if (window.db.auth) await window.db.auth.signOut();
+      } catch(e) {}
     }
 
     // Clear local storage and caches

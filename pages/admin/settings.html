@@ -184,7 +184,7 @@
     aHex.addEventListener('input', () => aColor.value = aHex.value);
 
     // Save branding settings
-    document.getElementById('btn-save-branding')?.addEventListener('click', () => {
+    document.getElementById('btn-save-branding')?.addEventListener('click', async () => {
       const branding = {
         app_name: document.getElementById('cfg-app-name').value,
         primary_color: pHex.value,
@@ -192,6 +192,19 @@
         logo_url: document.getElementById('preview-logo-img').src,
         icon_url: document.getElementById('preview-icon-img').src
       };
+
+      // Save to Supabase kouriplus_settings
+      if (window.db) {
+        try {
+          await window.db.from('kouriplus_settings').upsert({
+            key: 'branding',
+            value: branding,
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'key' });
+        } catch(e) {
+          console.warn('DB settings save notice:', e);
+        }
+      }
 
       // Save locally and apply instantly
       localStorage.setItem('kouri_branding_settings', JSON.stringify(branding));
