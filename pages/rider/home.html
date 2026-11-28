@@ -112,7 +112,7 @@
       <div class="sheet-content" id="sheet-content">
 
         <!-- App Brand Header (Desktop and Mobile) with Wallet, Trips, and Menu -->
-        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border);">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
           <a href="/index.html" style="display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink);">
             <div data-kouri-logo data-logo-height="28">
               <img src="/assets/logo-circle.png" alt="KOURI +" style="height:28px; width:28px; border-radius:50%; object-fit:contain; background:#FFFFFF; border:1px solid rgba(11,15,26,0.1);">
@@ -120,19 +120,19 @@
           </a>
           <div style="display: flex; align-items: center; gap: 6px;">
             <!-- Bous Mwen Button -->
-            <a href="/pages/account/wallet.html" class="btn btn-outline btn-sm btn-pill" title="Bous Mwen" style="padding: 6px 12px; font-size: 0.8rem; font-weight: 700;">
+            <a href="/pages/account/wallet.html" class="btn btn-outline btn-sm btn-pill" title="Bous Mwen" style="padding: 4px 10px; min-height: 34px; font-size: 0.78rem; font-weight: 700;">
               <i data-lucide="wallet" style="width:14px; height:14px; color:var(--accent);"></i>
-              <span id="rider-header-bal">1,250 G</span>
+              <span id="rider-header-bal">0 G</span>
             </a>
 
             <!-- Kous Mwen Button -->
-            <a href="/pages/account/trips.html" class="btn btn-ghost btn-sm btn-pill" title="Istwa Kous Mwen" style="padding: 6px 10px; font-size: 0.8rem;">
+            <a href="/pages/account/trips.html" class="btn btn-ghost btn-sm btn-pill" title="Istwa Kous Mwen" style="padding: 4px 10px; min-height: 34px; font-size: 0.78rem;">
               <i data-lucide="clock" style="width:14px; height:14px;"></i>
-              <span class="desktop-only">Kous</span>
+              <span class="desktop-only" data-i18n="nav_trips">Kous</span>
             </a>
 
             <!-- Full Account & Menu Drawer Trigger -->
-            <button type="button" id="btn-open-user-menu" class="btn btn-ghost btn-sm" style="width:36px; height:36px; padding:0; border-radius:50%; border:1px solid var(--border); display:flex; align-items:center; justify-content:center; cursor:pointer;" title="Pwofil & Paramèt">
+            <button type="button" id="btn-open-user-menu" class="btn btn-ghost btn-sm" style="width:34px; height:34px; min-width:34px; min-height:34px; padding:0; border-radius:50%; border:1px solid var(--border); display:flex; align-items:center; justify-content:center; cursor:pointer;" title="Pwofil & Paramèt">
               <i data-lucide="menu" style="width:16px; height:16px;"></i>
             </button>
           </div>
@@ -140,12 +140,12 @@
 
         <!-- 1. STEP: LOCATION SELECTION (DEFAULT) -->
         <div id="step-location" class="step-panel">
-          <div style="margin-bottom: 16px;">
-            <h2 style="font-size: 1.4rem;" data-i18n="where_to">Ki kote ou prale?</h2>
+          <div style="margin-bottom: 10px;">
+            <h2 style="font-size: 1.25rem; margin:0;" data-i18n="where_to">Ki kote ou prale?</h2>
           </div>
 
           <!-- Pickup & Destination Inputs with Autocomplete Dropdowns -->
-          <div style="background:var(--surface-alt); border:1px solid var(--border); border-radius:var(--radius-lg); padding:12px; margin-bottom:16px;">
+          <div style="background:var(--surface-alt); border:1px solid var(--border); border-radius:var(--radius-lg); padding:10px; margin-bottom:12px;">
             <div class="form-group" style="margin-bottom:8px; position:relative;">
               <div class="input-with-icon">
                 <i data-lucide="circle-dot" class="input-icon" style="color:var(--ink);"></i>
@@ -162,9 +162,15 @@
             </div>
           </div>
 
+          <!-- Primary CTA immediately visible on mobile without scrolling -->
+          <button type="button" id="btn-show-categories" class="btn btn-primary btn-block btn-lg" style="margin-bottom:14px;">
+            <span data-i18n="btn_continue_vehicles">Kontinye nan Chwa Machin</span>
+            <i data-lucide="arrow-right"></i>
+          </button>
+
           <!-- Saved & Recent Places -->
-          <div style="margin-bottom: 16px;">
-            <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;" data-i18n="saved_places">
+          <div style="margin-bottom: 8px;">
+            <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:6px;" data-i18n="saved_places">
               Kote ou anrejistre
             </div>
             <div id="saved-places-list">
@@ -189,11 +195,6 @@
               </div>
             </div>
           </div>
-
-          <button type="button" id="btn-show-categories" class="btn btn-primary btn-block btn-lg">
-            <span data-i18n="btn_continue_vehicles">Kontinye nan Chwa Machin</span>
-            <i data-lucide="arrow-right"></i>
-          </button>
         </div>
 
         <!-- 2. STEP: CATEGORY & PAYMENT SELECTION -->
@@ -349,10 +350,9 @@
             </div>
           </div>
 
-          <button type="button" id="btn-start-trip" class="btn btn-primary btn-block btn-lg" style="margin-top:14px;">
-            <i data-lucide="play"></i>
-            <span data-i18n="btn_start_trip_rider">Monte nan Machin (Kòmanse Wout la)</span>
-          </button>
+          <div style="font-size:0.78rem; color:var(--text-muted); text-align:center; margin-top:12px;">
+            Bay chofè a kòd sekirite sa a lè w ap monte nan machin nan.
+          </div>
         </div>
 
         <!-- 5. STEP: TRIP IN PROGRESS -->
@@ -361,7 +361,7 @@
             <div class="badge badge-accent">
               <i data-lucide="navigation"></i> <span data-i18n="trip_in_progress_badge">Kous la ap fèt</span>
             </div>
-            <div style="font-weight:700; font-size:0.9rem;" id="progress-arrival-time">Rive vè 4:45 PM</div>
+            <div style="font-weight:700; font-size:0.9rem;" id="progress-arrival-time">An wout</div>
           </div>
 
           <div class="card" style="padding:14px; margin-bottom:16px;">
@@ -373,9 +373,6 @@
           <button type="button" id="btn-emergency-sos" class="btn btn-danger btn-block btn-lg" style="margin-bottom:10px;">
             <i data-lucide="alert-octagon"></i>
             <span data-i18n="sos_button">SOS Ijans</span>
-          </button>
-          <button type="button" id="btn-complete-demo-ride" class="btn btn-outline btn-block btn-sm">
-            <span>[Demo] Simile Finisman Kous la</span>
           </button>
         </div>
 
@@ -754,284 +751,208 @@
     });
 
     // -------------------------------------------------------------
-    // Live Driver Dispatch & Real-Time Movement Simulation
+    // Live Real-Time Driver Dispatch (100% Real Supabase — NO Demo)
     // -------------------------------------------------------------
-    const driverState = {
-      id: 'driver-mackenzy',
-      name: 'Mackenzy Pierre',
-      plate: 'AA-12345',
-      category_id: 'standard',
-      lat: 18.5580,
-      lng: -72.3080,
-      heading: 45
-    };
+    let activeRideId = null;
+    let ridePollInterval = null;
+    let rideRealtimeChannel = null;
+    let lastKnownStatus = null;
 
-    // Calculate heading angle between two coordinates
-    function calcHeading(fromCoord, toCoord) {
-      const dLng = toCoord[0] - fromCoord[0];
-      const dLat = toCoord[1] - fromCoord[1];
-      let angle = Math.atan2(dLng, dLat) * 180 / Math.PI;
-      return (angle + 360) % 360;
+    function stopRideWatchers() {
+      if (ridePollInterval) { clearInterval(ridePollInterval); ridePollInterval = null; }
+      if (rideRealtimeChannel && window.db) {
+        try { window.db.removeChannel(rideRealtimeChannel); } catch (e) {}
+        rideRealtimeChannel = null;
+      }
     }
 
-    let activeRideId = null;
+    function applyRideUpdate(updated) {
+      if (!updated || updated.status === lastKnownStatus) return;
+      lastKnownStatus = updated.status;
 
-    // Step 1: Request Ride -> Searching -> Assigned
-    document.getElementById('btn-request-ride')?.addEventListener('click', async () => {
+      if (updated.status === 'accepted') {
+        document.getElementById('driver-name').textContent = updated.driver_name || 'Chofè KOURI';
+        document.getElementById('driver-plate').textContent = updated.vehicle_info || 'KOURI +';
+        const callBtn = document.getElementById('btn-call-driver');
+        if (callBtn && updated.driver_phone) callBtn.href = `tel:${updated.driver_phone}`;
+        document.getElementById('trip-status-text').textContent = 'Chofè a aksepte, l ap vini';
+        document.getElementById('driver-eta-label').textContent = 'An wout';
+        showStep('step-assigned', 'half');
+        showToast('success', 'Chofè Twouve!', `${updated.driver_name || 'Yon chofè'} aksepte kous ou a epi l ap vini.`);
+      } else if (updated.status === 'arrived') {
+        const statusEl = document.getElementById('trip-status-text');
+        if (statusEl) statusEl.textContent = 'Chofè a rive sou plas';
+        const etaEl = document.getElementById('driver-eta-label');
+        if (etaEl) etaEl.textContent = 'Sou plas';
+        showStep('step-assigned', 'half');
+        showToast('info', 'Chofè Rive!', `${updated.driver_name || 'Chofè a'} rive sou plas.`);
+      } else if (updated.status === 'in_progress') {
+        document.getElementById('progress-dest-text').textContent = updated.destination_address || '';
+        showStep('step-in-progress', 'half');
+        showToast('info', 'Kous la Kòmanse', 'Bon vwayaj!');
+      } else if (updated.status === 'completed') {
+        stopRideWatchers();
+        const fEl = document.getElementById('final-fare-label');
+        if (fEl) {
+          fEl.setAttribute('data-money-htg', String(updated.fare || 0));
+          fEl.textContent = `${Number(updated.fare || 0).toLocaleString()} HTG`;
+        }
+        showStep('step-completed', 'half');
+        showToast('success', 'Kous Fini!', 'Mèsi paske w te vwayaje ak KOURI +.');
+      } else if (updated.status === 'cancelled') {
+        stopRideWatchers();
+        showStep('step-location', 'half');
+        showToast('info', 'Kous Anile', 'Kous la anile.');
+      }
+    }
+
+    async function dispatchRealRide({ fare, category, paymentMethod, paymentStatus, paymentRef = null, paymentTx = null }) {
       showStep('step-searching', 'half');
+      lastKnownStatus = 'requested';
 
       const userSession = await window.authService.getCurrentUser();
       const userPhone = userSession?.profile?.phone || '50937123456';
       const userFullName = userSession?.profile?.full_name || 'Pasaje KOURI';
       const pickupAddress = document.getElementById('input-pickup')?.value || 'Aéroport Toussaint Louverture';
       const destAddress = document.getElementById('input-destination')?.value || 'Place Saint-Pierre, Pétion-Ville';
+      const otpCode = String(Math.floor(100000 + Math.random() * 900000));
 
-      // Insert real ride in Supabase database
-      if (window.db) {
-        try {
-          const { data: newRide, error: rideErr } = await window.db.from('rides').insert({
-            rider_name: userFullName,
-            rider_phone: userPhone,
-            pickup_address: pickupAddress,
-            destination_address: destAddress,
-            fare: 650,
-            category: 'standard',
-            status: 'requested',
-            otp_code: '582914',
-            payment_method: selectedPaymentMethod,
-            payment_status: 'unpaid'
-          }).select().single();
+      const codeEl = document.getElementById('rider-trip-code');
+      if (codeEl) codeEl.textContent = `${otpCode.slice(0, 3)} ${otpCode.slice(3)}`;
 
-          if (newRide) {
-            activeRideId = newRide.id;
-            // Listen for driver acceptance via Realtime
-            window.db.channel(`ride_watch_${activeRideId}`)
-              .on('postgres_changes', {
-                event: 'UPDATE',
-                schema: 'public',
-                table: 'rides',
-                filter: `id=eq.${activeRideId}`
-              }, (payload) => {
-                const updated = payload.new;
-                if (updated.status === 'arrived') {
-                  showToast('info', 'Chofè Rive!', `${updated.driver_name || 'Chofè a'} rive sou plas.`);
-                  const statusEl = document.getElementById('trip-status-text');
-                  if (statusEl) statusEl.textContent = 'Chofè a rive sou plas';
-                } else if (updated.status === 'in_progress') {
-                  showStep('step-in-progress', 'half');
-                } else if (updated.status === 'completed') {
-                  showStep('step-completed', 'half');
-                }
-              })
-              .subscribe();
-          }
-        } catch(e) {
-          console.warn('[KOURI] DB ride creation notice:', e);
-        }
+      if (!window.db) {
+        showToast('error', 'Erè', 'Koneksyon sèvè a pa disponib.');
+        showStep('step-categories', 'full');
+        return;
       }
 
-      // Send WhatsApp confirmation for requested ride
-      if (window.whatsappClient) {
-        window.whatsappClient.notifyRideRequested({
-          rider_phone: userPhone,
+      try {
+        const { data: newRide, error: rideErr } = await window.db.from('rides').insert({
           rider_name: userFullName,
-          trip_code: '582914',
-          pickup_address: pickupAddress
-        });
-      }
-
-      // Dispatch finding nearby driver in 2.5 seconds
-      setTimeout(async () => {
-        showStep('step-assigned', 'half');
-        showToast('success', 'Chofè Twouve!', 'Mackenzy Pierre (AA-12345) ap vini pran w nan 3 minit.');
-
-        if (window.whatsappClient) {
-          window.whatsappClient.notifyDriverAssigned({
-            rider_phone: userPhone,
-            driver_name: 'Mackenzy Pierre',
-            vehicle_plate: 'AA-12345',
-            trip_code: '582914'
-          });
-        }
-
-        // Save active trip locally in IndexedDB
-        window.offlineDB.saveActiveTrip({
-          id: activeRideId || ('trip_' + Date.now()),
-          status: 'accepted',
-          trip_code: '582914',
+          rider_phone: userPhone,
           pickup_address: pickupAddress,
           destination_address: destAddress,
-          fare: 650,
-          driver: { name: 'Mackenzy Pierre', plate: 'AA-12345' }
-        });
+          fare,
+          category,
+          status: 'requested',
+          otp_code: otpCode,
+          payment_method: paymentMethod,
+          payment_status: paymentStatus,
+          reference_id: paymentRef,
+          transaction_id: paymentTx
+        }).select().single();
 
-        // Start Driver Approach Animation along road network
-        startDriverApproach();
-      }, 2500);
-    });
-
-    // Phase 1: Driver approaching passenger pickup location
-    async function startDriverApproach() {
-      clearInterval(approachInterval);
-      clearInterval(tripProgressInterval);
-
-      // Start position: near Route de Delmas (~1.5 km away)
-      let currentDriverLng = -72.3080;
-      let currentDriverLat = 18.5580;
-
-      // Initial placement on map
-      kmap.updateFleet([{
-        ...driverState,
-        lat: currentDriverLat,
-        lng: currentDriverLng,
-        label: 'Mackenzy (AA-12345)'
-      }]);
-
-      // Calculate real driving approach route
-      const approachRoute = await routingService.getRoute([currentDriverLng, currentDriverLat], pickupCoord);
-      const waypoints = (approachRoute && approachRoute.coordinates && approachRoute.coordinates.length > 2)
-        ? approachRoute.coordinates
-        : [[currentDriverLng, currentDriverLat], pickupCoord];
-
-      let wpIndex = 0;
-      const totalWp = waypoints.length;
-
-      approachInterval = setInterval(() => {
-        if (wpIndex >= totalWp - 1) {
-          clearInterval(approachInterval);
-          // Driver has arrived at pickup location!
-          kmap.updateFleet([{
-            ...driverState,
-            lat: pickupCoord[1],
-            lng: pickupCoord[0],
-            heading: 0,
-            label: 'Mackenzy (Sou plas)'
-          }]);
-
-          document.getElementById('trip-status-text').textContent = 'Chofè a rive sou plas';
-          document.getElementById('driver-eta-label').textContent = 'Sou plas';
-          showToast('success', 'Chofè a Rive!', 'Mackenzy Pierre sou plas kote w la, pare pou pran w.');
-
-          const btnStart = document.getElementById('btn-start-trip');
-          if (btnStart) {
-            btnStart.classList.add('pulse-highlight');
-            btnStart.scrollIntoView({ behavior: 'smooth' });
-          }
-
-          if (window.whatsappClient) {
-            window.whatsappClient.notifyDriverArrived({
-              rider_phone: '50937123456',
-              driver_name: 'Mackenzy Pierre'
-            });
-          }
-          return;
+        if (rideErr || !newRide) {
+          throw new Error(rideErr?.message || 'Pa t kapab voye demann kous la.');
         }
 
-        const prevPoint = waypoints[wpIndex];
-        const nextPoint = waypoints[wpIndex + 1];
-        const heading = calcHeading(prevPoint, nextPoint);
+        activeRideId = newRide.id;
+        stopRideWatchers();
 
-        wpIndex++;
-        const currentCoord = waypoints[wpIndex];
+        // Watch via Realtime + 3s Polling fallback so real driver acceptance is NEVER missed
+        rideRealtimeChannel = window.db.channel(`ride_watch_${activeRideId}`)
+          .on('postgres_changes', {
+            event: 'UPDATE',
+            schema: 'public',
+            table: 'rides',
+            filter: `id=eq.${activeRideId}`
+          }, (payload) => applyRideUpdate(payload.new))
+          .subscribe();
 
-        kmap.updateFleet([{
-          ...driverState,
-          lat: currentCoord[1],
-          lng: currentCoord[0],
-          heading: heading,
-          label: 'Mackenzy (AA-12345)'
-        }]);
+        ridePollInterval = setInterval(async () => {
+          if (!activeRideId) return;
+          try {
+            const { data } = await window.db.from('rides').select('*').eq('id', activeRideId).maybeSingle();
+            if (data) applyRideUpdate(data);
+          } catch (e) {}
+        }, 3000);
 
-        // Countdown ETA in UI
-        const remainingPct = (totalWp - wpIndex) / totalWp;
-        const etaMin = Math.max(1, Math.ceil(remainingPct * 3));
-        const etaLabel = document.getElementById('driver-eta-label');
-        if (etaLabel) etaLabel.textContent = `${etaMin} min`;
-
-      }, 1000);
+        if (window.whatsappClient) {
+          window.whatsappClient.notifyRideRequested({
+            rider_phone: userPhone,
+            rider_name: userFullName,
+            trip_code: otpCode,
+            pickup_address: pickupAddress
+          });
+        }
+      } catch (e) {
+        showToast('error', 'Erè', e.message || 'Pa t kapab voye demann kous la.');
+        showStep('step-categories', 'full');
+      }
     }
 
-    // Phase 2: Start Trip (Passenger enters car and travels to destination)
-    document.getElementById('btn-start-trip')?.addEventListener('click', () => {
-      clearInterval(approachInterval);
-      showStep('step-in-progress', 'half');
-      showToast('info', 'Kous la Kòmanse', 'Bon vwayaj! N ap mennen w nan destinasyon w.');
-      startTripProgress();
-    });
+    // Request Ride -> Pay first if MonCash/NatCash/Wallet, then dispatch to real drivers
+    document.getElementById('btn-request-ride')?.addEventListener('click', async () => {
+      const selectedCard = document.querySelector('.category-card.selected');
+      const category = selectedCard?.getAttribute('data-cat') || 'standard';
+      const priceEl = selectedCard?.querySelector('.cat-price');
+      const fare = Number(priceEl?.getAttribute('data-money-htg')) || 350;
+      const paymentMethod = document.getElementById('select-payment-method')?.value || selectedPaymentMethod || 'cash';
 
-    async function startTripProgress() {
-      clearInterval(tripProgressInterval);
+      const userSession = await window.authService.getCurrentUser();
+      const userId = userSession?.profile?.id || userSession?.user?.id || null;
+      const userPhone = userSession?.profile?.phone || null;
 
-      if (!currentTripRoute || !currentTripRoute.coordinates || currentTripRoute.coordinates.length < 2) {
-        currentTripRoute = await routingService.getRoute(pickupCoord, destCoord);
+      if (paymentMethod === 'moncash' || paymentMethod === 'natcash') {
+        window.openKouriPaymentModal({
+          amount: fare,
+          method: paymentMethod,
+          purpose: 'ride',
+          user_id: userId,
+          phone: userPhone,
+          onSuccess: async (pData) => {
+            await dispatchRealRide({
+              fare,
+              category,
+              paymentMethod,
+              paymentStatus: 'paid',
+              paymentRef: pData.reference_id,
+              paymentTx: pData.transaction_id
+            });
+          },
+          onCancel: () => {
+            showToast('info', 'Peman Anile', 'Kous la pa voye paske peman an poko fèt.');
+          }
+        });
+        return;
       }
 
-      const tripWaypoints = currentTripRoute.coordinates;
-      let wpIndex = 0;
-      const totalWp = tripWaypoints.length;
-
-      // Start right from pickup location
-      kmap.updateFleet([{
-        ...driverState,
-        lat: pickupCoord[1],
-        lng: pickupCoord[0],
-        heading: 0,
-        label: 'Nan kous...'
-      }]);
-
-      tripProgressInterval = setInterval(() => {
-        if (wpIndex >= totalWp - 1) {
-          clearInterval(tripProgressInterval);
-          // Arrival at destination!
-          kmap.updateFleet([{
-            ...driverState,
-            lat: destCoord[1],
-            lng: destCoord[0],
-            heading: 0,
-            label: 'Rive nan destinasyon!'
-          }]);
-
-          showToast('success', 'Ou Rive nan Destinasyon w!', 'Kous la fini avèk siksè.');
-          setTimeout(() => {
-            showStep('step-completed', 'half');
-            if (window.whatsappClient) {
-              window.whatsappClient.notifyRideCompleted({
-                rider_phone: '50937123456',
-                fare: 650,
-                distance: currentTripRoute.distanceKm || 8.4
-              });
-            }
-          }, 1200);
+      if (paymentMethod === 'wallet') {
+        if (!userId) {
+          showToast('error', 'Konekte', 'Ou dwe konekte pou peye ak Bous KOURI.');
           return;
         }
-
-        const prevPoint = tripWaypoints[wpIndex];
-        const nextPoint = tripWaypoints[wpIndex + 1];
-        const heading = calcHeading(prevPoint, nextPoint);
-
-        wpIndex++;
-        const currentCoord = tripWaypoints[wpIndex];
-
-        kmap.updateFleet([{
-          ...driverState,
-          lat: currentCoord[1],
-          lng: currentCoord[0],
-          heading: heading,
-          label: 'Nan kous...'
-        }]);
-
-        // Smoothly follow car with map camera
-        if (kmap.map && typeof kmap.map.panTo === 'function') {
-          kmap.map.panTo([currentCoord[1], currentCoord[0]], { animate: true, duration: 0.6 });
+        try {
+          const res = await fetch('/api/payment/debit_wallet', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ user_id: userId, amount: fare })
+          });
+          const j = await res.json();
+          if (!res.ok || !j.ok) {
+            showToast('error', 'Balans Ensifizan', 'Rechaje bous ou anvan oswa chwazi MonCash / Kach.');
+            return;
+          }
+          const hb = document.getElementById('rider-header-bal');
+          if (hb && typeof j.wallet_balance === 'number') hb.textContent = `${j.wallet_balance.toLocaleString()} G`;
+          await dispatchRealRide({ fare, category, paymentMethod: 'wallet', paymentStatus: 'paid' });
+        } catch (err) {
+          showToast('error', 'Erè', 'Pa t kapab verifye balans bous la.');
         }
+        return;
+      }
 
-      }, 1000);
-    }
+      await dispatchRealRide({ fare, category, paymentMethod: 'cash', paymentStatus: 'unpaid' });
+    });
 
-    document.getElementById('btn-cancel-search')?.addEventListener('click', () => {
-      clearInterval(approachInterval);
-      clearInterval(tripProgressInterval);
-      showStep('step-categories', 'half');
+    document.getElementById('btn-cancel-search')?.addEventListener('click', async () => {
+      stopRideWatchers();
+      if (window.db && activeRideId) {
+        try { await window.db.from('rides').update({ status: 'cancelled' }).eq('id', activeRideId); } catch (e) {}
+      }
+      activeRideId = null;
+      lastKnownStatus = null;
+      showStep('step-categories', 'full');
       showToast('info', 'Demann Anile', 'Demann kous la anile.');
     });
 
@@ -1047,26 +968,6 @@
     document.getElementById('btn-sos-rider')?.addEventListener('click', () => {
       if (confirm('Èske w nan yon ijans reyèl? Bouton sa a voye kowòdone GPS ou imedyatman bay sant sekirite nou.')) {
         showToast('error', 'SOS AKTIVE', 'Ekip sipò ak sekirite KOURI ap kontakte w imedyatman.');
-      }
-    });
-
-    // Complete demo ride manually if desired
-    document.getElementById('btn-complete-demo-ride')?.addEventListener('click', async () => {
-      clearInterval(tripProgressInterval);
-      showStep('step-completed', 'half');
-      showToast('success', 'Kous Fini', 'Mèsi paske w te vwayaje ak KOURI.');
-
-      if (selectedPaymentMethod === 'moncash' || selectedPaymentMethod === 'natcash') {
-        const userSession = await window.authService.getCurrentUser();
-        window.openKouriPaymentModal({
-          amount: 650,
-          method: selectedPaymentMethod,
-          ride_id: activeRideId,
-          phone: userSession?.profile?.phone || '50937123456',
-          onSuccess: (pData) => {
-            showToast('success', 'Peman Konfime!', `Tranzaksyon ${pData.reference_id} valide avèk siksè.`);
-          }
-        });
       }
     });
 
@@ -1112,8 +1013,11 @@
           const av = document.getElementById('drawer-user-avatar');
           if (av) av.src = profile.avatar_url;
         }
+        const balStr = `${Number(profile.wallet_balance || 0).toLocaleString()} G`;
         const wb = document.getElementById('drawer-wallet-badge');
-        if (wb) wb.textContent = `${Number(profile.wallet_balance || 0).toLocaleString()} G`;
+        if (wb) wb.textContent = balStr;
+        const hb = document.getElementById('rider-header-bal');
+        if (hb) hb.textContent = balStr;
       } catch(e) {}
     })();
 

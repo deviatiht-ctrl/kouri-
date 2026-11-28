@@ -147,11 +147,6 @@
             <i data-lucide="power"></i>
             <span id="btn-online-text" data-i18n="go_online">Mete w an liy</span>
           </button>
-
-          <!-- Quick Test Request Trigger for Pair Programming Demo -->
-          <button type="button" id="btn-trigger-demo-request" class="btn btn-outline btn-block btn-sm">
-            <i data-lucide="bell"></i> Simile yon Demann Kous
-          </button>
         </div>
 
         <!-- 2. INCOMING TRIP REQUEST MODAL (15s Countdown) -->
@@ -182,10 +177,10 @@
             </div>
 
             <div style="font-size:0.875rem; padding-left:10px; border-left:2px solid var(--ink); margin-bottom:6px;">
-              <strong>Pran:</strong> Aéroport Mais Gâté
+              <strong>Pran:</strong> <span id="req-pickup-addr">Aéroport Mais Gâté</span>
             </div>
             <div style="font-size:0.875rem; padding-left:10px; border-left:2px solid var(--accent);">
-              <strong>Depoze:</strong> Place Saint-Pierre, Pétion-Ville
+              <strong>Depoze:</strong> <span id="req-dest-addr">Place Saint-Pierre, Pétion-Ville</span>
             </div>
           </div>
 
@@ -349,16 +344,35 @@
     }
 
     let activeRideId = null;
-    let expectedTripCode = '582914';
+    let expectedTripCode = '';
     let activeRideData = null;
     let realtimeChannel = null;
+    let rideSearchPoll = null;
 
-    // Realtime subscription for online driver
+    async function checkPendingRides() {
+      if (!isOnline || !window.db || activeRideId) return;
+      try {
+        const { data } = await window.db
+          .from('rides')
+          .select('*')
+          .eq('status', 'requested')
+          .order('created_at', { ascending: false })
+          .limit(1);
+        if (data && data.length > 0) {
+          const ride = data[0];
+          activeRideId = ride.id;
+          expectedTripCode = ride.otp_code || '';
+          activeRideData = ride;
+          triggerIncomingRide(ride);
+        }
+      } catch (e) {}
+    }
+
+    // Realtime subscription + polling for online driver
     function setupRealtimeRides() {
       if (!window.db) return;
-      if (realtimeChannel) {
-        window.db.removeChannel(realtimeChannel);
-      }
+      if (realtimeChannel) window.db.removeChannel(realtimeChannel);
+      if (rideSearchPoll) clearInterval(rideSearchPoll);
 
       realtimeChannel = window.db.channel('driver-incoming-rides')
         .on('postgres_changes', {
@@ -366,16 +380,19 @@
           schema: 'public',
           table: 'rides'
         }, (payload) => {
-          if (!isOnline) return;
+          if (!isOnline || activeRideId) return;
           const ride = payload.new;
           if (ride && (!ride.status || ride.status === 'requested')) {
             activeRideId = ride.id;
-            expectedTripCode = ride.otp_code || '582914';
+            expectedTripCode = ride.otp_code || '';
             activeRideData = ride;
             triggerIncomingRide(ride);
           }
         })
         .subscribe();
+
+      checkPendingRides();
+      rideSearchPoll = setInterval(checkPendingRides, 4000);
     }
 
     // Big Online Toggle
@@ -400,20 +417,25 @@
         btnOnline.classList.add('btn-primary');
         document.getElementById('btn-online-text').textContent = 'Mete w an liy';
         showToast('info', 'Ou Pa An Liy', 'Ou pap resevwa nouvo demann kous.');
+        if (rideSearchPoll) { clearInterval(rideSearchPoll); rideSearchPoll = null; }
         if (realtimeChannel && window.db) {
           window.db.removeChannel(realtimeChannel);
         }
       }
     });
 
-    // Trigger Request (works for both live Supabase rides and simulation)
+    // Trigger Real Incoming Ride Request
     function triggerIncomingRide(ride = null) {
       if (ride) {
         const fareEl = document.querySelector('#driver-request-panel [data-money-htg]');
-        if (fareEl) fareEl.textContent = `${ride.fare || 650} HTG`;
+        if (fareEl) fareEl.textContent = `${ride.fare || 350} HTG`;
+        const pEl = document.getElementById('req-pickup-addr');
+        if (pEl && ride.pickup_address) pEl.textContent = ride.pickup_address;
+        const dEl = document.getElementById('req-dest-addr');
+        if (dEl && ride.destination_address) dEl.textContent = ride.destination_address;
       }
       showDriverPanel('driver-request-panel', 'half');
-      let secondsLeft = 15;
+      let secondsLeft = 20;
       const secEl = document.getElementById('countdown-seconds');
       const progressEl = document.getElementById('countdown-progress');
       if (progressEl) progressEl.style.width = '100%';
@@ -423,10 +445,12 @@
       countdownInterval = setInterval(() => {
         secondsLeft--;
         if (secEl) secEl.textContent = secondsLeft;
-        if (progressEl) progressEl.style.width = `${(secondsLeft / 15) * 100}%`;
+        if (progressEl) progressEl.style.width = `${(secondsLeft / 20) * 100}%`;
 
         if (secondsLeft <= 0) {
           clearInterval(countdownInterval);
+          activeRideId = null;
+          activeRideData = null;
           showDriverPanel('driver-idle-panel', 'peek');
           showToast('info', 'Tan Ekspire', 'Kous la voye bay yon lòt chofè.');
         }
@@ -439,15 +463,24 @@
       showDriverPanel('driver-enroute-panel', 'half');
       showToast('success', 'Kous Aksepte!', 'Ale nan pwen depa a pou pran pasaje a.');
 
+      let driverName = 'Chofè KOURI';
+      let driverPhone = '';
+      try {
+        const s = await window.authService?.getCurrentUser();
+        if (s?.profile?.full_name) driverName = s.profile.full_name;
+        if (s?.profile?.phone) driverPhone = s.profile.phone;
+      } catch (e) {}
+
       if (window.db && activeRideId) {
         try {
           await window.db.from('rides').update({
             status: 'accepted',
-            driver_name: 'Mackenzy Pierre',
-            driver_phone: '+509 4811-2233',
-            vehicle_info: 'Toyota Corolla (AA-12345)'
+            driver_name: driverName,
+            driver_phone: driverPhone,
+            vehicle_info: 'KOURI +'
           }).eq('id', activeRideId);
         } catch(e) {}
+      }
       }
 
       // Route from driver to passenger pickup
@@ -466,6 +499,8 @@
 
     document.getElementById('btn-decline-ride')?.addEventListener('click', () => {
       if (countdownInterval) clearInterval(countdownInterval);
+      activeRideId = null;
+      activeRideData = null;
       showDriverPanel('driver-idle-panel', 'peek');
     });
 
@@ -543,6 +578,8 @@
 
     // Ready for next
     document.getElementById('btn-driver-ready-next')?.addEventListener('click', () => {
+      activeRideId = null;
+      activeRideData = null;
       showDriverPanel('driver-idle-panel', 'peek');
     });
   </script>
