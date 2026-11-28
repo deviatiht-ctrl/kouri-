@@ -91,21 +91,28 @@ class AuthService {
         const { data: remoteProfile, error: qErr } = await query.maybeSingle();
 
         if (remoteProfile) {
+          const localLang = localStorage.getItem('kouri_lang');
           const merged = {
             id: userId || remoteProfile.id,
             email: email || remoteProfile.email,
             role: remoteProfile.role || localProfile?.role || 'rider',
             full_name: remoteProfile.full_name || localProfile?.full_name || '',
             phone: remoteProfile.phone || localProfile?.phone || '',
-            language: remoteProfile.language || localProfile?.language || 'ht',
-            currency: remoteProfile.currency || localProfile?.currency || 'HTG',
-            avatar_url: remoteProfile.avatar_url || localProfile?.avatar_url || null
+            language: localLang || remoteProfile.language || localProfile?.language || 'ht',
+            currency: localStorage.getItem('kouri_currency') || remoteProfile.currency || localProfile?.currency || 'HTG',
+            avatar_url: remoteProfile.avatar_url || localProfile?.avatar_url || null,
+            wallet_balance: typeof remoteProfile.wallet_balance === 'number' ? remoteProfile.wallet_balance : (localProfile?.wallet_balance || 0)
           };
 
           this.currentUser = merged;
           this.currentProfile = merged;
           localStorage.setItem('kouri_auth_session', JSON.stringify(merged));
-          if (merged.language) localStorage.setItem('kouri_lang', merged.language);
+          if (merged.language) {
+            localStorage.setItem('kouri_lang', merged.language);
+            if (window.i18n && window.i18n.getLang() !== merged.language) {
+              window.i18n.setLang(merged.language, { skipRemote: true });
+            }
+          }
           if (merged.currency) localStorage.setItem('kouri_currency', merged.currency);
           return { user: merged, profile: merged };
         }

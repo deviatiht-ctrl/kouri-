@@ -575,24 +575,69 @@ const DICTIONARY = {
   }
 };
 
+
+/* KOURI_PHRASE_MAP_START */
+const PHRASE_MAP = {"1 Pasaje":["1 Passager","1 Passenger"],"7 Pasaje":["7 Passagers","7 Passengers"],"Akèy":["Accueil","Home"],"Kous":["Courses","Rides"],"Kous Mwen":["Mes courses","My Trips"],"Kous mwen":["Mes courses","My Trips"],"Bous":["Portefeuille","Wallet"],"Bous KOURI":["Portefeuille KOURI","KOURI Wallet"],"Bous Mwen":["Mon Portefeuille","My Wallet"],"Bous Mwen — KOURI":["Mon Portefeuille — KOURI","My Wallet — KOURI"],"Kont":["Compte","Account"],"Kont mwen":["Mon compte","My Account"],"Kont Mwen — KOURI":["Mon Compte — KOURI","My Account — KOURI"],"Pwofil":["Profil","Profile"],"Pwofil Mwen":["Mon Profil","My Profile"],"Pwofil Mwen — KOURI":["Mon Profil — KOURI","My Profile — KOURI"],"Pwofil & Paramèt":["Profil & Paramètres","Profile & Settings"],"Paramèt":["Paramètres","Settings"],"Paramèt Aplikasyon":["Paramètres de l'application","App Settings"],"Paramèt — KOURI":["Paramètres — KOURI","Settings — KOURI"],"Paramèt — KOURI Admin":["Paramètres — KOURI Admin","Settings — KOURI Admin"],"Pèsonalize eksperyans ou sou KOURI.":["Personnalisez votre expérience sur KOURI.","Customize your KOURI experience."],"Preférans":["Préférences","Preferences"],"Lang Aplikasyon an":["Langue de l'application","App Language"],"Lang pou Aplikasyon an":["Langue de l'application","App Language"],"Lang Sistèm nan":["Langue du système","System Language"],"Lang Prefere":["Langue préférée","Preferred Language"],"Lang ak Lajan":["Langue et devise","Language & Currency"],"Lang ak Notifikasyon":["Langue et notifications","Language & Notifications"],"Lajan Prensipal":["Devise principale","Primary Currency"],"Lajan Afichaj":["Devise d'affichage","Display Currency"],"Lajan pou Afiche":["Devise d'affichage","Display Currency"],"Lajan":["Devise","Currency"],"Goud Ayisyen (HTG)":["Gourde haïtienne (HTG)","Haitian Gourde (HTG)"],"Goud (HTG - Prensipal)":["Gourde (HTG - Principale)","Gourde (HTG - Primary)"],"Goud (HTG)":["Gourde (HTG)","Gourde (HTG)"],"Dola Ameriken (USD)":["Dollar américain (USD)","US Dollar (USD)"],"Kreyòl Ayisyen (Defo)":["Créole haïtien (Défaut)","Haitian Creole (Default)"],"Kreyòl Ayisyen":["Créole haïtien","Haitian Creole"],"Kreyòl Ayisyen (HT)":["Créole haïtien (HT)","Haitian Creole (HT)"],"Notifikasyon WhatsApp & SMS":["Notifications WhatsApp & SMS","WhatsApp & SMS Notifications"],"Notifikasyon Kous sou WhatsApp":["Notifications de course sur WhatsApp","WhatsApp Ride Notifications"],"Resevwa PIN sekirite, notifikasyon chofè ak resi otomatik.":["Recevez le code PIN, les alertes chauffeur et les reçus automatiques.","Receive security PINs, driver updates and automatic receipts."],"Aksyon Kont":["Actions du compte","Account Actions"],"Dekonekte":["Déconnexion","Log Out"],"Dekonekte nan Kont la":["Se déconnecter","Sign Out"],"Suprime Kont Mwen":["Supprimer mon compte","Delete My Account"],"Wi, Suprime Kont Mwen":["Oui, supprimer mon compte","Yes, delete my account"],"Èske w sèten ou vle suprime kont ou?":["Êtes-vous sûr de vouloir supprimer votre compte ?","Are you sure you want to delete your account?"],"Aksyon sa a ap efase tout done ou, bous ou ak istwa kous ou nèt. Aksyon sa a irevokab.":["Cette action supprimera définitivement vos données, votre portefeuille et votre historique. Action irréversible.","This will permanently delete your data, wallet and ride history. This action cannot be undone."],"Aksyon sa a irevokab. Tout done ou yo ap efase nan baz done KOURI a imedyatman.":["Cette action est irréversible. Toutes vos données seront immédiatement supprimées de la base KOURI.","This action is irreversible. All your data will be immediately deleted from KOURI."],"Tout enfòmasyon pèsonèl ou, balans nan bous ou ak istwa kous ou ap efase nèt nan sistèm nan. Aksyon sa a pa ka defèt.":["Toutes vos informations personnelles, votre solde et votre historique seront définitivement supprimés.","All your personal info, wallet balance and ride history will be permanently deleted."],"Lè w suprime kont ou, tout enfòmasyon pèsonèl ou, istwa kous ou ak balans nan bous ou ap efase nèt. Aksyon sa a pa ka defèt.":["En supprimant votre compte, vos données personnelles, votre historique et votre solde seront définitivement effacés.","Deleting your account permanently removes your personal info, ride history and wallet balance."],"Anile":["Annuler","Cancel"],"Konfime":["Confirmer","Confirm"],"Anrejistre":["Enregistrer","Save"],"Anrejistre!":["Enregistré !","Saved!"],"Anrejistre Modifikasyon yo":["Enregistrer les modifications","Save Changes"],"Retounen":["Retour","Back"],"Retounen nan Koneksyon":["Retour à la connexion","Back to Sign In"],"Konekte":["Connexion","Sign In"],"Konekte — KOURI":["Connexion — KOURI","Sign In — KOURI"],"Enskri":["Inscription","Sign Up"],"Enskri sou KOURI":["S'inscrire sur KOURI","Sign up on KOURI"],"Kreye yon kont":["Créer un compte","Create an account"],"Kreye yon kont — KOURI":["Créer un compte — KOURI","Create an account — KOURI"],"Rekipere Modpas — KOURI":["Récupérer le mot de passe — KOURI","Recover Password — KOURI"],"Bliye modpas ou?":["Mot de passe oublié ?","Forgot password?"],"Bliye modpas?":["Mot de passe oublié ?","Forgot password?"],"Ou gen yon kont deja?":["Vous avez déjà un compte ?","Already have an account?"],"Ou poko gen yon kont?":["Vous n'avez pas encore de compte ?","Don't have an account yet?"],"Antre kowòdone ou pou w jwenn kont ou oswa kòmande yon kous.":["Entrez vos identifiants pour accéder à votre compte ou commander une course.","Enter your credentials to access your account or book a ride."],"Chwazi fason ou vle itilize KOURI epi kòmanse nan 1 minit.":["Choisissez comment utiliser KOURI et démarrez en 1 minute.","Choose how you want to use KOURI and get started in 1 minute."],"Mwen vle kous":["Je veux commander","I need a ride"],"Mwen vle kondwi":["Je veux conduire","I want to drive"],"Adrès Imèl":["Adresse e-mail","Email Address"],"Adrès Imèl Kont Ou":["Adresse e-mail de votre compte","Your Account Email"],"Imèl oswa Telefòn":["E-mail ou téléphone","Email or Phone"],"Imèl la pa ka chanje dirèkteman pou rezon sekirite.":["L'e-mail ne peut pas être modifié directement pour des raisons de sécurité.","Email cannot be changed directly for security reasons."],"Modpas":["Mot de passe","Password"],"Kreye yon Modpas sekirize":["Créer un mot de passe sécurisé","Create a secure password"],"Omwen 8 karaktè":["Au moins 8 caractères","At least 8 characters"],"Non Konplè":["Nom complet","Full Name"],"Non ak Siyati konplè":["Nom et prénom complets","Full Name"],"Nimewo Telefòn (Digicel / Natcom)":["Numéro de téléphone (Digicel / Natcom)","Phone Number (Digicel / Natcom)"],"Nimewo Telefòn (WhatsApp)":["Numéro de téléphone (WhatsApp)","Phone Number (WhatsApp)"],"Telefòn":["Téléphone","Phone"],"8 chif lokal otomatikman konvèti an +509.":["8 chiffres locaux convertis automatiquement en +509.","8 local digits automatically converted to +509."],"Mete imèl kont ou pou w resevwa yon lyen re-inisyalizasyon.":["Entrez votre e-mail pour recevoir un lien de réinitialisation.","Enter your account email to receive a reset link."],"Voye Lyen Rekiperasyon":["Envoyer le lien de récupération","Send Recovery Link"],"Erè":["Erreur","Error"],"Erè Koneksyon":["Erreur de connexion","Connection Error"],"Erè Enskripsyon":["Erreur d'inscription","Registration Error"],"Tanpri verifye imèl oswa modpas ou.":["Veuillez vérifier votre e-mail ou mot de passe.","Please check your email or password."],"Tanpri eseye ankò.":["Veuillez réessayer.","Please try again."],"imel@egzanp.ht":["email@exemple.ht","email@example.com"],"ou@egzanp.ht":["vous@exemple.ht","you@example.com"],"Egzanp: Jean Baptiste":["Exemple : Jean Baptiste","Example: Jean Baptiste"],"Eg: Jean-Baptiste Delva":["Ex : Jean-Baptiste Delva","Ex: Jean-Baptiste Delva"],"Eg: 50937123456 oswa 37123456":["Ex : 50937123456 ou 37123456","Ex: 50937123456 or 37123456"],"Jere enfòmasyon pèsonèl ou ak kontak ou sou KOURI.":["Gérez vos informations personnelles et vos contacts sur KOURI.","Manage your personal information and contacts on KOURI."],"Jere balans ou pou peye kous san traka kach.":["Gérez votre solde pour payer vos courses sans espèces.","Manage your balance to pay for rides without cash."],"Balans Disponib":["Solde disponible","Available Balance"],"Rechaje Bous la":["Recharger le portefeuille","Top Up Wallet"],"Rechaje Bous":["Recharger","Top Up"],"Kòmande Kous":["Commander une course","Book a Ride"],"Chwazi Mwayen Rechaj":["Choisir le moyen de recharge","Choose Top-Up Method"],"Kantite Lajan (HTG)":["Montant (HTG)","Amount (HTG)"],"Montan (HTG)":["Montant (HTG)","Amount (HTG)"],"Montan":["Montant","Amount"],"Kontinye nan Peman":["Continuer vers le paiement","Continue to Payment"],"Konfime Rechaj la":["Confirmer la recharge","Confirm Top-Up"],"Dènye Tranzaksyon yo":["Dernières transactions","Recent Transactions"],"Istorik Tranzaksyon yo":["Historique des transactions","Transaction History"],"N ap chaje istorik tranzaksyon yo...":["Chargement de l'historique des transactions...","Loading transaction history..."],"Poko gen okenn tranzaksyon konfime pou kounye a.":["Aucune transaction confirmée pour le moment.","No confirmed transactions yet."],"Rechaj Reyisi!":["Recharge réussie !","Top-Up Successful!"],"Peman an pa t konfime. Balans ou pa chanje.":["Le paiement n'a pas été confirmé. Votre solde est inchangé.","Payment was not confirmed. Your balance did not change."],"Rechaje pa MonCash oswa NatCash":["Recharger via MonCash ou NatCash","Top Up via MonCash or NatCash"],"Chanje foto":["Changer la photo","Change photo"],"Ajoute oswa Ranplase Foto":["Ajouter ou remplacer la photo","Add or Replace Photo"],"Nouvo foto pwofil ou a aplike.":["Votre nouvelle photo de profil est appliquée.","Your new profile photo has been applied."],"Nouvo foto ou an anrejistre.":["Votre nouvelle photo est enregistrée.","Your new photo has been saved."],"Nouvo foto ou anrejistre.":["Votre nouvelle photo est enregistrée.","Your new photo has been saved."],"Kontak Ijans (SOS)":["Contacts d'urgence (SOS)","Emergency Contacts (SOS)"],"Kontak sa yo ap resevwa kowòdone GPS ou ak lyen kous ou si w deklanche bouton SOS la.":["Ces contacts recevront votre position GPS et le lien de la course si vous déclenchez le SOS.","These contacts will receive your GPS coordinates and ride link if you trigger SOS."],"Ajoute Kontak":["Ajouter un contact","Add Contact"],"Zòn Danje — Suprime Kont Ou":["Zone dangereuse — Supprimer votre compte","Danger Zone — Delete Your Account"],"Manm depi Nov 2026":["Membre depuis nov. 2026","Member since Nov 2026"],"Pasaje Verifye":["Passager vérifié","Verified Rider"],"Itilizatè KOURI":["Utilisateur KOURI","KOURI User"],"Tout vwayaj ou te fè ak KOURI.":["Tous vos trajets effectués avec KOURI.","All trips you have taken with KOURI."],"Tout vwayaj ou te fè ak resi ou ka telechaje.":["Tous vos trajets effectués et vos reçus téléchargeables.","All trips taken with downloadable receipts."],"Istwa Kous Mwen":["Historique de mes courses","My Ride History"],"Istwa Kous Ou yo":["Historique de vos courses","Your Ride History"],"Istorik Kous Ou yo":["Historique de vos courses","Your Ride History"],"Resi PDF":["Reçu PDF","PDF Receipt"],"Peye (Kach)":["Payé (Espèces)","Paid (Cash)"],"Peye (MonCash)":["Payé (MonCash)","Paid (MonCash)"],"Abònman":["Abonnement","Subscription"],"Abònman Mwen":["Mon Abonnement","My Subscription"],"Abònman Mwen — KOURI":["Mon Abonnement — KOURI","My Subscription — KOURI"],"Jere plan kous ou, chofè dedye ou, ak orè disponiblite ou.":["Gérez votre forfait, votre chauffeur dédié et vos horaires.","Manage your ride plan, dedicated driver and schedule."],"Chofè Dedye Asiyen":["Chauffeur dédié assigné","Dedicated Driver Assigned"],"Chofè Dedye Asiyen Pou Ou":["Chauffeur dédié assigné pour vous","Dedicated Driver Assigned to You"],"Chanje / Renouvle":["Changer / Renouveler","Change / Renew"],"Anile Abònman":["Annuler l'abonnement","Cancel Subscription"],"Chwazi Plan Sa A":["Choisir ce forfait","Choose This Plan"],"Lòt Plan ki disponib yo":["Autres forfaits disponibles","Other Available Plans"],"Abònman Wout Travay":["Abonnement Trajet Travail","Work Commute Pass"],"Abònman Wout Travay (20 kous/mwa)":["Abonnement Trajet Travail (20 courses/mois)","Work Commute Pass (20 rides/month)"],"Abònman Wout Travay (Commuter Pass)":["Abonnement Trajet Travail (Commuter Pass)","Work Commute Pass"],"Kous Itilize":["Courses utilisées","Rides Used"],"Kous ki rete:":["Courses restantes :","Rides remaining:"],"Itilizasyon Aktyèl":["Utilisation actuelle","Current Usage"],"Orè Disponiblite":["Horaires de disponibilité","Availability Schedule"],"Priyorite & Ekonomi":["Priorité & Économies","Priority & Savings"],"Priyorite Dispatch":["Dispatch prioritaire","Priority Dispatch"],"Pri Fiks Garanti":["Tarif fixe garanti","Guaranteed Fixed Rate"],"100% Garanti":["100% Garanti","100% Guaranteed"],"Pake Lekòl":["Forfait École","School Pass"],"Pake Lekòl / Fanmi Semèn":["Forfait École / Famille Hebdo","Weekly School / Family Pass"],"Kouri Biznis VIP San Limit":["Kouri Business VIP Illimité","Unlimited Kouri Business VIP"],"pa mwa":["par mois","per month"],"pa semèn":["par semaine","per week"],"10 kous pa semèn pou depoze e chache timoun lekòl an sekirite.":["10 courses par semaine pour déposer et récupérer les enfants à l'école en sécurité.","10 rides per week for safe school drop-off and pick-up."],"20 kous pa mwa ant kay ak travay. Chofè dedye asiyen.":["20 courses par mois entre domicile et travail. Chauffeur dédié assigné.","20 rides per month between home and work. Dedicated driver assigned."],"Kous san limit nan tout zòn Pòtoprens ak chofè Konfò dedye.":["Courses illimitées dans tout Port-au-Prince avec chauffeur Confort dédié.","Unlimited rides across Port-au-Prince with dedicated Comfort driver."],"Kous san limit nan zòn Petyonvil, Dèlma ak Taba. Asiyasyon priyoritè.":["Courses illimitées à Pétion-Ville, Delmas et Tabarre. Assignation prioritaire.","Unlimited rides in Pétion-Ville, Delmas and Tabarre. Priority dispatch."],"Sipò ak Asistans — KOURI":["Support et Assistance — KOURI","Support & Assistance — KOURI"],"Sant Sipò KOURI":["Centre d'aide KOURI","KOURI Support Center"],"Nou la pou reponn nenpòt kesyon oswa rezoud nenpòt pwoblèm ou rankontre sou yon kous.":["Nous sommes là pour répondre à vos questions ou résoudre tout problème sur une course.","We are here to answer any questions or resolve any issue on a ride."],"Kesyon Moun Poze Souvan (FAQ)":["Questions Fréquentes (FAQ)","Frequently Asked Questions (FAQ)"],"Kouman Mòd San Entènèt la fonksyone?":["Comment fonctionne le mode hors-ligne ?","How does Offline Mode work?"],"Ki jan abònman ak chofè dedye a fonksyone?":["Comment fonctionne l'abonnement avec chauffeur dédié ?","How does the dedicated driver subscription work?"],"Ki jan pou m peye ak MonCash oswa NatCash?":["Comment payer avec MonCash ou NatCash ?","How do I pay with MonCash or NatCash?"],"Siyale yon pwoblèm sou yon kous":["Signaler un problème sur une course","Report a ride issue"],"Sijè pwoblèm nan":["Sujet du problème","Issue Subject"],"Kous konsène":["Course concernée","Related Ride"],"Eksplike sitiyasyon an an detay":["Expliquez la situation en détail","Explain the situation in detail"],"Tanpri dekri kisa k te pase pou ekip nou an ka ede w rapidman...":["Veuillez décrire ce qui s'est passé pour que notre équipe puisse vous aider rapidement...","Please describe what happened so our team can assist you quickly..."],"Voye Demann bay Sipò":["Envoyer au support","Submit to Support"],"Tikè Louvri!":["Ticket ouvert !","Ticket Opened!"],"Ekip sipò KOURI resevwa mesaj ou a. N ap reponn ou sou WhatsApp oswa pa imèl.":["L'équipe support KOURI a reçu votre message. Nous répondrons sur WhatsApp ou par e-mail.","The KOURI support team received your message. We will reply on WhatsApp or email."],"Mwen bliye yon objè nan machin nan":["J'ai oublié un objet dans le véhicule","I left an item in the vehicle"],"Diskisyon sou pri kous la":["Litige sur le prix de la course","Ride fare dispute"],"Konpòtman chofè a":["Comportement du chauffeur","Driver behavior"],"Kous mwen pa t senkronize byen":["Ma course ne s'est pas bien synchronisée","My ride did not sync properly"],"Lòt kesyon oswa demand":["Autre question ou demande","Other question or request"],"Kondisyon Itilizasyon — KOURI":["Conditions d'utilisation — KOURI","Terms of Service — KOURI"],"Kondisyon Jeneral Itilizasyon":["Conditions Générales d'Utilisation","General Terms of Service"],"Règleman Konfidansyalite — KOURI":["Politique de confidentialité — KOURI","Privacy Policy — KOURI"],"Politik Konfidansyalite":["Politique de confidentialité","Privacy Policy"],"Dènye modifikasyon: Novanm 2026":["Dernière mise à jour : novembre 2026","Last updated: November 2026"],"1. Entwodiksyon":["1. Introduction","1. Introduction"],"2. Verifikasyon ak Sekirite":["2. Vérification et sécurité","2. Verification and Safety"],"3. Mòd San Entènèt (Offline Mode)":["3. Mode hors-ligne (Offline Mode)","3. Offline Mode"],"4. Peman":["4. Paiements","4. Payments"],"1. Done nou kolekte":["1. Données collectées","1. Data We Collect"],"2. Aksè Lokal & Sekirite Done":["2. Stockage local & sécurité des données","2. Local Storage & Data Security"],"3. Pataj Kowòdone Ijans (SOS)":["3. Partage de position d'urgence (SOS)","3. Emergency Coordinate Sharing (SOS)"],"4. Kous Fini & Resi PDF":["4. Course terminée & Reçu PDF","4. Trip Completed & PDF Receipt"],"KOURI — Espas Chofè (Kondwi)":["KOURI — Espace Chauffeur","KOURI — Driver Portal"],"Bonjou, Mackenzy":["Bonjour, Mackenzy","Hello, Mackenzy"],"Ou An Liy":["Vous êtes en ligne","You are Online"],"Ou Pa An Liy":["Vous êtes hors-ligne","You are Offline"],"Ou an liy (Disponib)":["Vous êtes en ligne (Disponible)","You are Online (Available)"],"Ou pa an liy":["Vous êtes hors-ligne","You are Offline"],"Ou pare pou resevwa kous nan zòn ou an.":["Vous êtes prêt à recevoir des courses dans votre zone.","You are ready to receive rides in your area."],"Ou pap resevwa nouvo demann kous.":["Vous ne recevrez pas de nouvelles demandes.","You will not receive new ride requests."],"Mete w an liy":["Passer en ligne","Go Online"],"Pare pou Pwochen Kous":["Prêt pour la prochaine course","Ready for Next Ride"],"Simile yon Demann Kous":["Simuler une demande de course","Simulate Ride Request"],"Revni Jounen an":["Revenus du jour","Today's Earnings"],"Kous Fèt":["Courses effectuées","Rides Completed"],"Nòt":["Note","Rating"],"Repitasyon":["Réputation","Reputation"],"Kous Jodi A":["Courses aujourd'hui","Rides Today"],"Chofè Patnè":["Chauffeur partenaire","Partner Driver"],"Chofè Patnè KOURI":["Chauffeur Partenaire KOURI","KOURI Partner Driver"],"Dokiman":["Documents","Documents"],"Dokiman Chofè ak Machin":["Documents du chauffeur et du véhicule","Driver & Vehicle Documents"],"Dokiman Mwen — KOURI Chofè":["Mes Documents — KOURI Chauffeur","My Documents — KOURI Driver"],"Telechaje dokiman obligatwa yo pou w ka resevwa kous ak abònman san enteripsyon.":["Téléchargez les documents requis pour recevoir des courses sans interruption.","Upload required documents to receive rides and subscriptions seamlessly."],"Tout dokiman prensipal ou yo valide pa administrasyon an.":["Tous vos documents principaux sont validés par l'administration.","All your primary documents are approved by administration."],"Pèmi Kondwi Valab":["Permis de conduire valide","Valid Driver's License"],"Asirans Machin (OAVCT)":["Assurance véhicule (OAVCT)","Vehicle Insurance (OAVCT)"],"Anrejistreman Machin (Kat Woz)":["Immatriculation du véhicule (Carte Rose)","Vehicle Registration"],"Kat Idantifikasyon Nasyonal (CIN)":["Carte d'Identification Nationale (CIN)","National ID Card (CIN)"],"Foto Machin nan (Devan, Dèyè, Enteryè)":["Photos du véhicule (Avant, Arrière, Intérieur)","Vehicle Photos (Front, Rear, Interior)"],"Apwouve":["Approuvé","Approved"],"Prèske Ekspire":["Expire bientôt","Expiring Soon"],"Bezwen Revizyon":["À réviser","Needs Review"],"Telechaje Nouvo Asirans":["Télécharger nouvelle assurance","Upload New Insurance"],"Wè fichye aktyèl la":["Voir le fichier actuel","View current file"],"Wè fichye telechaje a":["Voir le fichier téléchargé","View uploaded file"],"Revni":["Revenus","Earnings"],"Revni Mwen — KOURI Chofè":["Mes Revenus — KOURI Chauffeur","My Earnings — KOURI Driver"],"Revni ak Pèman":["Revenus et paiements","Earnings & Payouts"],"Swiv tout lajan ou antre, komisyon platfòm nan, ak demann retrè ou.":["Suivez vos gains, la commission de la plateforme et vos demandes de retrait.","Track your earnings, platform commission and payout requests."],"Balans Nèt Retrè":["Solde net retirable","Net Withdrawable Balance"],"Disponib pou transfè":["Disponible pour transfert","Available for transfer"],"Mande yon Payout (Retrè)":["Demander un retrait","Request Payout"],"Mande Transfè Revni Ou":["Demander le transfert de vos revenus","Request Earnings Transfer"],"Transfè yo fèt dirèkteman sou nimewo MonCash oswa NatCash ou nan mwens pase 24 èdtan.":["Les transferts sont envoyés sur votre MonCash ou NatCash en moins de 24h.","Transfers are sent to your MonCash or NatCash within 24 hours."],"Chwazi Mwayen Retrè":["Choisir le moyen de retrait","Choose Payout Method"],"Voye Demann Retrè a":["Envoyer la demande de retrait","Submit Payout Request"],"Demann Retrè Enskri":["Demande de retrait enregistrée","Payout Request Submitted"],"Grafik Revni Dènye 7 Jou yo":["Graphique des revenus (7 derniers jours)","Last 7 Days Earnings Chart"],"Semèn Sa A":["Cette semaine","This Week"],"Semèn An Kour":["Semaine en cours","Current Week"],"Istorik Kous — KOURI Chofè":["Historique des courses — KOURI Chauffeur","Ride History — KOURI Driver"],"Detay sou tout kous ou te kondwi, distans, ak revni nèt ou.":["Détails de toutes vos courses effectuées, distances et gains nets.","Details of all rides driven, distance and net earnings."],"Nòt ak Evalyasyon — KOURI Chofè":["Notes et avis — KOURI Chauffeur","Ratings & Reviews — KOURI Driver"],"Evalyasyon Pasaje yo":["Avis des passagers","Rider Reviews"],"Kenbe yon bon nòt pou w rete kalifye pou kous Konfò ak abònman VIP.":["Gardez une bonne note pour rester éligible aux courses Confort et abonnements VIP.","Keep a high rating to stay eligible for Comfort and VIP subscriptions."],"Baze sou 348 evalyasyon pasaje":["Basé sur 348 avis passagers","Based on 348 rider reviews"],"Kòmantè Pasaje yo Fèk Kite":["Commentaires récents des passagers","Recent Rider Comments"],"Pasaje Abònman Mwen — KOURI Chofè":["Mes abonnés — KOURI Chauffeur","My Subscribers — KOURI Driver"],"Pasaje Abònman Dedye":["Passagers abonnés dédiés","Dedicated Subscription Riders"],"Pasaje sa yo te chwazi w oswa administrasyon an te asiyen w pou transpòte yo sou orè regilye.":["Ces passagers vous ont été assignés pour des trajets réguliers.","These riders were assigned to you for scheduled recurring rides."],"Pwofil Chofè — KOURI":["Profil Chauffeur — KOURI","Driver Profile — KOURI"],"Machin & Plak":["Véhicule & Plaque","Vehicle & Plate"],"Mak ak Modèl":["Marque et modèle","Make & Model"],"Plak Imakrikilasyon":["Plaque d'immatriculation","License Plate"],"Koulè":["Couleur","Color"],"Ane Fabrikasyon":["Année","Year"],"Son alèt pou kous":["Sonnerie d'alerte course","Ride alert sound"],"Jwe yon son espesyal lè yon nouvo kous rive":["Jouer un son spécial lorsqu'une nouvelle course arrive","Play a special sound when a new ride arrives"],"Mande pasaje a kòd 6 chif ki sou ekran telefòn li an pou konfime kous la menm san entènèt.":["Demandez le code à 6 chiffres du passager pour confirmer la course même hors-ligne.","Ask the rider for the 6-digit PIN on their screen to confirm even offline."],"Mete kòd pasaje a (6 chif)":["Saisir le code passager (6 chiffres)","Enter rider code (6 digits)"],"Konfime pasaje a monte":["Confirmer la prise en charge","Confirm Rider Pickup"],"Mwen rive sou plas":["Je suis arrivé sur place","I have arrived"],"Fini kous la (Drop-off)":["Terminer la course","Complete Ride"],"Aksepte kous la":["Accepter la course","Accept Ride"],"Refize":["Refuser","Decline"],"Distans Kliyan:":["Distance client :","Pickup distance:"],"Distans Kous la:":["Distance trajet :","Trip distance:"],"Destinasyon Kliyan an:":["Destination client :","Rider destination:"],"Kolekte montan an nan men pasaje a:":["Encaisser auprès du passager :","Collect from rider:"],"Komisyon KOURI (15%):":["Commission KOURI (15%) :","KOURI Commission (15%):"],"Revni nèt ou:":["Votre gain net :","Your net earnings:"],"Kous la fini avèk siksè!":["Course terminée avec succès !","Ride completed successfully!"],"Tablodbò — KOURI Admin":["Tableau de bord — KOURI Admin","Dashboard — KOURI Admin"],"Kous yo — KOURI Admin":["Courses — KOURI Admin","Rides — KOURI Admin"],"Chofè — KOURI Admin":["Chauffeurs — KOURI Admin","Drivers — KOURI Admin"],"Pasaje yo — KOURI Admin":["Passagers — KOURI Admin","Riders — KOURI Admin"],"Kat an Dirèk — KOURI Admin":["Carte en direct — KOURI Admin","Live Map — KOURI Admin"],"Konfigirasyon Pri — KOURI Admin":["Configuration des tarifs — KOURI Admin","Pricing Rules — KOURI Admin"],"Zòn yo — KOURI Admin":["Zones — KOURI Admin","Zones — KOURI Admin"],"Abònman — KOURI Admin":["Abonnements — KOURI Admin","Subscriptions — KOURI Admin"],"Peman & Payouts — KOURI Admin":["Paiements & Retraits — KOURI Admin","Payments & Payouts — KOURI Admin"],"Kòd Promo — KOURI Admin":["Codes Promo — KOURI Admin","Promo Codes — KOURI Admin"],"SOS & Tikè — KOURI Admin":["SOS & Tickets — KOURI Admin","SOS & Tickets — KOURI Admin"],"WhatsApp Gateway — KOURI Admin":["Passerelle WhatsApp — KOURI Admin","WhatsApp Gateway — KOURI Admin"],"Chif D'Afè Jodi A":["Chiffre d'affaires du jour","Today's Revenue"],"Chofè An Liy":["Chauffeurs en ligne","Drivers Online"],"To Anilasyon":["Taux d'annulation","Cancellation Rate"],"Tan Rive Mwayen":["Temps d'arrivée moyen","Average ETA"],"Volim Kous pa Lè (Jodi a)":["Volume des courses par heure (Aujourd'hui)","Hourly Ride Volume (Today)"],"Mini-Kat Flòt An Dirèk":["Mini-carte flotte en direct","Live Fleet Mini-Map"],"Ouvri Gwo Kat":["Ouvrir la grande carte","Open Full Map"],"Detay Dènye Kous yo":["Détails des dernières courses","Recent Rides Details"],"Wè Tout Kous yo":["Voir toutes les courses","View All Rides"],"Tout Kous Platfòm nan":["Toutes les courses de la plateforme","All Platform Rides"],"Filtre, verifye anomalie offline, oswa re-jouwe wout GPS.":["Filtrez, vérifiez les anomalies hors-ligne ou rejouez les trajets GPS.","Filter, audit offline anomalies, or replay GPS routes."],"Verifye dokiman, apwouve aplikasyon, oswa sispann kont.":["Vérifiez les documents, approuvez les candidatures ou suspendez les comptes.","Verify documents, approve applications, or suspend accounts."],"Jere kont pasaje yo, ajiste balans bous yo, oswa bloke kont.":["Gérez les comptes passagers, ajustez les soldes ou bloquez des comptes.","Manage rider accounts, adjust wallet balances, or block accounts."],"Itilizatè Pasaje yo":["Utilisateurs Passagers","Rider Users"],"Pasaje Aktif":["Passagers actifs","Active Riders"],"Chofè Apwouve":["Chauffeurs approuvés","Approved Drivers"],"Ap Tann Apwobasyon (3)":["En attente d'approbation (3)","Pending Approval (3)"],"Tout (42)":["Tous (42)","All (42)"],"Tout":["Tout","All"],"Bloke":["Bloquer","Block"],"Sispann":["Suspendre","Suspend"],"Ouvri":["Ouvrir","Open"],"Rezoud":["Résoudre","Resolve"],"Rejte":["Rejeter","Reject"],"Ajiste Bous":["Ajuster portefeuille","Adjust Wallet"],"Re-asiyen Kous":["Réassigner la course","Reassign Ride"],"Chanje Chofè":["Changer de chauffeur","Change Driver"],"Jesyon Peman PayPlop & File D'atant MonCash / NatCash":["Gestion des paiements PayPlop & File MonCash / NatCash","PayPlop Payment Management & MonCash / NatCash Queue"],"Konfigirasyon pasrèl PayPlop an dirèk, odit litij ak validasyon tranzaksyon pasaje ak chofè yo.":["Configuration en direct de PayPlop, audit des litiges et validation des transactions.","Live PayPlop gateway config, dispute audit and transaction validation."],"Anrejistre Paramèt Peman yo":["Enregistrer les paramètres de paiement","Save Payment Settings"],"Paramèt MonCash ak NatCash yo mete ajou avèk siksè.":["Paramètres MonCash et NatCash mis à jour avec succès.","MonCash and NatCash settings updated successfully."],"Demann Retrè Chofè (Payout Requests)":["Demandes de retrait chauffeur","Driver Payout Requests"],"Istwa & Odit Tranzaksyon PayPlop (Dispute Resolution)":["Historique & Audit des transactions PayPlop","PayPlop Transaction History & Audit"],"Nimewo Resepsyon / Machann":["Numéro de réception / marchand","Merchant Phone Number"],"Rafrechi Lis la":["Actualiser la liste","Refresh List"],"Rafrechi Estati":["Actualiser le statut","Refresh Status"],"Anrejistre Tarif yo":["Enregistrer les tarifs","Save Pricing Rules"],"Anrejistre Mak":["Enregistrer la marque","Save Branding"],"Nouvo koulè ak logo yo aplike sou tout sit la.":["Les nouvelles couleurs et le logo sont appliqués sur tout le site.","New colors and logo applied site-wide."],"Paramèt Global & Jesyon Mak (Branding)":["Paramètres globaux & Image de marque","Global Settings & Branding"],"Chanje logo, koulè tèm, règleman operasyonèl ak lis administratè yo.":["Modifiez le logo, les couleurs, les règles et la liste des administrateurs.","Customize logo, theme colors, operational rules and admin users."],"Jesyon Administratè yo (admin_users)":["Gestion des administrateurs (admin_users)","Admin Users Management"],"Ajoute Nouvo Imèl Admin":["Ajouter un nouvel e-mail admin","Add New Admin Email"],"Ajoute":["Ajouter","Add"],"Kontwòl CVISUAL WhatsApp Gateway":["Contrôle CVISUAL WhatsApp Gateway","CVISUAL WhatsApp Gateway Control"],"Voye yon Mesaj Tès WhatsApp":["Envoyer un message test WhatsApp","Send WhatsApp Test Message"],"Voye sou WhatsApp":["Envoyer sur WhatsApp","Send via WhatsApp"],"Verifye si Nimewo a Gen WhatsApp":["Vérifier si le numéro a WhatsApp","Check if Number Has WhatsApp"],"Tcheke Nimewo":["Vérifier le numéro","Check Number"],"Evènman Otomatik KOURI (Automatic Triggers)":["Déclencheurs automatiques KOURI","KOURI Automatic Triggers"],"Kreye Kòd Promo":["Créer un code promo","Create Promo Code"],"Kòd Rabè & Pwogram Parenaj":["Codes promo & Programme de parrainage","Promo Codes & Referral Program"],"Jesyon Abònman & Asiyasyon Chofè Dedye":["Gestion des abonnements & Chauffeurs dédiés","Subscriptions & Dedicated Driver Assignment"],"Kreye Nouvo Plan":["Créer un nouveau forfait","Create New Plan"],"Edite Plan":["Modifier le forfait","Edit Plan"],"Zòn Jeyografik & Matris Pri Fiks":["Zones géographiques & Grille tarifaire fixe","Geographic Zones & Fixed Price Matrix"],"Trase Nouvo Zòn":["Tracer une nouvelle zone","Draw New Zone"],"Ajoute Pri Zòn":["Ajouter un tarif de zone","Add Zone Rate"],"Alèt SOS Deklanche an Tan Reyèl":["Alertes SOS déclenchées en temps réel","Real-Time SOS Alerts"],"Pa gen alèt aktif kounye a":["Aucune alerte active pour le moment","No active alerts right now"],"Tikè Sipò Kliyan":["Tickets Support Client","Customer Support Tickets"],"Reponn Kliyan":["Répondre au client","Reply to Customer"],"Aksyon":["Action","Action"],"Estati":["Statut","Status"],"Dat":["Date","Date"],"Dat & Lè":["Date & Heure","Date & Time"],"Kategori":["Catégorie","Category"],"Wòl":["Rôle","Role"],"Sijè":["Sujet","Subject"],"Pasaje":["Passager","Rider"],"Chofè":["Chauffeur","Driver"],"Aktif":["Actif","Active"],"An Kou":["En cours","In Progress"],"Ap Tann":["En attente","Pending"],"Konplete":["Terminé","Completed"],"Dezaktive":["Désactivé","Disabled"],"Pran:":["Départ :","Pickup:"],"Rive:":["Arrivée :","Drop-off:"],"Depa:":["Départ :","Pickup:"],"Wout:":["Trajet :","Route:"],"Chofè:":["Chauffeur :","Driver:"],"Kòd Kous":["Code course","Ride Code"],"Kòd Referans":["Code référence","Reference ID"],"ID Kous":["ID Course","Ride ID"],"ID Tikè":["ID Ticket","Ticket ID"],"ID Tranzaksyon Pasrèl":["ID Transaction Passerelle","Gateway Transaction ID"],"Aksyon Litij":["Action litige","Dispute Action"],"Destinasyon Transfè":["Destination du transfert","Transfer Destination"],"Itilize pozisyon mwen":["Utiliser ma position","Use my location"],"Kòmanse Wout":["Démarrer la course","Start Trip"],"Pataje kous la":["Partager la course","Share ride"],"Rele":["Appeler","Call"],"Mesaj":["Message","Message"],"SOS Ijans":["SOS Urgence","Emergency SOS"],"Rive vè 4:45 PM":["Arrivée vers 16h45","Arriving around 4:45 PM"],"Biwo / Travay":["Bureau / Travail","Office / Work"],"Aewopò Mais Gâté":["Aéroport Mais Gâté","Mais Gâté Airport"],"Fiks Zòn":["Tarif Fixe","Flat Rate"],"ETA 4 min • 1 pasaje":["ETA 4 min • 1 passager","ETA 4 min • 1 passenger"],"ETA 6 min • 4 plas":["ETA 6 min • 4 places","ETA 6 min • 4 seats"],"ETA 8 min • SUV VIP":["ETA 8 min • SUV VIP","ETA 8 min • VIP SUV"],"Nou kontakte chofè ki pi pre a nan kategori Klasik la.":["Nous contactons le chauffeur le plus proche.","Contacting the nearest driver."],"Anile demann lan":["Annuler la demande","Cancel request"],"Monte nan Machin (Kòmanse Wout la)":["Monter à bord (Démarrer)","Board Vehicle (Start Trip)"],"Destinasyon:":["Destination :","Destination:"],"Destinasyon :":["Destination :","Destination:"],"Èd & Sipò WhatsApp":["Aide & Support WhatsApp","WhatsApp Help & Support"]};
+/* KOURI_PHRASE_MAP_END */
+
 class I18nEngine {
   constructor() {
-    this.currentLang = localStorage.getItem('kouri_lang') || 'ht'; // Haitian Creole default
-    this.currentCurrency = localStorage.getItem('kouri_currency') || 'HTG'; // HTG primary
-    this.usdRate = 132.0; // 1 USD = ~132 HTG
+    this.currentLang = localStorage.getItem('kouri_lang') || 'ht';
+    this.currentCurrency = localStorage.getItem('kouri_currency') || 'HTG';
+    this.usdRate = 132.0;
+    this._origText = new WeakMap();
+    this._origAttr = new WeakMap();
+    this._isTranslating = false;
+    this._htToKey = null;
+  }
+
+  _ensureReverseDict() {
+    if (this._htToKey) return;
+    this._htToKey = {};
+    Object.entries(DICTIONARY.ht || {}).forEach(([k, v]) => {
+      if (typeof v === 'string') {
+        this._htToKey[v.replace(/\s+/g, ' ').trim()] = k;
+      }
+    });
+  }
+
+  _translatePhrase(raw, lang) {
+    if (!raw || lang === 'ht') return raw;
+    const norm = raw.replace(/\s+/g, ' ').trim();
+    if (!norm) return raw;
+    const hit = PHRASE_MAP[norm];
+    if (hit) {
+      return lang === 'fr' ? hit[0] : (hit[1] || hit[0]);
+    }
+    this._ensureReverseDict();
+    const key = this._htToKey[norm];
+    if (key && DICTIONARY[lang] && DICTIONARY[lang][key]) {
+      return DICTIONARY[lang][key];
+    }
+    return null;
   }
 
   getLang() {
     return this.currentLang;
   }
 
-  setLang(lang) {
+  setLang(lang, opts = {}) {
     if (!DICTIONARY[lang]) return;
     this.currentLang = lang;
     localStorage.setItem('kouri_lang', lang);
     document.documentElement.lang = lang;
     this.translateDOM();
     window.dispatchEvent(new CustomEvent('kouri:language-changed', { detail: { lang } }));
+
+    // Persist selected language across pages & devices in Supabase if logged in
+    if (!opts.skipRemote && window.authService && typeof window.authService.updateProfile === 'function') {
+      try {
+        const sess = localStorage.getItem('kouri_auth_session');
+        if (sess) {
+          window.authService.updateProfile({ language: lang }).catch(() => {});
+        }
+      } catch (e) {}
+    }
   }
 
   getCurrency() {
@@ -625,55 +670,123 @@ class I18nEngine {
   }
 
   translateDOM(container = document) {
-    const elements = container.querySelectorAll('[data-i18n]');
-    elements.forEach(el => {
-      const key = el.getAttribute('data-i18n');
-      const text = this.t(key);
-      if (text) {
-        if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
-          if (el.hasAttribute('placeholder')) {
-            el.setAttribute('placeholder', text);
-          }
-        } else {
-          const icon = el.querySelector('i, svg');
-          const span = el.querySelector('span');
-          if (span && !span.hasAttribute('data-i18n')) {
-            span.textContent = text;
-          } else if (icon) {
-            let replaced = false;
-            for (let child of el.childNodes) {
-              if (child.nodeType === Node.TEXT_NODE && child.nodeValue.trim()) {
-                child.nodeValue = ' ' + text;
-                replaced = true;
-                break;
-              }
-            }
-            if (!replaced) el.innerHTML = `${icon.outerHTML} <span>${text}</span>`;
+    if (this._isTranslating) return;
+    this._isTranslating = true;
+    try {
+      const root = container === document ? document.body : container;
+      if (!root) return;
+
+      // 1. Explicit [data-i18n] keys
+      const elements = container.querySelectorAll('[data-i18n]');
+      elements.forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        const text = this.t(key);
+        if (text) {
+          if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+            if (el.hasAttribute('placeholder')) el.setAttribute('placeholder', text);
           } else {
-            el.textContent = text;
+            const icon = el.querySelector('i, svg');
+            const span = el.querySelector('span');
+            if (span && !span.hasAttribute('data-i18n')) {
+              span.textContent = text;
+            } else if (icon) {
+              let replaced = false;
+              for (let child of el.childNodes) {
+                if (child.nodeType === Node.TEXT_NODE && child.nodeValue.trim()) {
+                  child.nodeValue = ' ' + text;
+                  replaced = true;
+                  break;
+                }
+              }
+              if (!replaced) el.innerHTML = `${icon.outerHTML} <span>${text}</span>`;
+            } else {
+              el.textContent = text;
+            }
           }
         }
+      });
+
+      // 2. Explicit placeholders
+      container.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        const text = this.t(key);
+        if (text) el.setAttribute('placeholder', text);
+      });
+
+      // 3. Currency values
+      container.querySelectorAll('[data-money-htg]').forEach(el => {
+        const htgVal = parseFloat(el.getAttribute('data-money-htg')) || 0;
+        el.textContent = this.formatMoney(htgVal);
+      });
+
+      // 4. Universal text-node translator (covers ALL 36 pages including Admin/Driver/Account)
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          const p = node.parentElement;
+          if (!p) return NodeFilter.FILTER_REJECT;
+          const tag = p.tagName;
+          if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'TEXTAREA' || tag === 'CODE') {
+            return NodeFilter.FILTER_REJECT;
+          }
+          if (p.closest('[data-i18n], [data-no-i18n]')) return NodeFilter.FILTER_REJECT;
+          if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+
+      const nodes = [];
+      let curNode;
+      while ((curNode = walker.nextNode())) nodes.push(curNode);
+
+      nodes.forEach(node => {
+        if (!this._origText.has(node)) {
+          this._origText.set(node, node.nodeValue);
+        }
+        const orig = this._origText.get(node);
+        if (this.currentLang === 'ht') {
+          if (node.nodeValue !== orig) node.nodeValue = orig;
+          return;
+        }
+        const lead = orig.match(/^\s*/)?.[0] || '';
+        const trail = orig.match(/\s*$/)?.[0] || '';
+        const tr = this._translatePhrase(orig, this.currentLang);
+        if (tr) {
+          const nextVal = lead + tr + trail;
+          if (node.nodeValue !== nextVal) node.nodeValue = nextVal;
+        }
+      });
+
+      // 5. Universal placeholder & title attributes
+      root.querySelectorAll('input[placeholder], textarea[placeholder], [title]').forEach(el => {
+        if (!this._origAttr.has(el)) {
+          this._origAttr.set(el, {
+            placeholder: el.getAttribute('placeholder'),
+            title: el.getAttribute('title')
+          });
+        }
+        const origAttrs = this._origAttr.get(el);
+        if (!el.hasAttribute('data-i18n-placeholder') && origAttrs.placeholder) {
+          const nextPh = this.currentLang === 'ht' ? origAttrs.placeholder : (this._translatePhrase(origAttrs.placeholder, this.currentLang) || origAttrs.placeholder);
+          if (el.getAttribute('placeholder') !== nextPh) el.setAttribute('placeholder', nextPh);
+        }
+        if (origAttrs.title) {
+          const nextTitle = this.currentLang === 'ht' ? origAttrs.title : (this._translatePhrase(origAttrs.title, this.currentLang) || origAttrs.title);
+          if (el.getAttribute('title') !== nextTitle) el.setAttribute('title', nextTitle);
+        }
+      });
+
+      // 6. Document title
+      if (container === document) {
+        if (!this._origDocTitle) this._origDocTitle = document.title;
+        const nextDocTitle = this.currentLang === 'ht' ? this._origDocTitle : (this._translatePhrase(this._origDocTitle, this.currentLang) || this._origDocTitle);
+        document.title = nextDocTitle;
       }
-    });
 
-    // Translate placeholder attributes
-    const placeholderEls = container.querySelectorAll('[data-i18n-placeholder]');
-    placeholderEls.forEach(el => {
-      const key = el.getAttribute('data-i18n-placeholder');
-      const text = this.t(key);
-      if (text) el.setAttribute('placeholder', text);
-    });
-
-    // Translate currency values
-    const moneyEls = container.querySelectorAll('[data-money-htg]');
-    moneyEls.forEach(el => {
-      const htgVal = parseFloat(el.getAttribute('data-money-htg')) || 0;
-      el.textContent = this.formatMoney(htgVal);
-    });
-
-    // Re-initialize Lucide Icons after every DOM render/translation
-    if (window.lucide && typeof window.lucide.createIcons === 'function') {
-      window.lucide.createIcons();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    } finally {
+      this._isTranslating = false;
     }
   }
 }
@@ -682,7 +795,21 @@ window.i18n = new I18nEngine();
 window.t = (key, fallback) => window.i18n.t(key, fallback);
 window.formatMoney = (amt, cur) => window.i18n.formatMoney(amt, cur);
 
-// Auto-run on DOM ready
 document.addEventListener('DOMContentLoaded', () => {
+  document.documentElement.lang = window.i18n.getLang();
   window.i18n.translateDOM();
+
+  // Observe dynamic DOM updates (e.g. tables, modals, bottom sheet steps)
+  let rafScheduled = false;
+  const obs = new MutationObserver(() => {
+    if (window.i18n._isTranslating || rafScheduled || window.i18n.getLang() === 'ht') return;
+    rafScheduled = true;
+    requestAnimationFrame(() => {
+      rafScheduled = false;
+      window.i18n.translateDOM();
+    });
+  });
+  if (document.body) {
+    obs.observe(document.body, { childList: true, subtree: true });
+  }
 });

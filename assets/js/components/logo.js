@@ -6,9 +6,9 @@
  * ======================================================================
  */
 
-const DEFAULT_LOGO_URL = '/assets/logo.jfif';
-const DEFAULT_ICON_URL = '/assets/logo.jfif';
-const DEFAULT_CIRCLE_LOGO_URL = '/assets/logo.jfif';
+const DEFAULT_LOGO_URL = '/assets/logo-circle.png';
+const DEFAULT_ICON_URL = '/assets/logo-circle.png';
+const DEFAULT_CIRCLE_LOGO_URL = '/assets/logo-circle.png';
 
 class LogoComponent {
   constructor() {
@@ -88,8 +88,9 @@ class LogoComponent {
     const url = (variant === 'icon' || variant === 'circle' || variant === 'round') ? this.getIconUrl() : this.getLogoUrl();
     const appName = (this.cachedSettings && this.cachedSettings.app_name) || 'KOURI +';
 
-    // Round circular styling for the logo image from assets/logo.jfif
-    const roundImgTag = `<img src="${url}" alt="${appName}" class="kouri-logo-img ${className}" style="height:${height}px; width:${height}px; min-width:${height}px; border-radius:50%; aspect-ratio:1/1; object-fit:cover; display:inline-block; vertical-align:middle; border:1.5px solid rgba(11,15,26,0.1); box-shadow:0 1px 3px rgba(0,0,0,0.08);" onerror="this.onerror=null;this.src='/assets/logo.png';">`;
+    // Round circular styling with clean inner breathing room
+    const pad = Math.max(2, Math.round(height * 0.08));
+    const roundImgTag = `<span class="kouri-logo-circle ${className}" style="height:${height}px; width:${height}px; min-width:${height}px; border-radius:50%; background:#FFFFFF; display:inline-flex; align-items:center; justify-content:center; overflow:hidden; padding:${pad}px; border:1.5px solid rgba(11,15,26,0.1); box-shadow:0 1px 3px rgba(0,0,0,0.08); vertical-align:middle; box-sizing:border-box;"><img src="${url}" alt="${appName}" class="kouri-logo-img" style="width:100%; height:100%; object-fit:contain; display:block;" onerror="this.onerror=null;this.src='/assets/logo.jfif';"></span>`;
 
     let content = '';
     if (variant === 'icon' || variant === 'circle' || variant === 'round') {

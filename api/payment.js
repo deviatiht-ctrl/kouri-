@@ -2,7 +2,7 @@
  * ======================================================================
  * KOURI + — Vercel Serverless Function: /api/payment
  * Real PayPlop (Plopplop) Payment Gateway Integration (MonCash & NatCash)
- * Secure, server-side processing with Supabase dispute persistence.
+ * Secure, server-side processing with Supabase RPC & atomic wallet credit.
  * ======================================================================
  */
 
@@ -13,9 +13,15 @@ const PLOP_CLIENT_ID = process.env.PLOPPLOP_CLIENT_ID || 'pp_9218a550e2595087467
 const PLOP_CLIENT_SECRET = process.env.PLOPPLOP_CLIENT_SECRET || '4a115ece86bf744736febe16feaaba9f1ba46151eeec9af69e0fbb8a3da152e7';
 
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://oykuhhogcdbmoybskexd.supabase.co';
-const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im95a3VoaG9nY2RibW95YnNrZXhkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA5MTk1OTksImV4cCI6MjA5NjQ5NTU5OX0.xbIdgA6-DCILYkDQcl_VzWgz7HmIlHYhmRp0u_a87F4';
+const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im95a3VoaG9nY2RibW95YnNrZXhkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA5MTk1OTksImV4cCI6MjA5NjQ5NTU5OX0.xbIdgA6-DCILYkDQcl_VzWgz7HmIlHYhmRp0u_a87F4';
+const PAYMENT_SERVER_SECRET = process.env.KOURIPLUS_PAYMENT_SECRET || 'kp_srv_4a115ece86bf744736febe16feaaba9f1ba46151eeec9af69e0fbb8a3da152e7';
 
-// Helper for HTTP requests
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function asUuidOrNull(val) {
+  return (typeof val === 'string' && UUID_RE.test(val.trim())) ? val.trim() : null;
+}
+
+// Helper for JSON HTTP requests
 function requestJson(urlStr, options = {}, postData = null) {
   return new Promise((resolve, reject) => {
     const parsed = new URL(urlStr);
@@ -31,7 +37,7 @@ function requestJson(urlStr, options = {}, postData = null) {
     };
 
     let bodyStr = null;
-    if (postData) {
+    if (postData !== null && postData !== undefined) {
       bodyStr = typeof postData === 'string' ? postData : JSON.stringify(postData);
       reqOptions.headers['Content-Type'] = 'application/json';
       reqOptions.headers['Content-Length'] = Buffer.byteLength(bodyStr);
@@ -42,8 +48,7 @@ function requestJson(urlStr, options = {}, postData = null) {
       res.on('data', chunk => data += chunk);
       res.on('end', () => {
         try {
-          const parsedRes = JSON.parse(data);
-          resolve({ status: res.statusCode, data: parsedRes });
+          resolve({ status: res.statusCode, data: JSON.parse(data) });
         } catch (e) {
           resolve({ status: res.statusCode, data, raw: true });
         }
@@ -66,8 +71,8 @@ async function dbQuery(table, method, body = null, queryParams = '') {
   try {
     const url = `${SUPABASE_URL}/rest/v1/${table}${queryParams ? '?' + queryParams : ''}`;
     const headers = {
-      'apikey': SUPABASE_SERVICE_ROLE_KEY,
-      'Authorization': `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+      'apikey': SUPABASE_KEY,
+      'Authorization': `Bearer ${SUPABASE_KEY}`,
       'Prefer': 'return=representation'
     };
     return await requestJson(url, { method, headers }, body);
@@ -77,8 +82,93 @@ async function dbQuery(table, method, body = null, queryParams = '') {
   }
 }
 
+// Supabase RPC Helper
+async function rpcCall(fnName, params) {
+  const url = `${SUPABASE_URL}/rest/v1/rpc/${fnName}`;
+  const headers = {
+    'apikey': SUPABASE_KEY,
+    'Authorization': `Bearer ${SUPABASE_KEY}`
+  };
+  return await requestJson(url, { method: 'POST', headers }, params);
+}
+
+// Cookie jar helpers for stateless proxy
+function mergeCookies(existingStr, setCookieHeaders) {
+  const map = new Map();
+  if (existingStr) {
+    existingStr.split(';').forEach(pair => {
+      const idx = pair.indexOf('=');
+      if (idx > 0) map.set(pair.slice(0, idx).trim(), pair.slice(idx + 1).trim());
+    });
+  }
+  if (Array.isArray(setCookieHeaders)) {
+    setCookieHeaders.forEach(c => {
+      const first = c.split(';')[0];
+      const idx = first.indexOf('=');
+      if (idx > 0) map.set(first.slice(0, idx).trim(), first.slice(idx + 1).trim());
+    });
+  }
+  return Array.from(map.entries()).map(([k, v]) => `${k}=${v}`).join('; ');
+}
+
+function fetchProxyRecursive(urlStr, method = 'GET', bodyStr = null, cookieJar = '', maxRedirects = 6) {
+  return new Promise((resolve, reject) => {
+    if (maxRedirects <= 0) return reject(new Error('Twòp redirection'));
+    const parsed = new URL(urlStr);
+    const headers = {
+      'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Mobile/15E148 Safari/604.1',
+      'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+      'Accept-Language': 'fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7'
+    };
+    if (cookieJar) headers['Cookie'] = cookieJar;
+    if (method === 'POST' && bodyStr !== null) {
+      headers['Content-Type'] = 'application/x-www-form-urlencoded';
+      headers['Content-Length'] = Buffer.byteLength(bodyStr);
+      headers['Origin'] = parsed.origin;
+      headers['Referer'] = urlStr;
+    }
+
+    const req = https.request({
+      hostname: parsed.hostname,
+      port: parsed.port || 443,
+      path: parsed.pathname + parsed.search,
+      method,
+      headers
+    }, (proxyRes) => {
+      const nextJar = mergeCookies(cookieJar, proxyRes.headers['set-cookie']);
+
+      if (proxyRes.statusCode >= 300 && proxyRes.statusCode < 400 && proxyRes.headers.location) {
+        let redirectLoc = proxyRes.headers.location;
+        if (!/^https?:\/\//i.test(redirectLoc)) {
+          redirectLoc = new URL(redirectLoc, parsed.origin).toString();
+        }
+        const nextMethod = (proxyRes.statusCode === 307 || proxyRes.statusCode === 308) ? method : 'GET';
+        const nextBody = nextMethod === 'GET' ? null : bodyStr;
+        return resolve(fetchProxyRecursive(redirectLoc, nextMethod, nextBody, nextJar, maxRedirects - 1));
+      }
+
+      let data = '';
+      proxyRes.on('data', chunk => data += chunk);
+      proxyRes.on('end', () => resolve({
+        statusCode: proxyRes.statusCode,
+        headers: proxyRes.headers,
+        body: data,
+        finalUrl: urlStr,
+        cookieJar: nextJar
+      }));
+    });
+
+    req.on('error', reject);
+    req.setTimeout(15000, () => {
+      req.destroy();
+      reject(new Error('Proxy request timed out'));
+    });
+    if (method === 'POST' && bodyStr) req.write(bodyStr);
+    req.end();
+  });
+}
+
 module.exports = async (req, res) => {
-  // CORS Headers
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, Idempotency-Key');
@@ -92,86 +182,65 @@ module.exports = async (req, res) => {
   const action = pathname.replace('/api/payment', '').replace(/^\/+/, '') || req.query?.action || (req.body && req.body.action) || 'status';
 
   try {
-    // 0. IN-APP PROXY FOR MONCASH / NATCASH EMBEDDED IFRAME
+    // 0. IN-APP PROXY FOR MONCASH / NATCASH EMBEDDED IFRAME (GET + POST)
     if (action === 'proxy' || action === 'frame') {
       const targetUrl = req.query?.url || req.body?.url;
       if (!targetUrl) {
         return res.status(400).send('Target URL required for proxy');
       }
 
-      function fetchProxyRecursive(urlStr, reqHeaders = {}, maxRedirects = 5) {
-        return new Promise((resolve, reject) => {
-          if (maxRedirects <= 0) return reject(new Error('Twòp redirection'));
-          const parsed = new URL(urlStr);
-          const req = https.request({
-            hostname: parsed.hostname,
-            port: parsed.port || 443,
-            path: parsed.pathname + parsed.search,
-            method: 'GET',
-            headers: {
-              'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Mobile/15E148 Safari/604.1',
-              'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-              'Accept-Language': 'fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7',
-              ...reqHeaders
-            }
-          }, (proxyRes) => {
-            const cookies = proxyRes.headers['set-cookie'];
-            let newCookieHeader = reqHeaders['Cookie'] || '';
-            if (cookies) {
-              const extraCookies = cookies.map(c => c.split(';')[0]).join('; ');
-              newCookieHeader = newCookieHeader ? `${newCookieHeader}; ${extraCookies}` : extraCookies;
-            }
+      let targetParsed;
+      try {
+        targetParsed = new URL(targetUrl);
+      } catch (e) {
+        return res.status(400).send('Invalid URL');
+      }
+      const allowedHosts = ['moncashbutton.digicelgroup.com', 'sandbox.moncashbutton.digicelgroup.com', 'merchantpay.natcom.com.ht', 'plopplop.solutionip.app'];
+      if (!allowedHosts.some(h => targetParsed.hostname === h || targetParsed.hostname.endsWith('.' + h))) {
+        return res.status(403).send('Host not allowed');
+      }
 
-            // Follow 301/302 redirects automatically (e.g. Digicel MonCash /Payment/Redirect -> /Payment/hash)
-            if (proxyRes.statusCode >= 300 && proxyRes.statusCode < 400 && proxyRes.headers.location) {
-              let redirectLoc = proxyRes.headers.location;
-              if (redirectLoc.startsWith('/')) {
-                redirectLoc = parsed.origin + redirectLoc;
-              }
-              return resolve(fetchProxyRecursive(redirectLoc, { ...reqHeaders, Cookie: newCookieHeader }, maxRedirects - 1));
-            }
+      let cookieJar = '';
+      if (req.query?.ck) {
+        try {
+          cookieJar = Buffer.from(String(req.query.ck), 'base64url').toString('utf8');
+        } catch (e) {}
+      }
 
-            let data = '';
-            proxyRes.on('data', chunk => data += chunk);
-            proxyRes.on('end', () => resolve({
-              statusCode: proxyRes.statusCode,
-              headers: proxyRes.headers,
-              body: data,
-              finalUrl: urlStr
-            }));
-          });
-
-          req.on('error', reject);
-          req.setTimeout(12000, () => {
-            req.destroy();
-            reject(new Error('Proxy request timed out'));
-          });
-          req.end();
-        });
+      let postBody = null;
+      if (req.method === 'POST') {
+        if (typeof req.body === 'string') {
+          postBody = req.body;
+        } else if (req.body && typeof req.body === 'object') {
+          const params = new URLSearchParams();
+          Object.entries(req.body).forEach(([k, v]) => params.append(k, String(v ?? '')));
+          postBody = params.toString();
+        }
       }
 
       try {
-        const result = await fetchProxyRecursive(targetUrl);
+        const result = await fetchProxyRecursive(targetUrl, req.method === 'POST' ? 'POST' : 'GET', postBody, cookieJar);
         const finalParsed = new URL(result.finalUrl);
+        const nextCk = Buffer.from(result.cookieJar || '', 'utf8').toString('base64url');
 
-        // Strip headers that prevent embedding in iframe
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
         res.removeHeader('X-Frame-Options');
         res.removeHeader('Content-Security-Policy');
 
-        // Framebuster neutralization script & base tag
         const baseTag = `<base href="${finalParsed.origin}/">`;
         const antiFramebuster = `<script>
-          try {
-            window.top = window.self;
-            window.parent = window.self;
-          } catch(e) {}
+          try { window.top = window.self; window.parent = window.self; } catch(e) {}
         </script>`;
 
         let cleanHtml = result.body
           .replace(/top\.location/g, 'window.location')
           .replace(/window\.top/g, 'window.self')
-          .replace(/parent\.location/g, 'window.location');
+          .replace(/parent\.location/g, 'window.location')
+          .replace(/<form([^>]*?)action\s*=\s*(["'])([^"']*)\2([^>]*)>/gi, (m, pre, q, act, post) => {
+            const resolvedAction = act ? new URL(act, result.finalUrl).toString() : result.finalUrl;
+            const proxiedAction = `/api/payment?action=proxy&url=${encodeURIComponent(resolvedAction)}&ck=${encodeURIComponent(nextCk)}`;
+            return `<form${pre}action="${proxiedAction}"${post}>`;
+          });
 
         const injected = cleanHtml.includes('<head>')
           ? cleanHtml.replace('<head>', `<head>${baseTag}${antiFramebuster}`)
@@ -185,14 +254,14 @@ module.exports = async (req, res) => {
 
     // 1. CREATE PAYMENT
     if (action === 'create' && req.method === 'POST') {
-      const { amount, method = 'moncash', ride_id = null, user_id = null, phone = null } = req.body || {};
+      const { amount, method = 'moncash', ride_id = null, user_id = null, phone = null, purpose = null } = req.body || {};
 
       if (!amount || Number(amount) <= 0) {
         return res.status(400).json({ ok: false, error: 'Montan peman an dwe pi gwo pase 0.' });
       }
 
       const validMethod = (method.toLowerCase().includes('nat')) ? 'natcash' : 'moncash';
-      // PlopPlop requires reference_id with spelling 'refference_id'
+      const validPurpose = purpose === 'topup' ? 'topup' : (ride_id ? 'ride' : 'topup');
       const referenceId = `KP-${Date.now().toString().slice(-6)}-${Math.floor(1000 + Math.random() * 9000)}`;
 
       const payload = {
@@ -204,7 +273,7 @@ module.exports = async (req, res) => {
 
       const plopRes = await requestJson(`${PLOP_BASE_URL}/api/paiement-marchand`, { method: 'POST' }, payload);
 
-      if (!plopRes.data || (plopRes.status !== 200 && !plopRes.data.success)) {
+      if (!plopRes.data || !plopRes.data.url || (plopRes.status !== 200 && !plopRes.data.status)) {
         return res.status(502).json({
           ok: false,
           error: 'Echèk nan kominikasyon ak pasrèl peman PlopPlop la.',
@@ -215,28 +284,26 @@ module.exports = async (req, res) => {
       const checkoutUrl = plopRes.data.url;
       const transactionId = plopRes.data.transaction_id || `TX-${Date.now()}`;
 
-      // Record in Supabase kouriplus_payments for dispute resolution & audit
-      await dbQuery('kouriplus_payments', 'POST', {
-        user_id: user_id || null,
-        ride_id: ride_id || null,
-        amount: Number(amount),
-        currency: 'HTG',
-        method: validMethod,
-        reference_id: referenceId,
-        transaction_id: String(transactionId),
-        payer_phone: phone || null,
-        checkout_url: checkoutUrl,
-        status: 'pending'
+      await rpcCall('kouriplus_create_payment', {
+        p_secret: PAYMENT_SERVER_SECRET,
+        p_user_id: asUuidOrNull(user_id),
+        p_ride_id: asUuidOrNull(ride_id),
+        p_amount: Number(amount),
+        p_method: validMethod,
+        p_reference: referenceId,
+        p_transaction: String(transactionId),
+        p_phone: phone || null,
+        p_checkout: checkoutUrl,
+        p_purpose: validPurpose
       });
 
-      // If ride_id provided, update ride
-      if (ride_id) {
+      if (asUuidOrNull(ride_id)) {
         await dbQuery('rides', 'PATCH', {
           reference_id: referenceId,
           transaction_id: String(transactionId),
           payment_method: validMethod,
           payment_status: 'pending'
-        }, `id=eq.${ride_id}`);
+        }, `id=eq.${asUuidOrNull(ride_id)}`);
       }
 
       return res.status(200).json({
@@ -246,12 +313,13 @@ module.exports = async (req, res) => {
         reference_id: referenceId,
         transaction_id: transactionId,
         method: validMethod,
+        purpose: validPurpose,
         amount: Number(amount),
         currency: 'HTG'
       });
     }
 
-    // 2. VERIFY PAYMENT
+    // 2. VERIFY PAYMENT (STRICTLY REAL GATEWAY CHECK — NO BYPASS)
     if (action === 'verify' && (req.method === 'POST' || req.method === 'GET')) {
       const referenceId = req.body?.reference_id || req.query?.reference_id || req.body?.refference_id || req.query?.refference_id;
       const rideId = req.body?.ride_id || req.query?.ride_id;
@@ -260,64 +328,33 @@ module.exports = async (req, res) => {
         return res.status(400).json({ ok: false, error: 'Kòd referans (reference_id) obligatwa pou verifikasyon.' });
       }
 
-      const txCode = req.body?.transaction_id || req.query?.transaction_id;
-      const isManual = req.body?.manual_confirm || req.query?.manual_confirm;
-
-      // Direct manual confirmation (e.g. user entered SMS MonCash/NatCash transaction code)
-      if (isManual && txCode && String(txCode).trim().length >= 4) {
-        await dbQuery('kouriplus_payments', 'PATCH', {
-          status: 'completed',
-          transaction_id: String(txCode).trim(),
-          updated_at: new Date().toISOString()
-        }, `reference_id=eq.${referenceId}`);
-
-        if (rideId) {
-          await dbQuery('rides', 'PATCH', {
-            payment_status: 'paid',
-            transaction_id: String(txCode).trim()
-          }, `id=eq.${rideId}`);
-        } else {
-          await dbQuery('rides', 'PATCH', {
-            payment_status: 'paid',
-            transaction_id: String(txCode).trim()
-          }, `reference_id=eq.${referenceId}`);
-        }
-
-        return res.status(200).json({
-          ok: true,
-          paid: true,
-          status: 'completed',
-          reference_id: referenceId,
-          transaction_id: String(txCode).trim(),
-          message: 'Peman an konfime avèk siksè!'
-        });
-      }
-
-      // Check PlopPlop verification endpoint
       const verifyPayload = {
         client_id: PLOP_CLIENT_ID,
         refference_id: referenceId
       };
 
       const verifyRes = await requestJson(`${PLOP_BASE_URL}/api/paiement-verify`, { method: 'POST' }, verifyPayload);
-      const isPaid = (verifyRes.data && (verifyRes.data.trans_status === 'ok' || verifyRes.data.status === 200 || verifyRes.data.paid === true));
+      const ts = String(verifyRes.data?.trans_status || '').toLowerCase();
+      const isPaid = Boolean(verifyRes.data && (
+        ts === 'ok' || ts === 'yes' || ts === 'completed' || ts === 'paid' || ts === 'success' || verifyRes.data.paid === true
+      ));
 
       if (isPaid) {
-        // Mark payment as completed in database
-        await dbQuery('kouriplus_payments', 'PATCH', {
-          status: 'completed',
-          updated_at: new Date().toISOString()
-        }, `reference_id=eq.${referenceId}`);
+        const providerTx = verifyRes.data.provider_transac && verifyRes.data.provider_transac !== '0'
+          ? String(verifyRes.data.provider_transac)
+          : String(verifyRes.data.transaction_id || '');
 
-        // Update ride status
-        if (rideId) {
-          await dbQuery('rides', 'PATCH', {
-            payment_status: 'paid'
-          }, `id=eq.${rideId}`);
+        const rpcRes = await rpcCall('kouriplus_confirm_payment', {
+          p_secret: PAYMENT_SERVER_SECRET,
+          p_reference: referenceId,
+          p_transaction: providerTx
+        });
+
+        const validRideId = asUuidOrNull(rideId);
+        if (validRideId) {
+          await dbQuery('rides', 'PATCH', { payment_status: 'paid' }, `id=eq.${validRideId}`);
         } else {
-          await dbQuery('rides', 'PATCH', {
-            payment_status: 'paid'
-          }, `reference_id=eq.${referenceId}`);
+          await dbQuery('rides', 'PATCH', { payment_status: 'paid' }, `reference_id=eq.${referenceId}`);
         }
 
         return res.status(200).json({
@@ -325,6 +362,8 @@ module.exports = async (req, res) => {
           paid: true,
           status: 'completed',
           reference_id: referenceId,
+          transaction_id: providerTx || verifyRes.data.transaction_id,
+          wallet_balance: typeof rpcRes?.data === 'number' ? rpcRes.data : null,
           message: 'Peman an konfime avèk siksè!'
         });
       }
@@ -333,12 +372,31 @@ module.exports = async (req, res) => {
         ok: true,
         paid: false,
         status: 'pending',
+        trans_status: verifyRes.data?.trans_status || 'no',
         reference_id: referenceId,
-        message: 'Peman an ankou de tretman toujou.'
+        message: 'Peman an poko konfime sou rezo a.'
       });
     }
 
-    // 3. PAYMENT SETTINGS & CHANNELS (Public info for mobile UI)
+    // 2b. DEBIT WALLET (Server-side ride payment via Bous KOURI)
+    if (action === 'debit_wallet' && req.method === 'POST') {
+      const { user_id, amount } = req.body || {};
+      const uid = asUuidOrNull(user_id);
+      if (!uid || !amount || Number(amount) <= 0) {
+        return res.status(400).json({ ok: false, error: 'Paramèt envalid.' });
+      }
+      const rpcRes = await rpcCall('kouriplus_debit_wallet', {
+        p_secret: PAYMENT_SERVER_SECRET,
+        p_user_id: uid,
+        p_amount: Number(amount)
+      });
+      if (rpcRes.status >= 400) {
+        return res.status(400).json({ ok: false, error: 'Balans bous la pa sifi.' });
+      }
+      return res.status(200).json({ ok: true, wallet_balance: rpcRes.data });
+    }
+
+    // 3. PAYMENT SETTINGS & CHANNELS
     if (action === 'config' || action === 'settings') {
       return res.status(200).json({
         ok: true,
@@ -347,15 +405,13 @@ module.exports = async (req, res) => {
             name: 'MonCash (Digicel)',
             enabled: true,
             logo: 'https://moncashbutton.digicelgroup.com/Moncash-middleware/resources/assets/images/MC_button.png',
-            merchant_name: 'KOURI +',
-            merchant_phone: '50931615567'
+            merchant_name: 'KOURI +'
           },
           natcash: {
             name: 'NatCash (Natcom)',
             enabled: true,
             logo: 'https://gateway.natcash.cronico.cloud/assets/images/logo.png',
-            merchant_name: 'KOURI +',
-            merchant_phone: '50931615567'
+            merchant_name: 'KOURI +'
           },
           cash: {
             name: 'Lajan Kach nan Men Chofè',
@@ -367,16 +423,15 @@ module.exports = async (req, res) => {
 
     // 4. TRANSACTION AUDIT & DISPUTE LIST
     if (action === 'history') {
-      const userId = req.query?.user_id;
+      const userId = asUuidOrNull(req.query?.user_id);
       const filter = userId ? `user_id=eq.${userId}&order=created_at.desc&limit=50` : 'order=created_at.desc&limit=100';
       const history = await dbQuery('kouriplus_payments', 'GET', null, filter);
       return res.status(200).json({
         ok: true,
-        payments: history?.data || []
+        payments: Array.isArray(history?.data) ? history.data : []
       });
     }
 
-    // Default status
     return res.status(200).json({
       ok: true,
       service: 'KOURI + PayPlop Gateway Proxy',
