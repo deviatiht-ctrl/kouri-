@@ -68,8 +68,10 @@ class NavigationBar {
       } catch (e) {}
     }
 
-    // 4. Listen to custom auth events
+    // 4. Listen to custom auth events & language/currency
     window.addEventListener('kouri:auth-changed', () => this.refresh());
+    window.addEventListener('kouri:language-changed', () => this.renderAll());
+    window.addEventListener('kouri:currency-changed', () => this.renderAll());
   }
 
   async refresh() {
@@ -106,24 +108,24 @@ class NavigationBar {
       // Visitor / Not logged in
       links = `
         <a href="/" class="navbar-link ${currentPath === '/' || currentPath === '/index.html' ? 'active' : ''}" data-i18n="nav_home">Akèy</a>
-        <a href="/pages/rider/home.html" class="navbar-link ${currentPath.includes('/rider/home') ? 'active' : ''}">Kòmande Kous</a>
+        <a href="/pages/rider/home.html" class="navbar-link ${currentPath.includes('/rider/home') ? 'active' : ''}" data-i18n="nav_order">Kòmande Kous</a>
         <a href="/pages/driver/home.html" class="navbar-link ${currentPath.includes('/driver/home') ? 'active' : ''}" data-i18n="nav_driver_portal">Espas Chofè</a>
       `;
     } else if (profile?.role === 'driver') {
       // Driver logged in
       links = `
-        <a href="/" class="navbar-link ${currentPath === '/' || currentPath === '/index.html' ? 'active' : ''}">Akèy</a>
-        <a href="/pages/driver/home.html" class="navbar-link ${currentPath.includes('/driver/home') ? 'active' : ''}">Kous</a>
-        <a href="/pages/driver/earnings.html" class="navbar-link ${currentPath.includes('/driver/earnings') ? 'active' : ''}">Revni</a>
-        <a href="/pages/driver/documents.html" class="navbar-link ${currentPath.includes('/driver/documents') ? 'active' : ''}">Dokiman</a>
-        <a href="/pages/driver/subscribers.html" class="navbar-link ${currentPath.includes('/driver/subscribers') ? 'active' : ''}">Abònman</a>
+        <a href="/" class="navbar-link ${currentPath === '/' || currentPath === '/index.html' ? 'active' : ''}" data-i18n="nav_home">Akèy</a>
+        <a href="/pages/driver/home.html" class="navbar-link ${currentPath.includes('/driver/home') ? 'active' : ''}" data-i18n="nav_trips">Kous</a>
+        <a href="/pages/driver/earnings.html" class="navbar-link ${currentPath.includes('/driver/earnings') ? 'active' : ''}" data-i18n="nav_earnings">Revni</a>
+        <a href="/pages/driver/documents.html" class="navbar-link ${currentPath.includes('/driver/documents') ? 'active' : ''}" data-i18n="nav_documents">Dokiman</a>
+        <a href="/pages/driver/subscribers.html" class="navbar-link ${currentPath.includes('/driver/subscribers') ? 'active' : ''}" data-i18n="nav_subscription">Abònman</a>
         <a href="/pages/driver/account.html" class="navbar-link ${currentPath.includes('/driver/account') ? 'active' : ''}" data-i18n="nav_account">Kont</a>
       `;
     } else {
       // Rider logged in
       links = `
-        <a href="/" class="navbar-link ${currentPath === '/' || currentPath === '/index.html' ? 'active' : ''}">Akèy</a>
-        <a href="/pages/rider/home.html" class="navbar-link ${currentPath.includes('/rider/home') ? 'active' : ''}">Kòmande</a>
+        <a href="/" class="navbar-link ${currentPath === '/' || currentPath === '/index.html' ? 'active' : ''}" data-i18n="nav_home">Akèy</a>
+        <a href="/pages/rider/home.html" class="navbar-link ${currentPath.includes('/rider/home') ? 'active' : ''}" data-i18n="nav_order">Kòmande</a>
         <a href="/pages/account/trips.html" class="navbar-link ${currentPath.includes('/account/trips') ? 'active' : ''}" data-i18n="nav_trips">Kous Mwen</a>
         <a href="/pages/account/wallet.html" class="navbar-link ${currentPath.includes('/account/wallet') ? 'active' : ''}" data-i18n="nav_wallet">Bous</a>
         <a href="/pages/account/profile.html" class="navbar-link ${currentPath.includes('/account/profile') || currentPath.includes('/account/settings') ? 'active' : ''}" data-i18n="nav_account">Kont</a>
@@ -132,7 +134,7 @@ class NavigationBar {
 
     if (isAdmin) {
       links += `
-        <a href="/pages/admin/dashboard.html" class="navbar-link ${currentPath.includes('/admin/') ? 'active' : ''}" style="color:var(--accent); font-weight:700;">
+        <a href="/pages/admin/dashboard.html" class="navbar-link ${currentPath.includes('/admin/') ? 'active' : ''}" style="color:var(--accent); font-weight:700;" data-i18n="nav_admin">
           <i data-lucide="shield" style="width:14px; height:14px;"></i> Admin
         </a>
       `;
@@ -232,6 +234,7 @@ class NavigationBar {
       }
     });
 
+    if (window.i18n) window.i18n.translateDOM(navPlaceholder);
     if (window.logoManager) window.logoManager.renderAll(navPlaceholder);
   }
 
@@ -246,19 +249,19 @@ class NavigationBar {
       tabs = `
         <a href="/pages/driver/home.html" class="mobile-nav-item ${path.includes('/driver/home') ? 'active' : ''}">
           <i data-lucide="navigation"></i>
-          <span class="mobile-nav-label">Kous</span>
+          <span class="mobile-nav-label" data-i18n="nav_trips">Kous</span>
         </a>
         <a href="/pages/driver/earnings.html" class="mobile-nav-item ${path.includes('/driver/earnings') ? 'active' : ''}">
           <i data-lucide="trending-up"></i>
-          <span class="mobile-nav-label">Revni</span>
+          <span class="mobile-nav-label" data-i18n="nav_earnings">Revni</span>
         </a>
         <a href="/pages/driver/documents.html" class="mobile-nav-item ${path.includes('/driver/documents') ? 'active' : ''}">
           <i data-lucide="file-text"></i>
-          <span class="mobile-nav-label">Dokiman</span>
+          <span class="mobile-nav-label" data-i18n="nav_documents">Dokiman</span>
         </a>
         <a href="/pages/driver/account.html" class="mobile-nav-item ${path.includes('/driver/account') ? 'active' : ''}">
           <i data-lucide="user"></i>
-          <span class="mobile-nav-label">Kont</span>
+          <span class="mobile-nav-label" data-i18n="nav_account">Kont</span>
         </a>
       `;
     } else if (user) {
@@ -266,23 +269,23 @@ class NavigationBar {
       tabs = `
         <a href="/" class="mobile-nav-item ${path === '/' || path === '/index.html' ? 'active' : ''}">
           <i data-lucide="home"></i>
-          <span class="mobile-nav-label">Akèy</span>
+          <span class="mobile-nav-label" data-i18n="nav_home">Akèy</span>
         </a>
         <a href="/pages/rider/home.html" class="mobile-nav-item ${path.includes('/rider/home') ? 'active' : ''}">
           <i data-lucide="navigation"></i>
-          <span class="mobile-nav-label">Kòmande</span>
+          <span class="mobile-nav-label" data-i18n="nav_order">Kòmande</span>
         </a>
         <a href="/pages/account/trips.html" class="mobile-nav-item ${path.includes('/account/trips') ? 'active' : ''}">
           <i data-lucide="clock"></i>
-          <span class="mobile-nav-label">Kous</span>
+          <span class="mobile-nav-label" data-i18n="nav_trips">Kous</span>
         </a>
         <a href="/pages/account/wallet.html" class="mobile-nav-item ${path.includes('/account/wallet') ? 'active' : ''}">
           <i data-lucide="wallet"></i>
-          <span class="mobile-nav-label">Bous</span>
+          <span class="mobile-nav-label" data-i18n="nav_wallet">Bous</span>
         </a>
         <a href="/pages/account/profile.html" class="mobile-nav-item ${path.includes('/account/profile') || path.includes('/account/settings') ? 'active' : ''}">
           <i data-lucide="user"></i>
-          <span class="mobile-nav-label">Kont</span>
+          <span class="mobile-nav-label" data-i18n="nav_account">Kont</span>
         </a>
       `;
     } else {
@@ -290,19 +293,19 @@ class NavigationBar {
       tabs = `
         <a href="/" class="mobile-nav-item ${path === '/' || path === '/index.html' ? 'active' : ''}">
           <i data-lucide="home"></i>
-          <span class="mobile-nav-label">Akèy</span>
+          <span class="mobile-nav-label" data-i18n="nav_home">Akèy</span>
         </a>
         <a href="/pages/rider/home.html" class="mobile-nav-item ${path.includes('/rider/home') ? 'active' : ''}">
           <i data-lucide="navigation"></i>
-          <span class="mobile-nav-label">Kòmande</span>
+          <span class="mobile-nav-label" data-i18n="nav_order">Kòmande</span>
         </a>
         <a href="/pages/driver/home.html" class="mobile-nav-item ${path.includes('/driver/home') ? 'active' : ''}">
           <i data-lucide="car"></i>
-          <span class="mobile-nav-label">Chofè</span>
+          <span class="mobile-nav-label" data-i18n="nav_driver_portal">Chofè</span>
         </a>
         <a href="/login.html" class="mobile-nav-item ${path.includes('login') ? 'active' : ''}">
           <i data-lucide="user"></i>
-          <span class="mobile-nav-label">Konekte</span>
+          <span class="mobile-nav-label" data-i18n="nav_login">Konekte</span>
         </a>
       `;
     }
@@ -311,7 +314,7 @@ class NavigationBar {
       tabs += `
         <a href="/pages/admin/dashboard.html" class="mobile-nav-item ${path.includes('/admin/') ? 'active' : ''}">
           <i data-lucide="shield" style="color:var(--accent);"></i>
-          <span class="mobile-nav-label" style="color:var(--accent);">Admin</span>
+          <span class="mobile-nav-label" style="color:var(--accent);" data-i18n="nav_admin">Admin</span>
         </a>
       `;
     }
@@ -321,6 +324,8 @@ class NavigationBar {
         ${tabs}
       </div>
     `;
+
+    if (window.i18n) window.i18n.translateDOM(mobilePlaceholder);
   }
 }
 

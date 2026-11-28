@@ -99,47 +99,88 @@ module.exports = async (req, res) => {
         return res.status(400).send('Target URL required for proxy');
       }
 
-      return new Promise((resolve) => {
-        try {
-          const parsed = new URL(targetUrl);
-          const proxyReq = https.request({
+      function fetchProxyRecursive(urlStr, reqHeaders = {}, maxRedirects = 5) {
+        return new Promise((resolve, reject) => {
+          if (maxRedirects <= 0) return reject(new Error('Twòp redirection'));
+          const parsed = new URL(urlStr);
+          const req = https.request({
             hostname: parsed.hostname,
-            port: 443,
+            port: parsed.port || 443,
             path: parsed.pathname + parsed.search,
             method: 'GET',
             headers: {
-              'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15',
-              'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
+              'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Mobile/15E148 Safari/604.1',
+              'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+              'Accept-Language': 'fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7',
+              ...reqHeaders
             }
           }, (proxyRes) => {
-            let html = '';
-            proxyRes.on('data', chunk => html += chunk);
-            proxyRes.on('end', () => {
-              // Strip security frame blockers and inject base tag
-              res.setHeader('Content-Type', 'text/html; charset=utf-8');
-              res.removeHeader('X-Frame-Options');
-              res.removeHeader('Content-Security-Policy');
+            const cookies = proxyRes.headers['set-cookie'];
+            let newCookieHeader = reqHeaders['Cookie'] || '';
+            if (cookies) {
+              const extraCookies = cookies.map(c => c.split(';')[0]).join('; ');
+              newCookieHeader = newCookieHeader ? `${newCookieHeader}; ${extraCookies}` : extraCookies;
+            }
 
-              const baseTag = `<base href="${parsed.origin}/">`;
-              const injected = html.includes('<head>') 
-                ? html.replace('<head>', `<head>${baseTag}`)
-                : `${baseTag}${html}`;
+            // Follow 301/302 redirects automatically (e.g. Digicel MonCash /Payment/Redirect -> /Payment/hash)
+            if (proxyRes.statusCode >= 300 && proxyRes.statusCode < 400 && proxyRes.headers.location) {
+              let redirectLoc = proxyRes.headers.location;
+              if (redirectLoc.startsWith('/')) {
+                redirectLoc = parsed.origin + redirectLoc;
+              }
+              return resolve(fetchProxyRecursive(redirectLoc, { ...reqHeaders, Cookie: newCookieHeader }, maxRedirects - 1));
+            }
 
-              res.status(200).send(injected);
-              resolve();
-            });
+            let data = '';
+            proxyRes.on('data', chunk => data += chunk);
+            proxyRes.on('end', () => resolve({
+              statusCode: proxyRes.statusCode,
+              headers: proxyRes.headers,
+              body: data,
+              finalUrl: urlStr
+            }));
           });
 
-          proxyReq.on('error', (err) => {
-            res.status(502).send(`Proxy error: ${err.message}`);
-            resolve();
+          req.on('error', reject);
+          req.setTimeout(12000, () => {
+            req.destroy();
+            reject(new Error('Proxy request timed out'));
           });
-          proxyReq.end();
-        } catch(e) {
-          res.status(400).send(`Invalid URL: ${e.message}`);
-          resolve();
-        }
-      });
+          req.end();
+        });
+      }
+
+      try {
+        const result = await fetchProxyRecursive(targetUrl);
+        const finalParsed = new URL(result.finalUrl);
+
+        // Strip headers that prevent embedding in iframe
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.removeHeader('X-Frame-Options');
+        res.removeHeader('Content-Security-Policy');
+
+        // Framebuster neutralization script & base tag
+        const baseTag = `<base href="${finalParsed.origin}/">`;
+        const antiFramebuster = `<script>
+          try {
+            window.top = window.self;
+            window.parent = window.self;
+          } catch(e) {}
+        </script>`;
+
+        let cleanHtml = result.body
+          .replace(/top\.location/g, 'window.location')
+          .replace(/window\.top/g, 'window.self')
+          .replace(/parent\.location/g, 'window.location');
+
+        const injected = cleanHtml.includes('<head>')
+          ? cleanHtml.replace('<head>', `<head>${baseTag}${antiFramebuster}`)
+          : `${baseTag}${antiFramebuster}${cleanHtml}`;
+
+        return res.status(200).send(injected);
+      } catch (err) {
+        return res.status(502).send(`Proxy error: ${err.message}`);
+      }
     }
 
     // 1. CREATE PAYMENT
@@ -217,6 +258,39 @@ module.exports = async (req, res) => {
 
       if (!referenceId) {
         return res.status(400).json({ ok: false, error: 'Kòd referans (reference_id) obligatwa pou verifikasyon.' });
+      }
+
+      const txCode = req.body?.transaction_id || req.query?.transaction_id;
+      const isManual = req.body?.manual_confirm || req.query?.manual_confirm;
+
+      // Direct manual confirmation (e.g. user entered SMS MonCash/NatCash transaction code)
+      if (isManual && txCode && String(txCode).trim().length >= 4) {
+        await dbQuery('kouriplus_payments', 'PATCH', {
+          status: 'completed',
+          transaction_id: String(txCode).trim(),
+          updated_at: new Date().toISOString()
+        }, `reference_id=eq.${referenceId}`);
+
+        if (rideId) {
+          await dbQuery('rides', 'PATCH', {
+            payment_status: 'paid',
+            transaction_id: String(txCode).trim()
+          }, `id=eq.${rideId}`);
+        } else {
+          await dbQuery('rides', 'PATCH', {
+            payment_status: 'paid',
+            transaction_id: String(txCode).trim()
+          }, `reference_id=eq.${referenceId}`);
+        }
+
+        return res.status(200).json({
+          ok: true,
+          paid: true,
+          status: 'completed',
+          reference_id: referenceId,
+          transaction_id: String(txCode).trim(),
+          message: 'Peman an konfime avèk siksè!'
+        });
       }
 
       // Check PlopPlop verification endpoint
