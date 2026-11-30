@@ -98,10 +98,10 @@ class LogoComponent {
     } else {
       // Full lockup: Round circle emblem + bold 'KOURI' wordmark + '+' badge
       content = `
-        <div style="display:inline-flex; align-items:center; gap:8px;">
+        <div style="display:inline-flex; align-items:center; gap:8px; white-space:nowrap;">
           ${roundImgTag}
-          <span style="font-family:'Plus Jakarta Sans','Inter',sans-serif; font-size:${Math.max(16, height * 0.55)}px; font-weight:800; letter-spacing:-0.5px; color:var(--ink, #0B0F1A); line-height:1;">
-            KOURI <span style="display:inline-flex; align-items:center; justify-content:center; background:#2563EB; color:#FFFFFF; width:${Math.max(16, height * 0.48)}px; height:${Math.max(16, height * 0.48)}px; border-radius:6px; font-size:${Math.max(11, height * 0.35)}px; font-weight:900; vertical-align:middle; margin-left:2px;">+</span>
+          <span style="font-family:'Plus Jakarta Sans','Inter',sans-serif; font-size:${Math.max(16, height * 0.55)}px; font-weight:800; letter-spacing:-0.5px; color:var(--ink, #0B0F1A); line-height:1; display:inline-flex; align-items:center; white-space:nowrap;">
+            KOURI <span style="display:inline-flex; align-items:center; justify-content:center; background:#2563EB; color:#FFFFFF; width:${Math.max(16, height * 0.48)}px; height:${Math.max(16, height * 0.48)}px; border-radius:6px; font-size:${Math.max(11, height * 0.35)}px; font-weight:900; vertical-align:middle; margin-left:4px; flex-shrink:0;">+</span>
           </span>
         </div>
       `;

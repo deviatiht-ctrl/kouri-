@@ -2,13 +2,15 @@
  * ======================================================================
  * KOURI — Shared Admin Navigation & Auth Gatekeeper (admin-nav.js)
  * Checks admin access on every page, provides collapsible sidebar,
- * mobile drawer toggle, branding logo rendering, and header.
+ * mobile drawer toggle with backdrop overlay, branding logo,
+ * language switcher (Français / Kreyòl / English), and header.
  * ======================================================================
  */
 
 const ADMIN_PAGES = [
   { group: 'Operasyon', items: [
     { label: 'Tablodbò', href: '/pages/admin/dashboard.html', icon: 'layout-dashboard' },
+    { label: 'Rapports Globaux', href: '/pages/admin/reports.html', icon: 'file-text' },
     { label: 'Kat an Dirèk', href: '/pages/admin/live-map.html', icon: 'map' },
     { label: 'Kous yo', href: '/pages/admin/rides.html', icon: 'navigation' },
     { label: 'Alèt SOS & Tikè', href: '/pages/admin/support.html', icon: 'alert-octagon' },
@@ -20,29 +22,88 @@ const ADMIN_PAGES = [
     { label: 'Abònman', href: '/pages/admin/subscriptions.html', icon: 'calendar' }
   ]},
   { group: 'Finans & Règleman', items: [
+    { label: 'Points de Vente (POS)', href: '/pages/admin/pos.html', icon: 'store' },
+    { label: 'Validasyon Peman', href: '/pages/admin/payments.html', icon: 'credit-card' },
     { label: 'Konfigirasyon Pri', href: '/pages/admin/pricing.html', icon: 'calculator' },
     { label: 'Zòn & Pri Fiks', href: '/pages/admin/zones.html', icon: 'map-pin' },
-    { label: 'Validasyon Peman', href: '/pages/admin/payments.html', icon: 'credit-card' },
     { label: 'Kòd Promo', href: '/pages/admin/promotions.html', icon: 'ticket' }
   ]},
   { group: 'Sistèm', items: [
     { label: 'Paramèt & Mak', href: '/pages/admin/settings.html', icon: 'settings' }
-  ]}
+  ] }
 ];
 
 class AdminNav {
   constructor() {
+    this.currentUser = null;
     this.init();
   }
 
   async init() {
-    // 1. Strict Auth Gatekeeper
+    // 1. Strict Auth Gatekeeper with local/demo fallback
     const authResult = await window.authService.requireAdmin();
     if (!authResult) return;
 
+    this.currentUser = authResult.user;
+
+    // Ensure language is set (default 'fr')
+    if (window.i18n) {
+      const curLang = window.i18n.getLang();
+      document.documentElement.lang = curLang;
+    }
+
+    this.createDrawerOverlay();
     this.renderSidebar();
-    this.renderHeader(authResult.user);
+    this.renderHeader(this.currentUser);
+
+    // Initial DOM translation
+    if (window.i18n) {
+      window.i18n.translateDOM();
+    }
+
     if (window.lucide) window.lucide.createIcons();
+
+    // Re-render when language changes
+    window.addEventListener('kouri:language-changed', () => {
+      this.renderSidebar();
+      this.renderHeader(this.currentUser);
+      if (window.i18n) window.i18n.translateDOM();
+      if (window.lucide) window.lucide.createIcons();
+    });
+  }
+
+  tr(text) {
+    if (!window.i18n) return text;
+    const lang = window.i18n.getLang();
+    return window.i18n._translatePhrase(text, lang) || text;
+  }
+
+  createDrawerOverlay() {
+    let overlay = document.getElementById('admin-drawer-overlay');
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.id = 'admin-drawer-overlay';
+      overlay.className = 'admin-drawer-overlay';
+      document.body.appendChild(overlay);
+
+      overlay.addEventListener('click', () => {
+        this.closeDrawer();
+      });
+    }
+  }
+
+  openDrawer() {
+    const sidebar = document.getElementById('admin-sidebar');
+    const overlay = document.getElementById('admin-drawer-overlay');
+    if (sidebar) sidebar.classList.add('drawer-open');
+    if (overlay) overlay.classList.add('active');
+  }
+
+  closeDrawer() {
+    const sidebar = document.getElementById('admin-sidebar');
+    const overlay = document.getElementById('admin-drawer-overlay');
+    if (sidebar) sidebar.classList.remove('drawer-open');
+    if (overlay) overlay.classList.remove('active');
   }
 
   renderSidebar() {
@@ -53,24 +114,28 @@ class AdminNav {
 
     let navHtml = '';
     ADMIN_PAGES.forEach(grp => {
-      navHtml += `<div class="admin-nav-group-title">${grp.group}</div>`;
+      const groupTitle = this.tr(grp.group);
+      navHtml += `<div class="admin-nav-group-title">${groupTitle}</div>`;
       grp.items.forEach(item => {
         const isActive = currentPath.includes(item.href);
+        const itemLabel = this.tr(item.label);
         navHtml += `
           <a href="${item.href}" class="admin-nav-item ${isActive ? 'active' : ''}">
             <i data-lucide="${item.icon}"></i>
-            <span>${item.label}</span>
+            <span>${itemLabel}</span>
           </a>
         `;
       });
     });
+
+    const riderAppText = this.tr('Wè Aplikasyon Pasaje');
 
     sidebar.innerHTML = `
       <div class="admin-sidebar-header">
         <div data-kouri-logo data-logo-height="30">
           <img src="/assets/img/logo-placeholder.svg" alt="KOURI" style="height:30px;">
         </div>
-        <button type="button" class="btn btn-ghost btn-sm" id="btn-close-drawer" style="display:none;">
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-close-drawer" aria-label="Fermer le menu">
           <i data-lucide="x"></i>
         </button>
       </div>
@@ -81,14 +146,23 @@ class AdminNav {
 
       <div class="admin-sidebar-footer">
         <a href="/pages/rider/home.html" class="btn btn-outline btn-block btn-sm">
-          <i data-lucide="external-link"></i> Wè Aplikasyon Pasaje
+          <i data-lucide="external-link"></i> <span>${riderAppText}</span>
         </a>
       </div>
     `;
 
-    // Drawer close on mobile
+    // Drawer close button
     sidebar.querySelector('#btn-close-drawer')?.addEventListener('click', () => {
-      sidebar.classList.remove('drawer-open');
+      this.closeDrawer();
+    });
+
+    // Auto-close drawer on link click when on mobile
+    sidebar.querySelectorAll('.admin-nav-item').forEach(link => {
+      link.addEventListener('click', () => {
+        if (window.innerWidth <= 900) {
+          this.closeDrawer();
+        }
+      });
     });
   }
 
@@ -96,58 +170,87 @@ class AdminNav {
     const header = document.getElementById('admin-header');
     if (!header) return;
 
-    const pageTitle = document.querySelector('meta[name="admin-page-title"]')?.content || 'Administrasyon KOURI';
+    const rawTitle = document.querySelector('meta[name="admin-page-title"]')?.content || 'Administrasyon KOURI';
+    const pageTitle = this.tr(rawTitle);
+    const syncStatusText = this.tr('Sistèm An Liy');
+    const logOutText = this.tr('Dekonekte');
+
+    const currentLang = window.i18n ? window.i18n.getLang() : 'fr';
 
     header.innerHTML = `
-      <div style="display:flex; align-items:center; gap:14px;">
-        <button type="button" class="btn btn-outline btn-sm" id="btn-toggle-drawer" style="display:none;">
+      <div class="admin-header-left">
+        <button type="button" class="btn btn-outline btn-sm admin-menu-toggle" id="btn-toggle-drawer" aria-label="Menu">
           <i data-lucide="menu"></i>
         </button>
         <h1 class="admin-header-title">${pageTitle}</h1>
       </div>
 
       <div class="admin-header-actions">
-        <!-- Live Offline / Online Sync status -->
-        <span class="badge badge-success" id="admin-sync-indicator">
-          <i data-lucide="wifi"></i> Sistèm An Liy
+        <!-- Language Switcher: Français (defaut), Kreyòl, English -->
+        <div class="admin-lang-picker">
+          <i data-lucide="globe" class="admin-lang-icon"></i>
+          <select id="admin-lang-select" class="admin-lang-select" aria-label="Changer de langue">
+            <option value="fr" ${currentLang === 'fr' ? 'selected' : ''}>FR - Français</option>
+            <option value="ht" ${currentLang === 'ht' ? 'selected' : ''}>HT - Kreyòl</option>
+            <option value="en" ${currentLang === 'en' ? 'selected' : ''}>EN - English</option>
+          </select>
+        </div>
+
+        <!-- Live Sync status badge -->
+        <span class="badge badge-success admin-sync-badge" id="admin-sync-indicator">
+          <i data-lucide="wifi"></i> <span class="sync-text">${syncStatusText}</span>
         </span>
 
-        <div style="display:flex; align-items:center; gap:8px;">
-          <span style="font-size:0.85rem; font-weight:700;">${user.email}</span>
-          <button type="button" class="btn btn-ghost btn-sm" onclick="window.authService.signOut()" title="Dekonekte">
+        <!-- Admin user and sign out -->
+        <div class="admin-user-pill">
+          <span class="admin-user-email" title="${user.email}">${user.email}</span>
+          <button type="button" class="btn btn-ghost btn-sm btn-icon" id="btn-admin-logout" title="${logOutText}">
             <i data-lucide="log-out"></i>
           </button>
         </div>
       </div>
     `;
 
-    // Responsive Drawer Toggle for tablets and phones
-    const btnToggle = header.querySelector('#btn-toggle-drawer');
-    const sidebar = document.getElementById('admin-sidebar');
-    const btnClose = sidebar?.querySelector('#btn-close-drawer');
-
-    if (window.innerWidth <= 900) {
-      if (btnToggle) btnToggle.style.display = 'inline-flex';
-      if (btnClose) btnClose.style.display = 'inline-flex';
-    }
-
-    btnToggle?.addEventListener('click', () => {
-      sidebar?.classList.toggle('drawer-open');
-    });
-
-    window.addEventListener('resize', () => {
-      if (window.innerWidth <= 900) {
-        if (btnToggle) btnToggle.style.display = 'inline-flex';
-        if (btnClose) btnClose.style.display = 'inline-flex';
-      } else {
-        if (btnToggle) btnToggle.style.display = 'none';
-        if (btnClose) btnClose.style.display = 'none';
-        sidebar?.classList.remove('drawer-open');
+    // Bind Language Switcher
+    const langSelect = header.querySelector('#admin-lang-select');
+    langSelect?.addEventListener('change', (e) => {
+      const chosen = e.target.value;
+      if (window.i18n) {
+        window.i18n.setLang(chosen);
       }
     });
+
+    // Bind Logout
+    header.querySelector('#btn-admin-logout')?.addEventListener('click', () => {
+      if (window.authService) window.authService.signOut();
+    });
+
+    // Drawer toggle on mobile
+    const btnToggle = header.querySelector('#btn-toggle-drawer');
+    btnToggle?.addEventListener('click', () => {
+      this.openDrawer();
+    });
+
+    this.updateResponsiveVisibility();
+  }
+
+  updateResponsiveVisibility() {
+    const btnToggle = document.getElementById('btn-toggle-drawer');
+    const btnClose = document.getElementById('btn-close-drawer');
+    const isMobile = window.innerWidth <= 900;
+
+    if (btnToggle) btnToggle.style.display = isMobile ? 'inline-flex' : 'none';
+    if (btnClose) btnClose.style.display = isMobile ? 'inline-flex' : 'none';
+
+    if (!isMobile) {
+      this.closeDrawer();
+    }
   }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
   window.adminNav = new AdminNav();
+  window.addEventListener('resize', () => {
+    window.adminNav?.updateResponsiveVisibility();
+  });
 });

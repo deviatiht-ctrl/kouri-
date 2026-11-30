@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <title>Tableau de Bord Agent — KOURI Cash POS</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
+  <link rel="apple-touch-icon-precomposed" href="/assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="KOURI +">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0B0F1A">
+  <link rel="manifest" href="/manifest.json">
+
+  
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800" rel="stylesheet">
+
+  <link rel="stylesheet" href="/assets/css/variables.css">
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/assets/css/navbar.css">
+  <link rel="stylesheet" href="/assets/css/admin.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body style="background:#F8FAFC; min-height:100dvh; display:flex; flex-direction:column;">
+
+  <!-- Header -->
+  <header style="height:70px; background:#FFF; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; padding:0 clamp(16px, 4vw, 32px); position:sticky; top:0; z-index:100;">
+    <div style="display:flex; align-items:center; gap:12px;">
+      <div data-kouri-logo data-logo-height="32">
+        <img src="/assets/img/logo-placeholder.svg" alt="KOURI" style="height:32px;">
+      </div>
+      <div>
+        <h1 style="font-size:1.1rem; margin:0;" id="agent-display-name">Point de Vente</h1>
+        <small style="color:var(--text-muted);" id="agent-display-code">POS-AGENT</small>
+      </div>
+    </div>
+
+    <div style="display:flex; align-items:center; gap:12px;">
+      <span class="badge badge-success" id="agent-status-badge">
+        <i data-lucide="check-circle-2"></i> Agent En Ligne
+      </span>
+      <button type="button" class="btn btn-outline btn-sm" onclick="window.posService.logoutAgent()" title="Se déconnecter">
+        <i data-lucide="log-out"></i> Déconnexion
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Body -->
+  <main style="flex:1; padding:clamp(16px, 3vw, 32px); max-width:1200px; width:100%; margin:0 auto; box-sizing:border-box;">
+    
+    <!-- Welcome Banner -->
+    <div style="background:var(--ink); color:#FFF; border-radius:var(--radius-lg); padding:24px 28px; margin-bottom:28px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+      <div>
+        <span style="font-size:0.8rem; text-transform:uppercase; letter-spacing:0.06em; color:rgba(255,255,255,0.7); font-weight:700;">Guichet de Recharge Agréé</span>
+        <h2 style="font-size:1.6rem; color:#FFF; margin:4px 0 6px 0;" id="agent-banner-title">Guichet KOURI Express</h2>
+        <p style="margin:0; font-size:0.9rem; color:rgba(255,255,255,0.8);" id="agent-banner-location">Port-au-Prince, Haïti</p>
+      </div>
+      <div style="text-align:right;">
+        <span style="font-size:0.8rem; color:rgba(255,255,255,0.7);">Solde Cash Float</span>
+        <div style="font-size:1.75rem; font-weight:800; font-family:var(--font-heading);" id="agent-float-balance">0 HTG</div>
+      </div>
+    </div>
+
+    <!-- KPIs Grid -->
+    <div class="kpi-grid" style="margin-bottom:28px;">
+      <div class="kpi-card">
+        <div class="kpi-header">
+          <span class="kpi-label">Volume Total Rechargé</span>
+          <div class="kpi-icon"><i data-lucide="banknote"></i></div>
+        </div>
+        <div class="kpi-value" id="kpi-agent-recharged">0 HTG</div>
+        <div class="kpi-trend trend-up">
+          <i data-lucide="check"></i> Encaissé auprès des clients
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-header">
+          <span class="kpi-label">Ma Commission Gagnée</span>
+          <div class="kpi-icon" style="background:var(--success-subtle); color:var(--success);"><i data-lucide="gift"></i></div>
+        </div>
+        <div class="kpi-value" id="kpi-agent-commission">0 HTG</div>
+        <div class="kpi-trend trend-up">
+          <span id="agent-commission-rate-label">Taux : 3.0%</span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-header">
+          <span class="kpi-label">Recharges Effectuées</span>
+          <div class="kpi-icon"><i data-lucide="repeat"></i></div>
+        </div>
+        <div class="kpi-value" id="kpi-agent-count">0</div>
+        <div class="kpi-trend trend-up">
+          <i data-lucide="users"></i> Clients servis
+        </div>
+      </div>
+    </div>
+
+    <!-- Operations Dual Cards: Direct Recharge & Validate PIN -->
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap:24px; margin-bottom:32px;">
+      
+      <!-- Operation 1: Direct Cash Deposit -->
+      <div class="card" style="padding:24px; box-shadow:var(--shadow-sm); border:1px solid var(--border);">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:16px;">
+          <div style="width:36px; height:36px; border-radius:var(--radius-md); background:var(--ink); color:#FFF; display:flex; align-items:center; justify-content:center;">
+            <i data-lucide="user-plus"></i>
+          </div>
+          <div>
+            <h3 style="font-size:1.1rem; margin:0;">Recharge Client Directe (Cash)</h3>
+            <small style="color:var(--text-muted);">Encaisser les espèces et créditer instantanément le portefeuille.</small>
+          </div>
+        </div>
+
+        <form id="form-direct-recharge">
+          <div class="form-group" style="margin-bottom:14px;">
+            <label class="form-label">Numéro Téléphone du Client (Digicel / Natcom) *</label>
+            <div class="input-with-icon">
+              <i data-lucide="phone" class="input-icon"></i>
+              <input type="tel" id="direct-client-phone" class="form-input" placeholder="+509 3712-3456 ou 37123456" required>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:14px;">
+            <label class="form-label">Nom du Client (Optionnel)</label>
+            <div class="input-with-icon">
+              <i data-lucide="user" class="input-icon"></i>
+              <input type="text" id="direct-client-name" class="form-input" placeholder="Ex: Jean-Baptiste Delva">
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:20px;">
+            <label class="form-label">Montant en Espèces Reçu (HTG) *</label>
+            <div class="input-with-icon">
+              <i data-lucide="banknote" class="input-icon"></i>
+              <input type="number" id="direct-amount" class="form-input" placeholder="Ex: 500, 1000, 2500..." required min="50" step="25">
+            </div>
+            <div style="display:flex; gap:6px; margin-top:8px;">
+              <button type="button" class="btn btn-outline btn-xs" onclick="document.getElementById('direct-amount').value=250">250 HTG</button>
+              <button type="button" class="btn btn-outline btn-xs" onclick="document.getElementById('direct-amount').value=500">500 HTG</button>
+              <button type="button" class="btn btn-outline btn-xs" onclick="document.getElementById('direct-amount').value=1000">1 000 HTG</button>
+              <button type="button" class="btn btn-outline btn-xs" onclick="document.getElementById('direct-amount').value=2500">2 500 HTG</button>
+            </div>
+          </div>
+
+          <button type="submit" id="btn-submit-direct" class="btn btn-primary btn-block btn-lg">
+            <i data-lucide="check-circle-2"></i> Encaisser Cash & Créditer Portefeuille
+          </button>
+        </form>
+      </div>
+
+      <!-- Operation 2: Validate Client 6-Digit PIN -->
+      <div class="card" style="padding:24px; box-shadow:var(--shadow-sm); border:1px solid var(--border);">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:16px;">
+          <div style="width:36px; height:36px; border-radius:var(--radius-md); background:var(--accent); color:#FFF; display:flex; align-items:center; justify-content:center;">
+            <i data-lucide="shield-check"></i>
+          </div>
+          <div>
+            <h3 style="font-size:1.1rem; margin:0;">Valider un Code PIN Client</h3>
+            <small style="color:var(--text-muted);">Le client a généré une demande sur son application KOURI.</small>
+          </div>
+        </div>
+
+        <form id="form-pin-recharge">
+          <div class="form-group" style="margin-bottom:20px;">
+            <label class="form-label">Code PIN de Recharge (6 chiffres)</label>
+            <div class="input-with-icon">
+              <i data-lucide="key" class="input-icon"></i>
+              <input type="text" id="pin-input" class="form-input" placeholder="Ex: 582 914" required style="font-size:1.25rem; font-weight:800; letter-spacing:0.15em; text-align:center;">
+            </div>
+            <small style="color:var(--text-muted); display:block; margin-top:6px;">Demandez le code affiché sur l'écran du passager ou du chauffeur.</small>
+          </div>
+
+          <div id="pin-verification-preview" style="display:none; background:var(--surface-alt); padding:14px; border-radius:var(--radius-md); margin-bottom:18px; border:1px solid var(--border);">
+            <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+              <span style="color:var(--text-muted); font-size:0.85rem;">Client :</span>
+              <strong id="preview-client-name">-</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+              <span style="color:var(--text-muted); font-size:0.85rem;">Téléphone :</span>
+              <strong id="preview-client-phone">-</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between;">
+              <span style="color:var(--text-muted); font-size:0.85rem;">Montant à Encaisser :</span>
+              <strong style="color:var(--success); font-size:1.1rem;" id="preview-amount">0 HTG</strong>
+            </div>
+          </div>
+
+          <button type="submit" id="btn-submit-pin" class="btn btn-outline btn-block btn-lg" style="border-color:var(--accent); color:var(--accent);">
+            <i data-lucide="check"></i> Confirmer & Valider la Recharge PIN
+          </button>
+        </form>
+      </div>
+
+    </div>
+
+    <!-- Agent Transaction History Table -->
+    <div class="data-table-container">
+      <div class="table-toolbar">
+        <h3 class="card-title">Historique de mes Recharges Effectuées</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="loadDashboard()">
+          <i data-lucide="refresh-cw"></i> Actualiser
+        </button>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Réf Transaction</th>
+            <th>Date & Heure</th>
+            <th>Client</th>
+            <th>Téléphone</th>
+            <th>Montant Rechargé</th>
+            <th>Ma Commission</th>
+            <th>Statut</th>
+          </tr>
+        </thead>
+        <tbody id="agent-history-tbody">
+          <tr>
+            <td colspan="7" style="text-align:center; padding:32px; color:var(--text-muted);">
+              Chargement de vos transactions...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </main>
+
+  <script src="/assets/js/supabase.js"></script>
+  <script src="/assets/js/i18n.js"></script>
+  <script src="/assets/js/components/toast.js"></script>
+  <script src="/assets/js/components/logo.js"></script>
+  <script src="/assets/js/pos-service.js"></script>
+
+  <script>
+    let activeAgent = null;
+
+    async function loadDashboard() {
+      activeAgent = window.posService.getActiveAgent();
+      if (!activeAgent) {
+        window.location.href = '/pages/pos/login.html';
+        return;
+      }
+
+      // Sync latest agent data from DB
+      const agents = await window.posService.getAgents();
+      const fresh = agents.find(a => a.id === activeAgent.id || a.code === activeAgent.code);
+      if (fresh) {
+        activeAgent = fresh;
+        localStorage.setItem('kouri_pos_session', JSON.stringify(fresh));
+      }
+
+      document.getElementById('agent-display-name').textContent = activeAgent.name;
+      document.getElementById('agent-display-code').textContent = activeAgent.code;
+      document.getElementById('agent-banner-title').textContent = activeAgent.name;
+      document.getElementById('agent-banner-location').textContent = activeAgent.location;
+      document.getElementById('agent-float-balance').textContent = `${Math.round(activeAgent.balance || 0).toLocaleString('fr-FR')} HTG`;
+      document.getElementById('kpi-agent-recharged').textContent = `${Math.round(activeAgent.total_recharged || 0).toLocaleString('fr-FR')} HTG`;
+      document.getElementById('kpi-agent-commission').textContent = `${Math.round(activeAgent.commission_earned || 0).toLocaleString('fr-FR')} HTG`;
+      document.getElementById('agent-commission-rate-label').textContent = `Taux : ${(activeAgent.commission_rate * 100).toFixed(1)}%`;
+      document.getElementById('kpi-agent-count').textContent = activeAgent.recharge_count || 0;
+
+      // Filter recharges for this agent
+      const allRecharges = await window.posService.getRecharges();
+      const myRecharges = allRecharges.filter(r => r.pos_id === activeAgent.id || r.pos_code === activeAgent.code);
+      renderHistoryTable(myRecharges);
+    }
+
+    function renderHistoryTable(recharges) {
+      const tbody = document.getElementById('agent-history-tbody');
+      if (!recharges || recharges.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:32px; color:var(--text-muted);">Aucune recharge effectuée pour le moment.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = recharges.map(r => {
+        const dt = new Date(r.created_at || Date.now());
+        const dateStr = dt.toLocaleDateString('fr-FR', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
+        return `
+          <tr>
+            <td data-label="Réf"><strong><code>${r.id}</code></strong></td>
+            <td data-label="Date">${dateStr}</td>
+            <td data-label="Client"><strong>${r.rider_name || 'Client KOURI'}</strong></td>
+            <td data-label="Téléphone">${r.rider_phone}</td>
+            <td data-label="Montant"><strong data-money-htg="${r.amount}">${Math.round(r.amount).toLocaleString('fr-FR')} HTG</strong></td>
+            <td data-label="Commission"><span class="badge badge-accent">+${Math.round(r.commission_amount || (r.amount * (activeAgent?.commission_rate || 0.03))).toLocaleString('fr-FR')} HTG</span></td>
+            <td data-label="Statut">
+              <span class="badge badge-success">Validé</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    // Direct Cash Recharge Submission
+    document.getElementById('form-direct-recharge').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const phone = document.getElementById('direct-client-phone').value;
+      const name = document.getElementById('direct-client-name').value;
+      const amount = parseFloat(document.getElementById('direct-amount').value);
+      const btn = document.getElementById('btn-submit-direct');
+
+      try {
+        btn.disabled = true;
+        btn.innerHTML = `<i data-lucide="loader" class="spin"></i> Validation du crédit...`;
+        if (window.lucide) window.lucide.createIcons();
+
+        const res = await window.posService.executeDirectRecharge({
+          posId: activeAgent.id,
+          clientPhone: phone,
+          clientName: name,
+          amount
+        });
+
+        showToast('success', 'Recharge Réussie !', `Le portefeuille de ${res.rider_name} (${res.rider_phone}) a été crédité de ${amount} HTG.`);
+        document.getElementById('form-direct-recharge').reset();
+        await loadDashboard();
+      } catch (err) {
+        showToast('error', 'Erreur de recharge', err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="check-circle-2"></i> Encaisser Cash & Créditer Portefeuille`;
+        if (window.lucide) window.lucide.createIcons();
+      }
+    });
+
+    // Validate PIN Submission
+    document.getElementById('form-pin-recharge').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pin = document.getElementById('pin-input').value;
+      const btn = document.getElementById('btn-submit-pin');
+
+      try {
+        btn.disabled = true;
+        btn.innerHTML = `<i data-lucide="loader" class="spin"></i> Vérification du PIN...`;
+        if (window.lucide) window.lucide.createIcons();
+
+        const res = await window.posService.validateClientPin({
+          posId: activeAgent.id,
+          pinCode: pin
+        });
+
+        showToast('success', 'PIN Validé !', `Recharge de ${res.amount} HTG confirmée pour ${res.rider_name}.`);
+        document.getElementById('form-pin-recharge').reset();
+        await loadDashboard();
+      } catch (err) {
+        showToast('error', 'Erreur de validation', err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="check"></i> Confirmer & Valider la Recharge PIN`;
+        if (window.lucide) window.lucide.createIcons();
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadDashboard();
+    });
+  </script>
+</body>
+</html>

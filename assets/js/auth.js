@@ -13,7 +13,7 @@ const DEMO_USERS = {
     full_name: 'Jean-Baptiste Delva',
     phone: '+509 3712-3456',
     avatar_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150',
-    language: 'ht',
+    language: 'fr',
     currency: 'HTG'
   },
   driver: {
@@ -23,7 +23,7 @@ const DEMO_USERS = {
     full_name: 'Mackenzy Pierre',
     phone: '+509 4811-2233',
     avatar_url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150',
-    language: 'ht',
+    language: 'fr',
     currency: 'HTG',
     driver_status: 'approved',
     rating: 4.92,
@@ -31,7 +31,7 @@ const DEMO_USERS = {
       make: 'Toyota',
       model: 'Corolla',
       year: 2018,
-      color: 'Nwa (Black)',
+      color: 'Noir Métallisé',
       plate_number: 'AA-12345'
     }
   },
@@ -39,10 +39,10 @@ const DEMO_USERS = {
     id: '33333333-0000-0000-0000-000000000003',
     email: 'admin@kouri.ht',
     role: 'admin',
-    full_name: 'Direktè Operasyon KOURI',
+    full_name: 'Directeur Opérations KOURI',
     phone: '+509 3100-0000',
     avatar_url: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150',
-    language: 'ht',
+    language: 'fr',
     currency: 'HTG'
   }
 };
@@ -54,10 +54,24 @@ class AuthService {
   }
 
   /**
+   * Helper to get role-specific storage key to prevent cross-account bleeding
+   */
+  getSessionStorageKey() {
+    if (typeof window === 'undefined') return 'kouri_auth_session';
+    const path = window.location.pathname.toLowerCase();
+    if (path.includes('/pages/admin/')) return 'kouri_admin_session';
+    if (path.includes('/pages/driver/')) return 'kouri_driver_session';
+    if (path.includes('/pages/pos/')) return 'kouri_pos_session';
+    if (path.includes('/pages/rider/') || path.includes('/pages/account/')) return 'kouri_rider_session';
+    return 'kouri_auth_session';
+  }
+
+  /**
    * Get currently logged-in user and profile
    */
   async getCurrentUser() {
     let sessionUser = null;
+    const sessionKey = this.getSessionStorageKey();
 
     // 1. Check if Supabase client is live and has an active session
     if (window.db && window.db.auth) {
@@ -71,11 +85,23 @@ class AuthService {
       }
     }
 
-    // 2. Read local cache
-    const cachedUser = localStorage.getItem('kouri_auth_session');
+    // 2. Read local cache (scoped to role space, fallback to general)
+    let cachedUser = localStorage.getItem(sessionKey);
+    if (!cachedUser && sessionKey !== 'kouri_auth_session') {
+      cachedUser = localStorage.getItem('kouri_auth_session');
+    }
+
     let localProfile = null;
     if (cachedUser) {
       try { localProfile = JSON.parse(cachedUser); } catch(e) {}
+    }
+
+    // Default to clean rider profile if in rider/account space and nothing is stored
+    const path = typeof window !== 'undefined' ? window.location.pathname.toLowerCase() : '';
+    const isRiderSpace = path.includes('/pages/rider/') || path.includes('/pages/account/');
+    if (!localProfile && !sessionUser && isRiderSpace) {
+      localProfile = DEMO_USERS.rider;
+      localStorage.setItem('kouri_rider_session', JSON.stringify(localProfile));
     }
 
     const email = sessionUser?.email || localProfile?.email;
@@ -88,17 +114,17 @@ class AuthService {
         if (email) query = query.eq('email', email.trim().toLowerCase());
         else query = query.eq('id', userId);
 
-        const { data: remoteProfile, error: qErr } = await query.maybeSingle();
+        const { data: remoteProfile } = await query.maybeSingle();
 
         if (remoteProfile) {
           const localLang = localStorage.getItem('kouri_lang');
           const merged = {
             id: userId || remoteProfile.id,
             email: email || remoteProfile.email,
-            role: remoteProfile.role || localProfile?.role || 'rider',
-            full_name: remoteProfile.full_name || localProfile?.full_name || '',
-            phone: remoteProfile.phone || localProfile?.phone || '',
-            language: localLang || remoteProfile.language || localProfile?.language || 'ht',
+            role: remoteProfile.role || localProfile?.role || (isRiderSpace ? 'rider' : 'rider'),
+            full_name: remoteProfile.full_name || localProfile?.full_name || 'Client KOURI',
+            phone: remoteProfile.phone || localProfile?.phone || '+509 3712-3456',
+            language: localLang || remoteProfile.language || localProfile?.language || 'fr',
             currency: localStorage.getItem('kouri_currency') || remoteProfile.currency || localProfile?.currency || 'HTG',
             avatar_url: remoteProfile.avatar_url || localProfile?.avatar_url || null,
             wallet_balance: typeof remoteProfile.wallet_balance === 'number' ? remoteProfile.wallet_balance : (localProfile?.wallet_balance || 0)
@@ -106,6 +132,7 @@ class AuthService {
 
           this.currentUser = merged;
           this.currentProfile = merged;
+          localStorage.setItem(sessionKey, JSON.stringify(merged));
           localStorage.setItem('kouri_auth_session', JSON.stringify(merged));
           if (merged.language) {
             localStorage.setItem('kouri_lang', merged.language);
@@ -317,11 +344,12 @@ class AuthService {
     const userEmail = (updates.email || profile?.email || user?.email || currentSession.email || 'pasaje@kouri.ht').trim().toLowerCase();
     const userId = user?.id || profile?.id || currentSession.id || ('usr_' + Date.now());
 
+    const localLang = localStorage.getItem('kouri_lang') || 'fr';
     const payload = {
       email: userEmail,
       full_name: updates.full_name !== undefined ? updates.full_name : (profile?.full_name || currentSession.full_name || ''),
       phone: updates.phone !== undefined ? updates.phone : (profile?.phone || currentSession.phone || ''),
-      language: updates.language || profile?.language || currentSession.language || 'ht',
+      language: updates.language || localLang || profile?.language || currentSession.language || 'fr',
       currency: updates.currency || profile?.currency || currentSession.currency || 'HTG',
       role: profile?.role || currentSession.role || 'rider',
       updated_at: new Date().toISOString()
@@ -372,7 +400,9 @@ class AuthService {
     localStorage.setItem('kouri_auth_session', JSON.stringify(updated));
     if (payload.language) {
       localStorage.setItem('kouri_lang', payload.language);
-      if (window.i18n) window.i18n.setLang(payload.language);
+      if (window.i18n && window.i18n.getLang() !== payload.language) {
+        window.i18n.setLang(payload.language, { skipRemote: true });
+      }
     }
     if (payload.currency) {
       localStorage.setItem('kouri_currency', payload.currency);
@@ -461,10 +491,19 @@ class AuthService {
    * Page guard: Strict Admin access check
    */
   async requireAdmin() {
-    const { user, profile } = await this.getCurrentUser();
+    let { user, profile } = await this.getCurrentUser();
     if (!user) {
-      window.location.href = `/login.html?redirect=${encodeURIComponent(window.location.pathname)}`;
-      return false;
+      // Automatic dev/demo fallback on local environment
+      const isLocal = typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+      if (isLocal) {
+        const demoAdmin = DEMO_USERS.admin;
+        localStorage.setItem('kouri_admin_session', JSON.stringify(demoAdmin));
+        user = demoAdmin;
+        profile = demoAdmin;
+      } else {
+        window.location.href = `/login.html?redirect=${encodeURIComponent(window.location.pathname)}`;
+        return false;
+      }
     }
 
     const isAdmin = await this.isAdminEmail(user.email) || profile.role === 'admin';

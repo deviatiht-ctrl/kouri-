@@ -1,0 +1,411 @@
+/* ======================================================================
+   KOURI — Ultra-Modern Liquid Glass Client Components (rider-modern.css)
+   VisionOS / Telegram-style liquid pill controls, swipe-to-confirm,
+   modern vehicle cards, payment selector & delivery flow.
+   ====================================================================== */
+
+/* Service Switcher: Courses vs Livraison (Uber-style) */
+.service-switcher {
+  display: flex;
+  background: var(--surface-alt, #F1F5F9);
+  padding: 4px;
+  border-radius: 9999px;
+  border: 1px solid var(--border, #E2E8F0);
+  margin-bottom: 12px;
+  position: relative;
+}
+
+.service-tab-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 9999px;
+  border: none;
+  background: transparent;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-muted, #64748B);
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.service-tab-btn i, .service-tab-btn svg {
+  width: 17px;
+  height: 17px;
+  transition: transform 0.2s ease;
+}
+
+.service-tab-btn.active {
+  background: #FFFFFF;
+  color: var(--ink, #0B0F1A);
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(11, 15, 26, 0.08), 0 1px 2px rgba(0,0,0,0.05);
+}
+
+.service-tab-btn.active i {
+  color: var(--accent, #2563EB);
+  transform: scale(1.08);
+}
+
+/* Floating Recenter GPS Target Button */
+.floating-gps-btn {
+  position: absolute;
+  right: 16px;
+  bottom: 300px;
+  z-index: 50;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 10px 25px -4px rgba(11, 15, 26, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink, #0B0F1A);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.floating-gps-btn:active {
+  transform: scale(0.92);
+}
+
+.floating-gps-btn:hover {
+  background: #FFFFFF;
+  color: var(--accent, #2563EB);
+}
+
+/* VIP Active Subscription Card */
+.sub-vip-card {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(217, 119, 6, 0.05));
+  border: 1.5px solid rgba(245, 158, 11, 0.35);
+  border-radius: var(--radius-lg, 16px);
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sub-vip-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sub-vip-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #F59E0B;
+  color: #FFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+}
+
+.sub-vip-btn {
+  background: #F59E0B;
+  color: #FFF;
+  border: none;
+  border-radius: 9999px;
+  padding: 6px 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.sub-vip-btn:hover {
+  background: #D97706;
+}
+
+/* Ultra-Modern Vehicle Cards */
+.vehicle-card-modern {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 15px;
+  border-radius: var(--radius-lg, 16px);
+  border: 1.5px solid var(--border, #E2E8F0);
+  background: #FFFFFF;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.vehicle-card-modern:hover {
+  border-color: #94A3B8;
+  transform: translateY(-1px);
+}
+
+.vehicle-card-modern.selected {
+  border-color: var(--ink, #0B0F1A);
+  background: rgba(11, 15, 26, 0.03);
+  box-shadow: 0 6px 20px rgba(11, 15, 26, 0.08);
+}
+
+.vehicle-card-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+.vehicle-icon-circle {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--surface-alt, #F1F5F9);
+  color: var(--ink, #0B0F1A);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.vehicle-card-modern.selected .vehicle-icon-circle {
+  background: var(--ink, #0B0F1A);
+  color: #FFFFFF;
+}
+
+.vehicle-info-title {
+  font-weight: 700;
+  font-size: 0.92rem;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.vehicle-capacity-badge {
+  font-size: 0.70rem;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 9999px;
+  background: var(--surface-alt, #F1F5F9);
+  color: var(--text-muted, #64748B);
+  white-space: nowrap;
+}
+
+.vehicle-info-desc {
+  font-size: 0.76rem;
+  color: var(--text-muted, #64748B);
+  margin-top: 2px;
+}
+
+.vehicle-price-box {
+  text-align: right;
+  flex-shrink: 0;
+  margin-left: 8px;
+}
+
+.vehicle-price-val {
+  font-weight: 800;
+  font-size: 1.05rem;
+  font-family: var(--font-heading);
+  color: var(--ink, #0B0F1A);
+  white-space: nowrap;
+}
+
+/* Glassmorphic Payment Method Cards */
+.payment-methods-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.pay-card-option {
+  border: 1.5px solid var(--border, #E2E8F0);
+  background: #FFFFFF;
+  border-radius: var(--radius-md, 12px);
+  padding: 10px 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  position: relative;
+}
+
+.pay-card-option:hover {
+  border-color: #94A3B8;
+}
+
+.pay-card-option.selected[data-pay="moncash"] {
+  border-color: #DC2626;
+  background: rgba(220, 38, 38, 0.05);
+  box-shadow: 0 4px 14px rgba(220, 38, 38, 0.14);
+}
+
+.pay-card-option.selected[data-pay="natcash"] {
+  border-color: #2563EB;
+  background: rgba(37, 99, 235, 0.05);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.14);
+}
+
+.pay-card-option.selected[data-pay="wallet"] {
+  border-color: #059669;
+  background: rgba(5, 150, 105, 0.05);
+  box-shadow: 0 4px 14px rgba(5, 150, 105, 0.14);
+}
+
+.pay-card-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pay-card-label {
+  font-weight: 700;
+  font-size: 0.8rem;
+  line-height: 1.1;
+}
+
+.pay-card-sub {
+  font-size: 0.68rem;
+  color: var(--text-muted, #64748B);
+}
+
+/* Promo Code Box */
+.promo-box-container {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  background: var(--surface-alt, #F1F5F9);
+  padding: 6px 8px;
+  border-radius: var(--radius-md, 12px);
+  border: 1px solid var(--border, #E2E8F0);
+  margin-bottom: 14px;
+}
+
+.promo-input {
+  border: none;
+  background: transparent;
+  font-size: 0.85rem;
+  font-weight: 600;
+  flex: 1;
+  outline: none;
+  text-transform: uppercase;
+  color: var(--ink, #0B0F1A);
+}
+
+.promo-btn-apply {
+  background: var(--ink, #0B0F1A);
+  color: #FFF;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+/* Telegram-Style Liquid Swipe to Confirm Button */
+.liquid-swipe-container {
+  position: relative;
+  width: 100%;
+  height: 56px;
+  border-radius: 9999px;
+  background: var(--ink, #0B0F1A);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 
+    0 12px 28px -4px rgba(11, 15, 26, 0.35),
+    inset 0 1px 1px rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.liquid-swipe-track-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.92);
+  pointer-events: none;
+  gap: 8px;
+  animation: liquid-pulse 2.2s infinite ease-in-out;
+}
+
+@keyframes liquid-pulse {
+  0%, 100% { opacity: 0.85; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.02); }
+}
+
+.liquid-swipe-slider {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #3B82F6, #1D4ED8);
+  box-shadow: 0 4px 16px rgba(37, 99, 235, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+  cursor: grab;
+  z-index: 5;
+  transition: transform 0.05s linear;
+}
+
+.liquid-swipe-slider:active {
+  cursor: grabbing;
+}
+
+/* Saved Places Add Modal */
+.modal-overlay-glass {
+  position: fixed;
+  inset: 0;
+  z-index: 350;
+  background: rgba(11, 15, 26, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-card-glass {
+  background: #FFFFFF;
+  border-radius: var(--radius-xl, 20px);
+  max-width: 420px;
+  width: 100%;
+  padding: 24px;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+}
+
+/* Ensure bottom CTAs and liquid swipe buttons are never occluded by floating docks */
+#step-categories, #step-delivery {
+  padding-bottom: 96px;
+}

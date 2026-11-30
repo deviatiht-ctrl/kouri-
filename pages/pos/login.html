@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <title>Connexion Point de Vente — KOURI Cash POS</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
+  <link rel="apple-touch-icon-precomposed" href="/assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="KOURI +">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0B0F1A">
+  <link rel="manifest" href="/manifest.json">
+
+  
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800" rel="stylesheet">
+
+  <link rel="stylesheet" href="/assets/css/variables.css">
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/assets/css/navbar.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body style="background:#F8FAFC; min-height:100dvh; display:flex; flex-direction:column;">
+
+  <header style="height:70px; background:#FFF; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; padding:0 clamp(16px, 4vw, 32px);">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <div data-kouri-logo data-logo-height="32">
+        <img src="/assets/img/logo-placeholder.svg" alt="KOURI" style="height:32px;">
+      </div>
+      <span class="badge badge-accent" style="font-weight:700;">PORTAIL POINT DE VENTE</span>
+    </div>
+    <a href="/login.html" class="btn btn-ghost btn-sm">
+      <i data-lucide="arrow-left"></i> Espace Général
+    </a>
+  </header>
+
+  <main style="flex:1; display:flex; align-items:center; justify-content:center; padding:32px 16px;">
+    <div style="width:100%; max-width:420px;">
+      
+      <div style="text-align:center; margin-bottom:28px;">
+        <div style="width:64px; height:64px; border-radius:50%; background:var(--ink); color:#FFF; display:inline-flex; align-items:center; justify-content:center; margin-bottom:16px; box-shadow:var(--shadow-md);">
+          <i data-lucide="store" style="width:30px; height:30px;"></i>
+        </div>
+        <h1 style="font-size:1.75rem; margin-bottom:6px;">Espace Agent POS</h1>
+        <p style="font-size:0.9rem; color:var(--text-muted);">Connectez-vous pour effectuer et valider les recharges de portefeuilles clients en espèces.</p>
+      </div>
+
+      <div class="card" style="box-shadow:var(--shadow-md); padding:28px;">
+        <form id="pos-login-form">
+          <div class="form-group" style="margin-bottom:16px;">
+            <label class="form-label">Code Agent ou Numéro Téléphone</label>
+            <div class="input-with-icon">
+              <i data-lucide="key" class="input-icon"></i>
+              <input type="text" id="pos-login-code" class="form-input" placeholder="Ex: POS-DELMAS-33" required style="text-transform:uppercase;">
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:24px;">
+            <label class="form-label">Code PIN Secret (4 chiffres)</label>
+            <div class="input-with-icon">
+              <i data-lucide="lock" class="input-icon"></i>
+              <input type="password" id="pos-login-pin" class="form-input" placeholder="••••" required maxlength="6">
+            </div>
+          </div>
+
+          <button type="submit" id="btn-submit-pos-login" class="btn btn-primary btn-block btn-lg">
+            <i data-lucide="log-in"></i> Accéder à mon Espace POS
+          </button>
+        </form>
+
+        <div style="margin-top:20px; padding-top:16px; border-top:1px solid var(--border); text-align:center; font-size:0.8rem; color:var(--text-muted);">
+          Besoin d'activer un compte Point de Vente ? Contactez l'administration KOURI au <strong>+509 3161-5567</strong>.
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="/assets/js/supabase.js"></script>
+  <script src="/assets/js/i18n.js"></script>
+  <script src="/assets/js/components/toast.js"></script>
+  <script src="/assets/js/components/logo.js"></script>
+  <script src="/assets/js/pos-service.js"></script>
+
+  <script>
+    if (window.lucide) window.lucide.createIcons();
+
+    // Prefill code from URL if provided (e.g. ?code=POS-DELMAS-33)
+    const urlParams = new URLSearchParams(window.location.search);
+    const codeParam = urlParams.get('code');
+    if (codeParam) {
+      document.getElementById('pos-login-code').value = codeParam;
+    }
+
+    document.getElementById('pos-login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const code = document.getElementById('pos-login-code').value;
+      const pin = document.getElementById('pos-login-pin').value;
+      const btn = document.getElementById('btn-submit-pos-login');
+
+      try {
+        btn.disabled = true;
+        btn.innerHTML = `<i data-lucide="loader" class="spin"></i> Vérification...`;
+        if (window.lucide) window.lucide.createIcons();
+
+        const agent = await window.posService.loginAgent(code, pin);
+        showToast('success', 'Bienvenue !', `Connexion réussie : ${agent.name}`);
+        setTimeout(() => {
+          window.location.href = '/pages/pos/dashboard.html';
+        }, 600);
+      } catch (err) {
+        showToast('error', 'Erreur de connexion', err.message);
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="log-in"></i> Accéder à mon Espace POS`;
+        if (window.lucide) window.lucide.createIcons();
+      }
+    });
+  </script>
+</body>
+</html>

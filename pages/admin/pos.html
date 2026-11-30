@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <meta name="admin-page-title" content="Gestion des Points de Vente (POS)">
+  <title>Points de Vente — KOURI Admin</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
+  <link rel="apple-touch-icon-precomposed" href="/assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="KOURI +">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0B0F1A">
+  <link rel="manifest" href="/manifest.json">
+
+  
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800" rel="stylesheet">
+
+  <link rel="stylesheet" href="/assets/css/variables.css">
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/assets/css/admin.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <div class="admin-layout">
+    <!-- Collapsible Sidebar -->
+    <aside class="admin-sidebar" id="admin-sidebar"></aside>
+
+    <!-- Main Content Area -->
+    <main class="admin-main">
+      <header class="admin-header" id="admin-header"></header>
+
+      <div class="admin-body">
+        
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:12px;">
+          <div>
+            <h2 style="font-size:1.5rem; margin-bottom:4px;">Points de Vente & Recharges Cash</h2>
+            <p style="font-size:0.875rem; color:var(--text-muted);">Gérez les agents physiques KOURI, autorisez les recharges de portefeuilles en espèces et suivez les commissions.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-md btn-pill" id="btn-open-create-pos">
+            <i data-lucide="plus-circle"></i> Nouveau Point de Vente
+          </button>
+        </div>
+
+        <!-- KPIs Overview -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-label">Points de Vente Actifs</span>
+              <div class="kpi-icon"><i data-lucide="store"></i></div>
+            </div>
+            <div class="kpi-value" id="kpi-total-pos">0</div>
+            <div class="kpi-trend trend-up">
+              <i data-lucide="check"></i> 100% opérationnels
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-label">Volume Rechargé (Cash)</span>
+              <div class="kpi-icon"><i data-lucide="banknote"></i></div>
+            </div>
+            <div class="kpi-value" id="kpi-total-recharged" data-money-htg="0">0 HTG</div>
+            <div class="kpi-trend trend-up">
+              <i data-lucide="trending-up"></i> Portefeuilles clients crédités
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-label">Commissions Agents</span>
+              <div class="kpi-icon"><i data-lucide="percent"></i></div>
+            </div>
+            <div class="kpi-value" id="kpi-total-commission" data-money-htg="0">0 HTG</div>
+            <div class="kpi-trend trend-up">
+              <span>Moyenne 3% par recharge</span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-label">Transactions POS</span>
+              <div class="kpi-icon"><i data-lucide="repeat"></i></div>
+            </div>
+            <div class="kpi-value" id="kpi-total-tx-count">0</div>
+            <div class="kpi-trend trend-up">
+              <i data-lucide="activity"></i> Validation instantanée
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="tabs" style="margin-bottom:20px; display:flex; gap:12px; border-bottom:1px solid var(--border); padding-bottom:8px;">
+          <button type="button" class="btn btn-outline btn-sm active" id="tab-btn-agents" onclick="switchPosTab('agents')">
+            <i data-lucide="store"></i> Liste des Points de Vente
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" id="tab-btn-history" onclick="switchPosTab('history')">
+            <i data-lucide="history"></i> Historique des Recharges Cash
+          </button>
+        </div>
+
+        <!-- Tab 1: POS Agents List -->
+        <div id="tab-content-agents" class="data-table-container">
+          <div class="table-toolbar">
+            <div style="display:flex; align-items:center; gap:10px; flex:1; max-width:360px;">
+              <i data-lucide="search" style="color:var(--text-muted); width:16px;"></i>
+              <input type="text" id="pos-search-input" class="form-input form-input-sm" placeholder="Rechercher par nom, code ou téléphone..." style="border:none; padding:0; background:transparent;">
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="loadPosData()">
+              <i data-lucide="refresh-cw"></i> Actualiser
+            </button>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Code Agent</th>
+                <th>Point de Vente</th>
+                <th>Téléphone & Contact</th>
+                <th>Zone / Adresse</th>
+                <th>Volume Rechargé</th>
+                <th>Commission Gagnée</th>
+                <th>Statut</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="pos-agents-tbody">
+              <tr>
+                <td colspan="8" style="text-align:center; padding:32px; color:var(--text-muted);">
+                  Chargement des Points de Vente...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Tab 2: POS Recharges History -->
+        <div id="tab-content-history" class="data-table-container" style="display:none;">
+          <div class="table-toolbar">
+            <h3 class="card-title">Toutes les Recharges Effectuées en Point de Vente</h3>
+            <button type="button" class="btn btn-outline btn-sm" onclick="loadPosData()">
+              <i data-lucide="refresh-cw"></i> Actualiser
+            </button>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Réf Transaction</th>
+                <th>Date & Heure</th>
+                <th>Point de Vente</th>
+                <th>Client (Téléphone)</th>
+                <th>Montant Cash</th>
+                <th>Commission</th>
+                <th>Statut</th>
+              </tr>
+            </thead>
+            <tbody id="pos-history-tbody">
+              <tr>
+                <td colspan="7" style="text-align:center; padding:32px; color:var(--text-muted);">
+                  Chargement de l'historique...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Create POS Agent Modal -->
+  <div id="modal-create-pos" class="modal-backdrop" style="display:none; position:fixed; inset:0; background:rgba(11,15,26,0.6); z-index:1100; align-items:center; justify-content:center; padding:16px;">
+    <div class="card" style="width:100%; max-width:520px; background:#FFF; border-radius:var(--radius-lg); box-shadow:var(--shadow-lg); overflow:hidden;">
+      <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; padding:16px 20px; border-bottom:1px solid var(--border);">
+        <h3 class="card-title" style="margin:0;">Nouveau Point de Vente KOURI</h3>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal()"><i data-lucide="x"></i></button>
+      </div>
+      <form id="form-create-pos" style="padding:20px;">
+        <div class="form-group" style="margin-bottom:14px;">
+          <label class="form-label">Nom de l'Établissement / Agent *</label>
+          <input type="text" id="pos-name" class="form-input" placeholder="Ex: KOURI Cash Point — Delmas 33" required>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px;">
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">Code Agent Unique *</label>
+            <input type="text" id="pos-code" class="form-input" placeholder="Ex: POS-DELMAS-33" required style="text-transform:uppercase;">
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">Code PIN de Connexion *</label>
+            <input type="password" id="pos-pin" class="form-input" placeholder="4 chiffres (Ex: 1234)" required maxlength="6">
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px;">
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">Numéro Téléphone *</label>
+            <input type="tel" id="pos-phone" class="form-input" placeholder="+509 3712-4455" required>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">Adresse Email</label>
+            <input type="email" id="pos-email" class="form-input" placeholder="agent@kouri.ht">
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:14px;">
+          <label class="form-label">Emplacement / Adresse Physique *</label>
+          <input type="text" id="pos-location" class="form-input" placeholder="Ex: Carrefour Aéroport, Delmas 33, Port-au-Prince" required>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:20px;">
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">Taux Commission (%)</label>
+            <input type="number" id="pos-commission" class="form-input" value="3" step="0.5" min="1" max="15">
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">Solde Initial Cash Float (HTG)</label>
+            <input type="number" id="pos-balance" class="form-input" value="100000" step="5000">
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" class="btn btn-outline btn-md" onclick="closeModal()">Annuler</button>
+          <button type="submit" class="btn btn-primary btn-md">
+            <i data-lucide="check"></i> Enregistrer le Point de Vente
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/assets/js/supabase.js"></script>
+  <script src="/assets/js/i18n.js"></script>
+  <script src="/assets/js/components/toast.js"></script>
+  <script src="/assets/js/components/logo.js"></script>
+  <script src="/assets/js/auth.js"></script>
+  <script src="/assets/js/pos-service.js"></script>
+  <script src="/assets/js/admin/admin-nav.js"></script>
+
+  <script>
+    let currentAgents = [];
+    let currentRecharges = [];
+
+    function switchPosTab(tab) {
+      document.getElementById('tab-btn-agents').classList.toggle('active', tab === 'agents');
+      document.getElementById('tab-btn-history').classList.toggle('active', tab === 'history');
+      document.getElementById('tab-content-agents').style.display = tab === 'agents' ? 'block' : 'none';
+      document.getElementById('tab-content-history').style.display = tab === 'history' ? 'block' : 'none';
+    }
+
+    function closeModal() {
+      document.getElementById('modal-create-pos').style.display = 'none';
+    }
+
+    document.getElementById('btn-open-create-pos').addEventListener('click', () => {
+      document.getElementById('modal-create-pos').style.display = 'flex';
+      if (window.lucide) window.lucide.createIcons();
+    });
+
+    document.getElementById('form-create-pos').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const data = {
+          name: document.getElementById('pos-name').value,
+          code: document.getElementById('pos-code').value,
+          pin: document.getElementById('pos-pin').value,
+          phone: document.getElementById('pos-phone').value,
+          email: document.getElementById('pos-email').value,
+          location: document.getElementById('pos-location').value,
+          commission_rate: parseFloat(document.getElementById('pos-commission').value) / 100,
+          balance: parseFloat(document.getElementById('pos-balance').value)
+        };
+        await window.posService.addAgent(data);
+        showToast('success', 'Point de Vente Ajouté', `Le POS ${data.name} a été enregistré avec succès.`);
+        closeModal();
+        loadPosData();
+      } catch (err) {
+        showToast('error', 'Erreur', err.message);
+      }
+    });
+
+    async function loadPosData() {
+      try {
+        currentAgents = await window.posService.getAgents();
+        currentRecharges = await window.posService.getRecharges();
+
+        // Compute KPIs
+        let totalRecharged = 0;
+        let totalCommission = 0;
+        currentAgents.forEach(a => {
+          totalRecharged += (parseFloat(a.total_recharged) || 0);
+          totalCommission += (parseFloat(a.commission_earned) || 0);
+        });
+
+        document.getElementById('kpi-total-pos').textContent = currentAgents.filter(a => a.status === 'active').length;
+        document.getElementById('kpi-total-recharged').textContent = `${Math.round(totalRecharged).toLocaleString('fr-FR')} HTG`;
+        document.getElementById('kpi-total-commission').textContent = `${Math.round(totalCommission).toLocaleString('fr-FR')} HTG`;
+        document.getElementById('kpi-total-tx-count').textContent = currentRecharges.length;
+
+        renderAgentsTable(currentAgents);
+        renderHistoryTable(currentRecharges);
+      } catch (err) {
+        console.error('Failed to load POS data:', err);
+      }
+    }
+
+    function renderAgentsTable(agents) {
+      const tbody = document.getElementById('pos-agents-tbody');
+      if (!agents || agents.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:32px; color:var(--text-muted);">Aucun Point de Vente enregistré.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = agents.map(a => {
+        const portalUrl = `${window.location.origin}/pages/pos/login.html?code=${encodeURIComponent(a.code)}`;
+        const isActive = a.status === 'active';
+        return `
+          <tr>
+            <td data-label="Code Agent"><strong><code>${a.code}</code></strong></td>
+            <td data-label="Point de Vente">
+              <div style="font-weight:700;">${a.name}</div>
+              <small style="color:var(--text-muted);">${a.location}</small>
+            </td>
+            <td data-label="Contact">
+              <div>${a.phone}</div>
+              ${a.email ? `<small style="color:var(--text-muted);">${a.email}</small>` : ''}
+            </td>
+            <td data-label="Zone">${a.location.split(',')[0]}</td>
+            <td data-label="Volume Rechargé"><strong>${Math.round(a.total_recharged || 0).toLocaleString('fr-FR')} HTG</strong> (${a.recharge_count || 0})</td>
+            <td data-label="Commission Gagnée"><span class="badge badge-accent">${Math.round(a.commission_earned || 0).toLocaleString('fr-FR')} HTG</span></td>
+            <td data-label="Statut">
+              <span class="badge ${isActive ? 'badge-success' : 'badge-danger'}">
+                ${isActive ? 'Actif' : 'Suspendu'}
+              </span>
+            </td>
+            <td data-label="Actions">
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-outline btn-sm btn-icon" title="Copier le lien d'accès agent" onclick="navigator.clipboard.writeText('${portalUrl}'); showToast('success', 'Lien Copié', 'Lien de connexion du Point de Vente copié.');">
+                  <i data-lucide="link"></i>
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm btn-icon" title="${isActive ? 'Suspendre' : 'Activer'}" onclick="toggleAgentStatus('${a.id}', '${a.status}')">
+                  <i data-lucide="${isActive ? 'pause-circle' : 'play-circle'}"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderHistoryTable(recharges) {
+      const tbody = document.getElementById('pos-history-tbody');
+      if (!recharges || recharges.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:32px; color:var(--text-muted);">Aucune recharge enregistrée pour le moment.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = recharges.map(r => {
+        const dt = new Date(r.created_at || Date.now());
+        const dateStr = dt.toLocaleDateString('fr-FR', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
+        return `
+          <tr>
+            <td data-label="Réf"><strong><code>${r.id}</code></strong></td>
+            <td data-label="Date">${dateStr}</td>
+            <td data-label="Point de Vente">${r.pos_name || r.pos_code}</td>
+            <td data-label="Client">
+              <div><strong>${r.rider_name || 'Client KOURI'}</strong></div>
+              <small style="color:var(--text-muted);">${r.rider_phone}</small>
+            </td>
+            <td data-label="Montant"><strong data-money-htg="${r.amount}">${r.amount} HTG</strong></td>
+            <td data-label="Commission"><span class="badge badge-accent">${r.commission_amount || Math.round(r.amount * 0.03)} HTG</span></td>
+            <td data-label="Statut">
+              <span class="badge ${r.status === 'completed' ? 'badge-success' : 'badge-warning'}">
+                ${r.status === 'completed' ? 'Validé' : 'En attente'}
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    async function toggleAgentStatus(id, currentStatus) {
+      const newStatus = currentStatus === 'active' ? 'suspended' : 'active';
+      await window.posService.updateAgent(id, { status: newStatus });
+      showToast('info', 'Statut mis à jour', `Le Point de Vente est maintenant ${newStatus === 'active' ? 'actif' : 'suspendu'}.`);
+      loadPosData();
+    }
+
+    document.getElementById('pos-search-input')?.addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase();
+      const filtered = currentAgents.filter(a => 
+        a.name.toLowerCase().includes(q) ||
+        a.code.toLowerCase().includes(q) ||
+        a.phone.toLowerCase().includes(q) ||
+        a.location.toLowerCase().includes(q)
+      );
+      renderAgentsTable(filtered);
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadPosData();
+    });
+  </script>
+</body>
+</html>

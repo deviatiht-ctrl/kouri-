@@ -33,6 +33,7 @@ function loadEnv() {
 }
 loadEnv();
 
+const paymentHandler = require('./api/payment.js');
 const { CvisualWhatsAppClient } = require('./backend/whatsapp-gateway.js');
 
 const waClient = new CvisualWhatsAppClient({
@@ -76,7 +77,7 @@ function parseBody(req) {
       try {
         resolve(JSON.parse(body || '{}'));
       } catch (e) {
-        resolve({});
+        resolve(body || {});
       }
     });
   });
@@ -95,6 +96,54 @@ const server = http.createServer(async (req, res) => {
     });
     res.end();
     return;
+  }
+
+  // ====================================================================
+  // BACKEND API ROUTES (/api/payment/...)
+  // ====================================================================
+  if (pathname.startsWith('/api/payment')) {
+    let body = {};
+    if (req.method === 'POST') {
+      body = await parseBody(req);
+    }
+    req.query = parsedUrl.query || {};
+    req.body = body;
+
+    if (!res.status) {
+      res.status = function(code) {
+        this.statusCode = code;
+        return this;
+      };
+    }
+    if (!res.json) {
+      res.json = function(data) {
+        const str = JSON.stringify(data);
+        this.writeHead(this.statusCode || 200, {
+          'Content-Type': 'application/json; charset=UTF-8',
+          'Content-Length': Buffer.byteLength(str),
+          'Access-Control-Allow-Origin': '*'
+        });
+        this.end(str);
+      };
+    }
+    if (!res.send) {
+      res.send = function(data) {
+        if (typeof data === 'object' && !Buffer.isBuffer(data)) {
+          return this.json(data);
+        }
+        this.writeHead(this.statusCode || 200, {
+          'Access-Control-Allow-Origin': '*'
+        });
+        this.end(data);
+      };
+    }
+
+    try {
+      return await paymentHandler(req, res);
+    } catch (err) {
+      console.error('[KOURI Payment Router Error]', err);
+      return sendJson(res, 500, { ok: false, error: err.message });
+    }
   }
 
   // ====================================================================

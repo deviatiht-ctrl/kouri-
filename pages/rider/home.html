@@ -1,13 +1,23 @@
 <!DOCTYPE html>
-<html lang="ht">
+<html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  
+  <title data-i18n="app_title_rider">KOURI — Commander une course</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
+  <link rel="apple-touch-icon-precomposed" href="/assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="KOURI +">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#0B0F1A">
-  <title>KOURI — Kòmande yon kous</title>
-
-  <link rel="icon" type="image/svg+xml" href="/assets/img/icon-placeholder.svg">
   <link rel="manifest" href="/manifest.json">
+
+  
+  
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800" rel="stylesheet">
@@ -28,6 +38,7 @@
   <link rel="stylesheet" href="/assets/css/mobile-nav.css">
   <link rel="stylesheet" href="/assets/css/map.css">
   <link rel="stylesheet" href="/assets/css/bottom-sheet.css">
+  <link rel="stylesheet" href="/assets/css/rider-modern.css">
 
   <style>
     /* In full-screen Rider App, hide the floating website navbar so it does not collide with the sidebar */
@@ -101,6 +112,11 @@
       <div class="map-watermark" data-kouri-logo data-logo-height="20">
         <img src="/assets/img/logo-placeholder.svg" alt="KOURI" style="height:20px;">
       </div>
+
+      <!-- Floating Recenter GPS Button -->
+      <button type="button" id="btn-recenter-gps" class="floating-gps-btn" title="Ma Position (GPS)" data-i18n-title="gps_active">
+        <i data-lucide="locate-fixed" style="width:20px; height:20px;"></i>
+      </button>
     </div>
 
     <!-- Draggable Bottom Sheet (Mobile) / Left Side Panel (Desktop) -->
@@ -138,148 +154,293 @@
           </div>
         </div>
 
+        <!-- Top Service Switcher: Courses vs Livraison (Uber Style) -->
+        <div class="service-switcher" id="main-service-switcher">
+          <button type="button" class="service-tab-btn active" id="tab-service-ride">
+            <i data-lucide="car"></i>
+            <span data-i18n="service_rides">Courses</span>
+          </button>
+          <button type="button" class="service-tab-btn" id="tab-service-delivery">
+            <i data-lucide="package"></i>
+            <span data-i18n="service_delivery">Livraison (Colis)</span>
+          </button>
+        </div>
+
+        <!-- VIP Active Subscription Notification Banner -->
+        <div id="sub-vip-card" class="sub-vip-card" style="display:none;">
+          <div class="sub-vip-left">
+            <div class="sub-vip-icon">
+              <i data-lucide="crown" style="width:18px; height:18px;"></i>
+            </div>
+            <div>
+              <div style="font-weight:700; font-size:0.88rem; color:#92400E;" id="sub-vip-title">Pass Actif : Trajet Travail</div>
+              <div style="font-size:0.75rem; color:#B45309;" id="sub-vip-meta">Courses incluses • 0 HTG</div>
+            </div>
+          </div>
+          <button type="button" class="sub-vip-btn" id="btn-apply-sub-direct">
+            <i data-lucide="check" style="width:13px; height:13px; display:inline-block; vertical-align:middle;"></i> Aplike (0 HTG)
+          </button>
+        </div>
+
         <!-- 1. STEP: LOCATION SELECTION (DEFAULT) -->
         <div id="step-location" class="step-panel">
-          <div style="margin-bottom: 10px;">
-            <h2 style="font-size: 1.25rem; margin:0;" data-i18n="where_to">Ki kote ou prale?</h2>
+          <div style="margin-bottom: 10px; display:flex; justify-content:space-between; align-items:center;">
+            <h2 style="font-size: 1.25rem; margin:0;" data-i18n="where_to">Où allez-vous ?</h2>
+            <span id="gps-status-indicator" class="badge badge-success" style="font-size:10px; display:inline-flex; align-items:center; gap:3px;">
+              <i data-lucide="map-pin" style="width:11px; height:11px;"></i> <span data-i18n="gps_active">GPS Actif</span>
+            </span>
           </div>
 
           <!-- Pickup & Destination Inputs with Autocomplete Dropdowns -->
-          <div style="background:var(--surface-alt); border:1px solid var(--border); border-radius:var(--radius-lg); padding:10px; margin-bottom:12px;">
+          <div style="background:var(--surface-alt); border:1.5px solid var(--border); border-radius:var(--radius-lg); padding:10px; margin-bottom:12px;">
             <div class="form-group" style="margin-bottom:8px; position:relative;">
               <div class="input-with-icon">
-                <i data-lucide="circle-dot" class="input-icon" style="color:var(--ink);"></i>
-                <input type="text" id="input-pickup" class="form-input" placeholder="Kote pou pran w lan" data-i18n-placeholder="pickup_location" value="Aéroport Toussaint Louverture" autocomplete="off">
+                <i data-lucide="circle-dot" class="input-icon" style="color:var(--accent);"></i>
+                <input type="text" id="input-pickup" class="form-input" placeholder="Lieu de prise en charge" data-i18n-placeholder="pickup_location" value="Ma Position (GPS)" autocomplete="off">
               </div>
               <div id="pickup-autocomplete-list" class="autocomplete-dropdown" style="display:none;"></div>
             </div>
             <div class="form-group" style="margin-bottom:0; position:relative;">
               <div class="input-with-icon">
-                <i data-lucide="square" class="input-icon" style="color:var(--accent);"></i>
-                <input type="text" id="input-destination" class="form-input" placeholder="Destinasyon ou" data-i18n-placeholder="destination_location" value="Place Saint-Pierre, Pétion-Ville" autocomplete="off">
+                <i data-lucide="square" class="input-icon" style="color:var(--ink);"></i>
+                <input type="text" id="input-destination" class="form-input" placeholder="Lieu de destination" data-i18n-placeholder="destination_location" value="Place Saint-Pierre, Pétion-Ville" autocomplete="off">
               </div>
               <div id="dest-autocomplete-list" class="autocomplete-dropdown" style="display:none;"></div>
             </div>
           </div>
 
           <!-- Primary CTA immediately visible on mobile without scrolling -->
-          <button type="button" id="btn-show-categories" class="btn btn-primary btn-block btn-lg" style="margin-bottom:14px;">
-            <span data-i18n="btn_continue_vehicles">Kontinye nan Chwa Machin</span>
+          <button type="button" id="btn-show-categories" class="btn btn-primary btn-block btn-lg" style="margin-bottom:14px; border-radius:9999px;">
+            <span data-i18n="btn_continue_vehicles">Continuer vers le choix du véhicule</span>
             <i data-lucide="arrow-right"></i>
           </button>
 
-          <!-- Saved & Recent Places -->
+          <!-- Saved Places Header & Add Modal Trigger -->
           <div style="margin-bottom: 8px;">
-            <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:6px;" data-i18n="saved_places">
-              Kote ou anrejistre
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; color:var(--text-muted);" data-i18n="saved_places">
+                Lieux enregistrés
+              </div>
+              <button type="button" class="btn btn-ghost btn-xs" id="btn-open-add-place" style="font-weight:700; color:var(--accent); padding:2px 8px; border-radius:9999px;">
+                <i data-lucide="plus" style="width:12px; height:12px;"></i> <span data-i18n="add_saved_place">Enregistrer un lieu</span>
+              </button>
             </div>
+            
             <div id="saved-places-list">
-              <div class="place-item" data-lat="18.5144" data-lng="-72.2858" data-name="Place Saint-Pierre, Pétion-Ville">
-                <div style="width:32px; height:32px; border-radius:50%; background:var(--surface-alt); display:flex; align-items:center; justify-content:center;">
-                  <i data-lucide="briefcase" style="width:16px; height:16px; color:var(--ink);"></i>
-                </div>
-                <div>
-                  <div style="font-weight:700; font-size:0.875rem;" data-i18n="saved_work">Biwo / Travay</div>
-                  <div style="font-size:0.75rem; color:var(--text-muted);" data-i18n="saved_work_desc">Rue Pan Américaine, Pétion-Ville</div>
-                </div>
-              </div>
-
-              <div class="place-item" data-lat="18.5796" data-lng="-72.2926" data-name="Aéroport Toussaint Louverture">
-                <div style="width:32px; height:32px; border-radius:50%; background:var(--surface-alt); display:flex; align-items:center; justify-content:center;">
-                  <i data-lucide="plane" style="width:16px; height:16px; color:var(--ink);"></i>
-                </div>
-                <div>
-                  <div style="font-weight:700; font-size:0.875rem;" data-i18n="saved_airport">Aewopò Mais Gâté</div>
-                  <div style="font-size:0.75rem; color:var(--text-muted);" data-i18n="saved_airport_desc">Boulevard Toussaint Louverture</div>
-                </div>
-              </div>
+              <!-- Dynamically rendered or defaulted -->
             </div>
           </div>
         </div>
 
-        <!-- 2. STEP: CATEGORY & PAYMENT SELECTION -->
+        <!-- NEW STEP: DELIVERY / COLIS REQUEST (Uber Connect Style) -->
+        <div id="step-delivery" class="step-panel" style="display:none;">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+            <div>
+              <h3 style="font-size:1.15rem; margin:0;" data-i18n="delivery_title">Livraison de Colis & Paquets</h3>
+              <small style="color:var(--text-muted);" data-i18n="delivery_subtitle">Envoyez des documents ou colis rapidement dans toute la ville.</small>
+            </div>
+            <span class="badge badge-accent"><i data-lucide="package"></i> KOURI Express</span>
+          </div>
+
+          <!-- Pickup & Destination for Delivery -->
+          <div style="background:var(--surface-alt); border:1.5px solid var(--border); border-radius:var(--radius-lg); padding:10px; margin-bottom:12px;">
+            <div class="form-group" style="margin-bottom:8px;">
+              <label class="form-label" style="font-size:0.72rem;" data-i18n="delivery_pickup_label">Lieu de ramassage (Expéditeur)</label>
+              <div class="input-with-icon">
+                <i data-lucide="circle-dot" class="input-icon" style="color:var(--accent);"></i>
+                <input type="text" id="delivery-pickup" class="form-input" placeholder="Lieu de ramassage" value="Ma Position (GPS)">
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" style="font-size:0.72rem;" data-i18n="delivery_dest_label">Lieu de livraison (Destinataire)</label>
+              <div class="input-with-icon">
+                <i data-lucide="map-pin" class="input-icon" style="color:var(--ink);"></i>
+                <input type="text" id="delivery-dest" class="form-input" placeholder="Lieu de livraison" value="Delmas 33, Port-au-Prince">
+              </div>
+            </div>
+          </div>
+
+          <!-- Recipient info -->
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" style="font-size:0.72rem;" data-i18n="delivery_rec_name">Nom du destinataire</label>
+              <input type="text" id="delivery-rec-name" class="form-input form-input-sm" placeholder="Ex: Jean Pierre">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" style="font-size:0.72rem;" data-i18n="delivery_rec_phone">Téléphone du destinataire *</label>
+              <input type="tel" id="delivery-rec-phone" class="form-input form-input-sm" placeholder="509 3700-0000" required>
+            </div>
+          </div>
+
+          <!-- Package Category Selector -->
+          <div class="form-group" style="margin-bottom:12px;">
+            <label class="form-label" style="font-size:0.75rem;" data-i18n="delivery_pkg_type">Type de colis</label>
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px;" id="package-type-selector">
+              <button type="button" class="btn btn-outline btn-sm active" data-type="doc" style="padding:6px 4px; font-size:0.75rem;">
+                <i data-lucide="file-text" style="width:14px; height:14px;"></i> <span data-i18n="pkg_doc">Documents</span>
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" data-type="box" style="padding:6px 4px; font-size:0.75rem;">
+                <i data-lucide="package" style="width:14px; height:14px;"></i> <span data-i18n="pkg_box">Petit Colis</span>
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" data-type="food" style="padding:6px 4px; font-size:0.75rem;">
+                <i data-lucide="utensils" style="width:14px; height:14px;"></i> <span data-i18n="pkg_food">Nourriture / Fragile</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Delivery Vehicle Selection Cards -->
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+            <div class="card delivery-veh-card selected" data-cat="moto" style="padding:12px; border:2px solid var(--ink); cursor:pointer; text-align:center; border-radius:var(--radius-lg);">
+              <i data-lucide="bike" style="width:26px; height:26px; margin:0 auto 4px auto; color:var(--accent);"></i>
+              <div style="font-weight:700; font-size:0.88rem;" data-i18n="veh_moto_koli">Moto Colis</div>
+              <div style="font-size:0.72rem; color:var(--text-muted); margin-bottom:4px;" data-i18n="moto_koli_desc">Plus rapide • Max 10kg</div>
+              <strong style="color:var(--ink); font-size:1.05rem;" id="delivery-moto-fare">250 HTG</strong>
+            </div>
+            <div class="card delivery-veh-card" data-cat="van" style="padding:12px; border:1.5px solid var(--border); cursor:pointer; text-align:center; border-radius:var(--radius-lg);">
+              <i data-lucide="truck" style="width:26px; height:26px; margin:0 auto 4px auto; color:var(--ink);"></i>
+              <div style="font-weight:700; font-size:0.88rem;" data-i18n="veh_van_koli">Van Colis</div>
+              <div style="font-size:0.72rem; color:var(--text-muted); margin-bottom:4px;" data-i18n="van_koli_desc">Grand volume • Max 80kg</div>
+              <strong style="color:var(--ink); font-size:1.05rem;" id="delivery-van-fare">650 HTG</strong>
+            </div>
+          </div>
+
+          <button type="button" id="btn-submit-delivery" class="btn btn-primary btn-block btn-lg" style="border-radius:9999px;">
+            <i data-lucide="send"></i> <span data-i18n="btn_submit_delivery">Commander la livraison</span>
+          </button>
+        </div>
+
+        <!-- 2. STEP: CATEGORY & PAYMENT SELECTION (MODERN VEHICLES) -->
         <div id="step-categories" class="step-panel" style="display:none;">
-          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
-            <button type="button" id="btn-back-to-location" class="btn btn-ghost btn-sm" style="padding:0;">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+            <button type="button" id="btn-back-to-location" class="btn btn-ghost btn-sm" style="padding:0; font-weight:600;">
               <i data-lucide="arrow-left"></i> <span data-i18n="action_back">Retounen</span>
             </button>
-            <div id="trip-metrics-badge" class="badge badge-accent">
+            <div id="trip-metrics-badge" class="badge badge-accent" style="font-size:0.82rem; font-weight:700; padding:4px 10px;">
               <span id="trip-distance-val">8.4 km</span> • <span id="trip-duration-val">22 min</span>
             </div>
           </div>
 
-          <div style="margin-bottom:14px;">
-            <h3 style="font-size:1.15rem;" data-i18n="choose_vehicle">Chwazi kategori machin</h3>
+          <div style="margin-bottom:10px;">
+            <h3 style="font-size:1.15rem; margin:0;" data-i18n="choose_vehicle">Chwazi kategori machin</h3>
           </div>
 
-          <!-- Vehicle Categories List -->
+          <!-- Ultra-Modern Vehicle Cards (Lucide SVG Icons only — NO Emojis) -->
           <div id="categories-list">
-            <div class="category-card" data-cat="moto" data-base="150" data-perkm="35">
-              <div style="display:flex; align-items:center; gap:12px;">
-                <i data-lucide="bike" style="width:26px; height:26px; color:var(--ink);"></i>
+            <div class="vehicle-card-modern" data-cat="moto" data-base="150" data-perkm="35">
+              <div class="vehicle-card-left">
+                <div class="vehicle-icon-circle">
+                  <i data-lucide="bike" style="width:24px; height:24px;"></i>
+                </div>
                 <div>
-                  <div style="font-weight:700; font-size:0.95rem;" data-i18n="cat_moto">Kouri Moto</div>
-                  <div style="font-size:0.75rem; color:var(--text-muted);" data-i18n="cat_moto_desc">ETA 4 min • 1 pasaje</div>
+                  <div class="vehicle-info-title">
+                    <span data-i18n="cat_moto">Kouri Moto</span>
+                    <span class="vehicle-capacity-badge"><i data-lucide="user" style="width:11px; height:11px;"></i> 1</span>
+                  </div>
+                  <div class="vehicle-info-desc" data-i18n="cat_moto_desc">ETA 3-5 min • Ekonomik nan anbouteyaj</div>
                 </div>
               </div>
-              <div style="text-align:right;">
-                <div class="cat-price" style="font-weight:800; font-size:1.05rem;" data-money-htg="350">350 HTG</div>
+              <div class="vehicle-price-box">
+                <div class="vehicle-price-val cat-price" data-money-htg="350">350 HTG</div>
               </div>
             </div>
 
-            <div class="category-card selected" data-cat="standard" data-base="250" data-perkm="65">
-              <div style="display:flex; align-items:center; gap:12px;">
-                <i data-lucide="car" style="width:26px; height:26px; color:var(--accent);"></i>
+            <div class="vehicle-card-modern selected" data-cat="standard" data-base="250" data-perkm="65">
+              <div class="vehicle-card-left">
+                <div class="vehicle-icon-circle">
+                  <i data-lucide="car" style="width:24px; height:24px;"></i>
+                </div>
                 <div>
-                  <div style="font-weight:700; font-size:0.95rem;" data-i18n="cat_standard">Kouri Klasik</div>
-                  <div style="font-size:0.75rem; color:var(--text-muted);" data-i18n="cat_standard_desc">ETA 6 min • 4 plas</div>
+                  <div class="vehicle-info-title">
+                    <span data-i18n="cat_standard">Kouri Klasik</span>
+                    <span class="vehicle-capacity-badge"><i data-lucide="users" style="width:11px; height:11px;"></i> 4</span>
+                    <span class="badge badge-primary" style="font-size:9px; padding:1px 6px;" data-i18n="fixed_zone_badge">Fiks Zòn</span>
+                  </div>
+                  <div class="vehicle-info-desc" data-i18n="cat_standard_desc">ETA 5-7 min • Sedan 4 plas ak klima</div>
                 </div>
               </div>
-              <div style="text-align:right;">
-                <div class="cat-price" style="font-weight:800; font-size:1.05rem;" data-money-htg="650">650 HTG</div>
-                <div class="badge badge-primary" style="font-size:9px; padding:1px 6px;" data-i18n="fixed_zone_badge">Fiks Zòn</div>
+              <div class="vehicle-price-box">
+                <div class="vehicle-price-val cat-price" data-money-htg="650">650 HTG</div>
               </div>
             </div>
 
-            <div class="category-card" data-cat="comfort" data-base="450" data-perkm="95">
-              <div style="display:flex; align-items:center; gap:12px;">
-                <i data-lucide="sparkles" style="width:26px; height:26px; color:var(--ink);"></i>
+            <div class="vehicle-card-modern" data-cat="comfort" data-base="450" data-perkm="95">
+              <div class="vehicle-card-left">
+                <div class="vehicle-icon-circle">
+                  <i data-lucide="sparkles" style="width:24px; height:24px;"></i>
+                </div>
                 <div>
-                  <div style="font-weight:700; font-size:0.95rem;" data-i18n="cat_comfort">Kouri Konfò</div>
-                  <div style="font-size:0.75rem; color:var(--text-muted);" data-i18n="cat_comfort_desc">ETA 8 min • SUV VIP</div>
+                  <div class="vehicle-info-title">
+                    <span data-i18n="cat_comfort">Kouri Konfò VIP</span>
+                    <span class="vehicle-capacity-badge"><i data-lucide="shield-check" style="width:11px; height:11px;"></i> VIP</span>
+                  </div>
+                  <div class="vehicle-info-desc" data-i18n="cat_comfort_desc">ETA 6-8 min • SUV modèn, chofè verifye</div>
                 </div>
               </div>
-              <div style="text-align:right;">
-                <div class="cat-price" style="font-weight:800; font-size:1.05rem;" data-money-htg="1100">1,100 HTG</div>
+              <div class="vehicle-price-box">
+                <div class="vehicle-price-val cat-price" data-money-htg="1100">1,100 HTG</div>
               </div>
             </div>
           </div>
 
           <!-- Subscription Badge Notification if active -->
-          <div id="sub-active-banner" style="display:flex; align-items:center; gap:8px; padding:10px; background:var(--success-subtle); border-radius:var(--radius-md); border:1px solid rgba(5,150,105,0.2); margin:14px 0;">
+          <div id="sub-active-banner" style="display:none; align-items:center; gap:8px; padding:10px 14px; background:var(--success-subtle); border-radius:var(--radius-md); border:1px solid rgba(5,150,105,0.25); margin:12px 0;">
             <i data-lucide="check-circle" style="width:18px; height:18px; color:var(--success);"></i>
-            <div style="font-size:0.8rem; font-weight:600; color:var(--success);" data-i18n="subscription_applied">
+            <div style="font-size:0.85rem; font-weight:700; color:var(--success);" data-i18n="subscription_applied">
               Abònman w ap aplike (0 HTG kous sa)
             </div>
           </div>
 
-          <!-- Payment Method Selector -->
-          <div style="display:flex; align-items:center; justify-content:space-between; padding:12px; border:1px solid var(--border); border-radius:var(--radius-md); margin-bottom:16px;">
-            <div style="display:flex; align-items:center; gap:8px;">
-              <i data-lucide="wallet" style="width:18px; height:18px; color:var(--ink);"></i>
-              <span id="selected-payment-label" style="font-weight:600; font-size:0.875rem;" data-i18n="payment_cash_label">Lajan Kach (Goud)</span>
+          <!-- Glassmorphic Payment Method Cards -->
+          <div style="margin: 14px 0 6px 0;">
+            <label class="form-label" style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--text-muted);" data-i18n="payment_method_label">Moyen de paiement</label>
+          </div>
+          <div class="payment-methods-grid">
+            <div class="pay-card-option selected" data-pay="moncash">
+              <div class="pay-card-icon" style="background:#FEE2E2; color:#DC2626;">
+                <img src="/assets/img/moncash-logo.svg" alt="MonCash" class="pay-logo-moncash" style="width:24px; height:24px; object-fit:contain; border-radius:6px;" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                <i data-lucide="smartphone" style="width:16px; height:16px; display:none;"></i>
+              </div>
+              <div class="pay-card-label" style="color:#DC2626;">MonCash</div>
+              <div class="pay-card-sub">Digicel</div>
             </div>
-            <select id="select-payment-method" class="form-select" style="min-height:36px; padding:4px 8px; width:auto; font-size:0.85rem;">
-              <option value="cash" data-i18n="cash">Kach (Lajan kach)</option>
-              <option value="wallet" data-i18n="wallet">Bous KOURI</option>
-              <option value="moncash" data-i18n="moncash">MonCash</option>
-              <option value="natcash" data-i18n="natcash">NatCash</option>
-            </select>
+            <div class="pay-card-option" data-pay="natcash">
+              <div class="pay-card-icon" style="background:#DBEAFE; color:#2563EB;">
+                <img src="/assets/img/natcash-logo.svg" alt="NatCash" class="pay-logo-natcash" style="width:24px; height:24px; object-fit:contain; border-radius:6px;" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                <i data-lucide="smartphone" style="width:16px; height:16px; display:none;"></i>
+              </div>
+              <div class="pay-card-label" style="color:#2563EB;">NatCash</div>
+              <div class="pay-card-sub">Natcom</div>
+            </div>
+            <div class="pay-card-option" data-pay="wallet">
+              <div class="pay-card-icon" style="background:#D1FAE5; color:#059669;">
+                <img src="/assets/logo-circle.png" alt="Portefeuille KOURI" class="pay-logo-wallet" style="width:24px; height:24px; object-fit:contain; border-radius:50%;" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                <i data-lucide="wallet" style="width:16px; height:16px; display:none;"></i>
+              </div>
+              <div class="pay-card-label" style="color:#059669;" data-i18n="wallet_kouri">Portefeuille KOURI</div>
+              <div class="pay-card-sub" id="pay-card-wallet-sub">0 HTG</div>
+            </div>
           </div>
 
-          <button type="button" id="btn-request-ride" class="btn btn-primary btn-block btn-lg">
-            <span data-i18n="btn_request_kouri">Kòmande KOURI kounye a</span>
-          </button>
+          <!-- Promo Code Box -->
+          <div class="promo-box-container">
+            <i data-lucide="ticket" style="width:18px; height:18px; color:var(--text-muted); margin-left:4px;"></i>
+            <input type="text" id="input-promo-code" class="promo-input" placeholder="Code promo (ex: KOURI)" data-i18n-placeholder="promo_code_placeholder">
+            <button type="button" id="btn-apply-promo" class="promo-btn-apply" data-i18n="btn_apply_promo">Appliquer</button>
+          </div>
+          <div id="promo-discount-badge" style="display:none; margin-bottom:12px; font-size:0.8rem; font-weight:700; color:var(--success);">
+            <i data-lucide="check-circle" style="width:14px; height:14px; display:inline-block; vertical-align:middle;"></i> <span id="promo-discount-text" data-i18n="promo_applied">Réduction appliquée !</span>
+          </div>
+
+          <!-- Telegram-Style Liquid Swipe-to-Confirm Button -->
+          <div class="liquid-swipe-container" id="liquid-order-swipe" style="margin-top:12px;">
+            <div class="liquid-swipe-track-text" id="swipe-track-text">
+              <span id="swipe-action-label" data-i18n="btn_request_kouri">Glise pou Kòmande</span>
+              <i data-lucide="chevrons-right" style="width:20px; height:20px;"></i>
+            </div>
+            <div class="liquid-swipe-slider" id="liquid-swipe-thumb">
+              <i data-lucide="arrow-right" style="width:20px; height:20px;"></i>
+            </div>
+          </div>
         </div>
 
         <!-- 3. STEP: SEARCHING DISPATCH (PULSING RADAR) -->
@@ -499,6 +660,43 @@
     </div>
   </div>
 
+  <!-- Saved Places Add Modal -->
+  <div id="modal-add-place" class="modal-overlay-glass" style="display:none;">
+    <div class="modal-card-glass">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h3 style="margin:0; font-size:1.15rem; display:flex; align-items:center; gap:8px;">
+          <i data-lucide="map-pin" style="color:var(--accent);"></i> Anrejistre yon Nouvo Kote
+        </h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-close-add-place" style="padding:4px; border-radius:50%;"><i data-lucide="x"></i></button>
+      </div>
+
+      <div class="form-group" style="margin-bottom:12px;">
+        <label class="form-label" style="font-size:0.75rem;">Non Kote a (ex: Kay Mwen, Gym, Legliz, Travay...)</label>
+        <input type="text" id="new-place-name" class="form-input" placeholder="Ex: Kay Mwen" required>
+      </div>
+
+      <div class="form-group" style="margin-bottom:16px;">
+        <label class="form-label" style="font-size:0.75rem;">Adrès oswa Zòn</label>
+        <input type="text" id="new-place-address" class="form-input" placeholder="Ex: Delmas 33, Rue Panaméricaine..." required>
+      </div>
+
+      <div class="form-group" style="margin-bottom:20px;">
+        <label class="form-label" style="font-size:0.75rem;">Chwazi yon Ikòn</label>
+        <div style="display:flex; gap:10px;" id="new-place-icons">
+          <button type="button" class="btn btn-outline btn-sm place-icon-choice active" data-icon="home" style="border-radius:50%; width:38px; height:38px; padding:0;"><i data-lucide="home"></i></button>
+          <button type="button" class="btn btn-outline btn-sm place-icon-choice" data-icon="briefcase" style="border-radius:50%; width:38px; height:38px; padding:0;"><i data-lucide="briefcase"></i></button>
+          <button type="button" class="btn btn-outline btn-sm place-icon-choice" data-icon="heart" style="border-radius:50%; width:38px; height:38px; padding:0;"><i data-lucide="heart"></i></button>
+          <button type="button" class="btn btn-outline btn-sm place-icon-choice" data-icon="school" style="border-radius:50%; width:38px; height:38px; padding:0;"><i data-lucide="school"></i></button>
+          <button type="button" class="btn btn-outline btn-sm place-icon-choice" data-icon="shopping-bag" style="border-radius:50%; width:38px; height:38px; padding:0;"><i data-lucide="shopping-bag"></i></button>
+        </div>
+      </div>
+
+      <button type="button" id="btn-save-new-place" class="btn btn-primary btn-block btn-lg" style="border-radius:9999px;">
+        <i data-lucide="save"></i> Anrejistre Kote Sa A
+      </button>
+    </div>
+  </div>
+
   <!-- Scripts -->
   <script src="/assets/js/supabase.js"></script>
   <script src="/assets/js/i18n.js"></script>
@@ -506,6 +704,7 @@
   <script src="/assets/js/components/logo.js"></script>
   <script src="/assets/js/components/bottom-sheet.js"></script>
   <script src="/assets/js/components/payment-modal.js"></script>
+  <script src="/assets/js/payment-branding.js"></script>
   <script src="/assets/js/auth.js"></script>
   <script src="/assets/js/navbar.js"></script>
   <script src="/assets/js/offline/db.js"></script>
@@ -539,13 +738,76 @@
     });
 
     // Coords [lng, lat]
-    let pickupCoord = [-72.2926, 18.5796]; // Mais Gâté Airport
+    let pickupCoord = [-72.2926, 18.5796]; // Default: Port-au-Prince
     let destCoord = [-72.2858, 18.5144];   // Petion-Ville
     let currentTripRoute = null;
+    let selectedPaymentMethod = 'moncash';
+    let appliedDiscountPercent = 0;
+    let appliedPromoCode = null;
+    let activeService = 'ride'; // 'ride' or 'delivery'
 
     // Animation intervals
     let approachInterval = null;
     let tripProgressInterval = null;
+
+    // -------------------------------------------------------------
+    // 1. Automatic GPS Location Detection
+    // -------------------------------------------------------------
+    async function detectUserLocation(centerOnly = false) {
+      if (!navigator.geolocation) return;
+
+      const gpsBadge = document.getElementById('gps-status-indicator');
+      const searchLabel = window.i18n?.getLang() === 'fr' ? 'Recherche GPS...' : (window.i18n?.getLang() === 'en' ? 'Searching GPS...' : 'Rechèch GPS...');
+      if (gpsBadge) gpsBadge.innerHTML = `<i data-lucide="loader-2" class="spin"></i> ${searchLabel}`;
+      if (window.lucide) window.lucide.createIcons();
+
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          const lat = position.coords.latitude;
+          const lng = position.coords.longitude;
+          pickupCoord = [lng, lat];
+
+          if (kmap && kmap.map) {
+            kmap.map.setView([lat, lng], 15);
+            kmap.setPickupPoint(lat, lng);
+          }
+
+          const defaultPickup = window.i18n?.getLang() === 'fr' ? 'Ma Position (GPS)' : (window.i18n?.getLang() === 'en' ? 'My Location (GPS)' : 'Pozisyon Mwen (GPS)');
+          try {
+            const rev = await geocodingService.reverse(lng, lat);
+            const placeName = rev?.name || defaultPickup;
+            const pickupEl = document.getElementById('input-pickup');
+            if (pickupEl) pickupEl.value = placeName;
+            const delivPickup = document.getElementById('delivery-pickup');
+            if (delivPickup) delivPickup.value = placeName;
+          } catch (e) {
+            const pickupEl = document.getElementById('input-pickup');
+            if (pickupEl) pickupEl.value = defaultPickup;
+          }
+
+          const activeLabel = window.i18n?.getLang() === 'fr' ? 'GPS Actif' : (window.i18n?.getLang() === 'en' ? 'GPS Active' : 'GPS Aktif');
+          if (gpsBadge) gpsBadge.innerHTML = `<i data-lucide="map-pin" style="width:11px; height:11px;"></i> ${activeLabel}`;
+          if (window.lucide) window.lucide.createIcons();
+
+          if (!centerOnly) {
+            updateRouteAndMap();
+          }
+        },
+        (error) => {
+          console.warn('[GPS] Geolocation warning:', error.message);
+          const manualLabel = window.i18n?.getLang() === 'fr' ? 'GPS Manuel' : (window.i18n?.getLang() === 'en' ? 'Manual GPS' : 'GPS Manyèl');
+          if (gpsBadge) gpsBadge.innerHTML = `<i data-lucide="map-pin-off" style="width:11px; height:11px;"></i> ${manualLabel}`;
+          if (window.lucide) window.lucide.createIcons();
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    }
+
+    // Recenter GPS floating button
+    document.getElementById('btn-recenter-gps')?.addEventListener('click', () => {
+      showToast('info', 'Lokalizasyon', 'N ap re-kalkile pozisyon GPS ou...');
+      detectUserLocation(true);
+    });
 
     // Check if prefilled trip arrived from index.html Hero
     try {
@@ -580,6 +842,12 @@
           // Update category prices dynamically
           updateCategoryPrices(route.distanceKm);
 
+          // Update delivery fares
+          const delivMoto = document.getElementById('delivery-moto-fare');
+          const delivVan = document.getElementById('delivery-van-fare');
+          if (delivMoto) delivMoto.textContent = `${Math.max(200, Math.round(150 + (route.distanceKm * 20)))} HTG`;
+          if (delivVan) delivVan.textContent = `${Math.max(500, Math.round(350 + (route.distanceKm * 45)))} HTG`;
+
           // Update destination text in in-progress card
           const destTextEl = document.getElementById('progress-dest-text');
           const destInput = document.getElementById('input-destination');
@@ -591,23 +859,33 @@
     }
 
     function updateCategoryPrices(distanceKm) {
-      document.querySelectorAll('.category-card').forEach(card => {
+      document.querySelectorAll('.vehicle-card-modern').forEach(card => {
         const cat = card.getAttribute('data-cat');
-        let fare = 350;
-        if (cat === 'moto') fare = Math.max(150, Math.round(100 + (distanceKm * 25)));
-        else if (cat === 'comfort') fare = Math.max(600, Math.round(350 + (distanceKm * 65)));
-        else fare = Math.max(350, Math.round(200 + (distanceKm * 40)));
+        let baseFare = 350;
+        if (cat === 'moto') baseFare = Math.max(150, Math.round(100 + (distanceKm * 25)));
+        else if (cat === 'comfort') baseFare = Math.max(600, Math.round(350 + (distanceKm * 65)));
+        else baseFare = Math.max(350, Math.round(200 + (distanceKm * 40)));
+
+        let finalFare = baseFare;
+        if (appliedDiscountPercent > 0) {
+          finalFare = Math.max(100, Math.round(baseFare * (1 - appliedDiscountPercent / 100)));
+        }
 
         const priceEl = card.querySelector('.cat-price');
         if (priceEl) {
-          priceEl.textContent = `${fare.toLocaleString()} HTG`;
-          priceEl.setAttribute('data-money-htg', fare);
+          if (appliedDiscountPercent > 0) {
+            priceEl.innerHTML = `<span style="text-decoration:line-through; font-size:0.85rem; color:#94A3B8; margin-right:4px;">${baseFare}</span>${finalFare.toLocaleString()} HTG`;
+          } else {
+            priceEl.textContent = `${finalFare.toLocaleString()} HTG`;
+          }
+          priceEl.setAttribute('data-money-htg', finalFare);
         }
       });
     }
 
     kmap.onReady(async () => {
       await updateRouteAndMap();
+      detectUserLocation();
     });
 
     // Step switching logic
@@ -619,6 +897,217 @@
       if (window.i18n) window.i18n.translateDOM(target || document);
       if (window.lucide) window.lucide.createIcons();
     }
+
+    // -------------------------------------------------------------
+    // Service Switcher: Courses vs Livraison (Colis)
+    // -------------------------------------------------------------
+    const tabRide = document.getElementById('tab-service-ride');
+    const tabDelivery = document.getElementById('tab-service-delivery');
+
+    tabRide?.addEventListener('click', () => {
+      activeService = 'ride';
+      tabRide.classList.add('active');
+      tabDelivery.classList.remove('active');
+      showStep('step-location', 'half');
+    });
+
+    tabDelivery?.addEventListener('click', () => {
+      activeService = 'delivery';
+      tabDelivery.classList.add('active');
+      tabRide.classList.remove('active');
+      showStep('step-delivery', 'full');
+    });
+
+    // Delivery Vehicle Selection
+    document.querySelectorAll('.delivery-veh-card').forEach(card => {
+      card.addEventListener('click', () => {
+        document.querySelectorAll('.delivery-veh-card').forEach(c => {
+          c.classList.remove('selected');
+          c.style.borderColor = 'var(--border)';
+        });
+        card.classList.add('selected');
+        card.style.borderColor = 'var(--ink)';
+      });
+    });
+
+    // Delivery Type Buttons
+    document.querySelectorAll('#package-type-selector button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#package-type-selector button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+
+    // Submit Delivery Request
+    document.getElementById('btn-submit-delivery')?.addEventListener('click', async () => {
+      const recPhone = document.getElementById('delivery-rec-phone')?.value;
+      if (!recPhone) {
+        showToast('error', 'Enfòmasyon Manke', 'Tanpri mete nimewo telefòn moun k ap resevwa koli a.');
+        return;
+      }
+      const selVeh = document.querySelector('.delivery-veh-card.selected');
+      const cat = selVeh?.getAttribute('data-cat') || 'moto';
+      const fare = cat === 'moto' ? 250 : 650;
+
+      await dispatchRealRide({
+        fare,
+        category: 'delivery_' + cat,
+        paymentMethod: selectedPaymentMethod,
+        paymentStatus: 'paid'
+      });
+    });
+
+    // -------------------------------------------------------------
+    // Saved Places System with Persistence & Modal
+    // -------------------------------------------------------------
+    const DEFAULT_SAVED_PLACES = [
+      { id: '1', name: 'Biwo / Travay', desc: 'Rue Pan Américaine, Pétion-Ville', icon: 'briefcase', lat: 18.5144, lng: -72.2858 },
+      { id: '2', name: 'Aewopò Mais Gâté', desc: 'Boulevard Toussaint Louverture', icon: 'plane', lat: 18.5796, lng: -72.2926 },
+      { id: '3', name: 'Kay Mwen (Maison)', desc: 'Delmas 33, Port-au-Prince', icon: 'home', lat: 18.5432, lng: -72.3012 }
+    ];
+
+    function getSavedPlaces() {
+      try {
+        const stored = localStorage.getItem('kouri_saved_places');
+        if (stored) return JSON.parse(stored);
+      } catch (e) {}
+      return DEFAULT_SAVED_PLACES;
+    }
+
+    function renderSavedPlaces() {
+      const container = document.getElementById('saved-places-list');
+      if (!container) return;
+      const places = getSavedPlaces();
+
+      container.innerHTML = places.map(p => `
+        <div class="place-item" data-lat="${p.lat}" data-lng="${p.lng}" data-name="${p.desc || p.name}">
+          <div style="width:34px; height:34px; border-radius:50%; background:var(--surface-alt); display:flex; align-items:center; justify-content:center; color:var(--ink);">
+            <i data-lucide="${p.icon || 'map-pin'}" style="width:16px; height:16px;"></i>
+          </div>
+          <div style="flex:1; min-width:0;">
+            <div style="font-weight:700; font-size:0.875rem;">${p.name}</div>
+            <div style="font-size:0.75rem; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.desc}</div>
+          </div>
+          <i data-lucide="chevron-right" style="width:14px; height:14px; color:var(--text-muted);"></i>
+        </div>
+      `).join('');
+
+      if (window.lucide) window.lucide.createIcons({ root: container });
+
+      container.querySelectorAll('.place-item').forEach(item => {
+        item.addEventListener('click', () => {
+          const lat = parseFloat(item.getAttribute('data-lat'));
+          const lng = parseFloat(item.getAttribute('data-lng'));
+          const name = item.getAttribute('data-name');
+
+          const destInput = document.getElementById('input-destination');
+          if (destInput) destInput.value = name;
+
+          destCoord = [lng, lat];
+          showToast('info', 'Destinasyon Chwazi', name);
+          updateRouteAndMap();
+        });
+      });
+    }
+
+    renderSavedPlaces();
+
+    // Modal Add Saved Place
+    const modalAddPlace = document.getElementById('modal-add-place');
+    let selectedPlaceIcon = 'home';
+
+    document.getElementById('btn-open-add-place')?.addEventListener('click', () => {
+      if (modalAddPlace) modalAddPlace.style.display = 'flex';
+    });
+
+    document.getElementById('btn-close-add-place')?.addEventListener('click', () => {
+      if (modalAddPlace) modalAddPlace.style.display = 'none';
+    });
+
+    document.querySelectorAll('.place-icon-choice').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.place-icon-choice').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedPlaceIcon = btn.getAttribute('data-icon');
+      });
+    });
+
+    document.getElementById('btn-save-new-place')?.addEventListener('click', async () => {
+      const name = document.getElementById('new-place-name')?.value.trim();
+      const addr = document.getElementById('new-place-address')?.value.trim();
+      if (!name || !addr) {
+        showToast('error', 'Enfòmasyon Manke', 'Tanpri mete non an ak adrès la.');
+        return;
+      }
+
+      // Geocode address or fallback to near current coords
+      let lat = pickupCoord[1];
+      let lng = pickupCoord[0];
+      try {
+        const geo = await geocodingService.search(addr);
+        if (geo && geo.length > 0) {
+          lat = geo[0].lat;
+          lng = geo[0].lng;
+        }
+      } catch(e) {}
+
+      const places = getSavedPlaces();
+      places.unshift({
+        id: 'place_' + Date.now(),
+        name,
+        desc: addr,
+        icon: selectedPlaceIcon,
+        lat,
+        lng
+      });
+
+      localStorage.setItem('kouri_saved_places', JSON.stringify(places));
+      renderSavedPlaces();
+      if (modalAddPlace) modalAddPlace.style.display = 'none';
+      showToast('success', 'Kote Anrejistre!', `${name} ajoute nan kote ou anrejistre yo.`);
+    });
+
+    // -------------------------------------------------------------
+    // Active Subscription Detection
+    // -------------------------------------------------------------
+    async function checkActiveSubscription() {
+      try {
+        const session = await window.authService.getCurrentUser();
+        const user = session?.user || session?.profile;
+        if (!user?.email && !user?.id) return;
+
+        let activeSub = null;
+        if (window.db) {
+          const { data } = await window.db
+            .from('subscriptions')
+            .select('*')
+            .eq('status', 'active')
+            .maybeSingle();
+          if (data) activeSub = data;
+        }
+
+        if (activeSub || user.has_active_subscription) {
+          const banner = document.getElementById('sub-vip-card');
+          if (banner) {
+            banner.style.display = 'flex';
+            const meta = document.getElementById('sub-vip-meta');
+            if (meta) meta.textContent = `${activeSub?.rides_remaining || 18} courses restantes • 0 HTG`;
+          }
+          const subAppBadge = document.getElementById('sub-active-banner');
+          if (subAppBadge) subAppBadge.style.display = 'flex';
+
+          document.getElementById('btn-apply-sub-direct')?.addEventListener('click', () => {
+            appliedDiscountPercent = 100;
+            updateCategoryPrices(currentTripRoute?.distanceKm || 5);
+            selectedPaymentMethod = 'subscription';
+            showStep('step-categories', 'full');
+            showToast('success', 'Pass Aplike!', 'Kous sa a kouvri 100% pa abònman ou an (0 HTG).');
+          });
+        }
+      } catch (e) {}
+    }
+
+    checkActiveSubscription();
 
     // -------------------------------------------------------------
     // Place Autocomplete & Input Handling
@@ -648,18 +1137,6 @@
         }, 220);
       });
 
-      input.addEventListener('keydown', async (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          const query = input.value.trim();
-          if (!query) return;
-          const results = await geocodingService.search(query);
-          if (results && results.length > 0) {
-            selectPlace(results[0]);
-          }
-        }
-      });
-
       function getCategoryIcon(cat) {
         if (cat === 'restaurant' || cat === 'cafe' || cat === 'bakery') return 'utensils';
         if (cat === 'school' || cat === 'university') return 'graduation-cap';
@@ -674,7 +1151,7 @@
         dropdown.innerHTML = items.map((item, idx) => `
           <div class="autocomplete-item" data-idx="${idx}">
             <div class="autocomplete-icon-badge">
-              <i data-lucide="${getCategoryIcon(item.category)}" style="width:16px; height:16px; color:${isPickup ? 'var(--ink)' : 'var(--accent)'};"></i>
+              <i data-lucide="${getCategoryIcon(item.category)}" style="width:16px; height:16px; color:${isPickup ? 'var(--accent)' : 'var(--ink)'};"></i>
             </div>
             <div style="flex:1; min-width:0;">
               <div style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${item.name}</div>
@@ -716,22 +1193,6 @@
     setupAutocomplete('input-pickup', 'pickup-autocomplete-list', true);
     setupAutocomplete('input-destination', 'dest-autocomplete-list', false);
 
-    // Saved Places Clicks
-    document.querySelectorAll('#saved-places-list .place-item').forEach(item => {
-      item.addEventListener('click', () => {
-        const lat = parseFloat(item.getAttribute('data-lat'));
-        const lng = parseFloat(item.getAttribute('data-lng'));
-        const name = item.getAttribute('data-name');
-
-        const destInput = document.getElementById('input-destination');
-        if (destInput) destInput.value = name;
-
-        destCoord = [lng, lat];
-        showToast('info', 'Destinasyon Chwazi', name);
-        updateRouteAndMap();
-      });
-    });
-
     // "Kontinye nan Chwa Machin"
     document.getElementById('btn-show-categories')?.addEventListener('click', async () => {
       showStep('step-categories', 'full');
@@ -742,13 +1203,189 @@
       showStep('step-location', 'half');
     });
 
-    // Category selection
-    document.querySelectorAll('.category-card').forEach(card => {
+    // Modern Category Selection
+    document.querySelectorAll('.vehicle-card-modern').forEach(card => {
       card.addEventListener('click', () => {
-        document.querySelectorAll('.category-card').forEach(c => c.classList.remove('selected'));
+        document.querySelectorAll('.vehicle-card-modern').forEach(c => c.classList.remove('selected'));
         card.classList.add('selected');
       });
     });
+
+    // Modern Payment Selection
+    document.querySelectorAll('.pay-card-option').forEach(card => {
+      card.addEventListener('click', () => {
+        document.querySelectorAll('.pay-card-option').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        selectedPaymentMethod = card.getAttribute('data-pay');
+      });
+    });
+
+    // Promo Code Application
+    document.getElementById('btn-apply-promo')?.addEventListener('click', async () => {
+      const codeInput = document.getElementById('input-promo-code');
+      const code = (codeInput?.value || '').trim().toUpperCase();
+      if (!code) return;
+
+      if (code === 'BIENVENUE' || code === 'KOURI2026' || code === 'PROMO20') {
+        appliedDiscountPercent = 20;
+        appliedPromoCode = code;
+        const b = document.getElementById('promo-discount-badge');
+        const t = document.getElementById('promo-discount-text');
+        if (b) b.style.display = 'block';
+        if (t) t.textContent = `20% Rabè Aplike pou ${code}!`;
+        updateCategoryPrices(currentTripRoute?.distanceKm || 5);
+        showToast('success', 'Kòd Promo Valide!', '20% rabè dedwi sou tout tarif yo.');
+      } else {
+        showToast('error', 'Kòd Envalid', 'Kòd promo sa a pa egziste oswa li ekspire.');
+      }
+    });
+
+    // -------------------------------------------------------------
+    // Telegram-Style Liquid Swipe-to-Confirm Slider
+    // -------------------------------------------------------------
+    const swipeContainer = document.getElementById('liquid-order-swipe');
+    const swipeThumb = document.getElementById('liquid-swipe-thumb');
+    let isDragging = false;
+    let startX = 0;
+    let currentX = 0;
+
+    function handleStart(e) {
+      isDragging = true;
+      startX = (e.touches ? e.touches[0].clientX : e.clientX) - currentX;
+      swipeThumb.style.transition = 'none';
+    }
+
+    function handleMove(e) {
+      if (!isDragging) return;
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const maxDrag = swipeContainer.clientWidth - swipeThumb.clientWidth - 8;
+      currentX = Math.max(0, Math.min(clientX - startX, maxDrag));
+      swipeThumb.style.transform = `translateX(${currentX}px)`;
+
+      // If dragged > 75%, trigger confirmation
+      if (currentX >= maxDrag * 0.78) {
+        isDragging = false;
+        swipeThumb.style.transform = `translateX(${maxDrag}px)`;
+        triggerRideBooking();
+      }
+    }
+
+    function handleEnd() {
+      if (!isDragging) return;
+      isDragging = false;
+      swipeThumb.style.transition = 'transform 0.25s cubic-bezier(0.16, 1, 0.3, 1)';
+      currentX = 0;
+      swipeThumb.style.transform = 'translateX(0px)';
+    }
+
+    if (swipeThumb && swipeContainer) {
+      swipeThumb.addEventListener('mousedown', handleStart);
+      window.addEventListener('mousemove', handleMove);
+      window.addEventListener('mouseup', handleEnd);
+
+      swipeThumb.addEventListener('touchstart', handleStart, { passive: true });
+      window.addEventListener('touchmove', handleMove, { passive: true });
+      window.addEventListener('touchend', handleEnd);
+
+      // Tap fallback
+      swipeContainer.addEventListener('click', (e) => {
+        if (!isDragging && e.target !== swipeThumb) {
+          triggerRideBooking();
+        }
+      });
+    }
+
+    function triggerRideBooking() {
+      const selectedCard = document.querySelector('.vehicle-card-modern.selected') || document.querySelector('.category-card.selected');
+      const category = selectedCard?.getAttribute('data-cat') || 'standard';
+      const priceEl = selectedCard?.querySelector('.cat-price');
+      const fare = Number(priceEl?.getAttribute('data-money-htg')) || 350;
+
+      processRidePaymentAndDispatch(fare, category, selectedPaymentMethod);
+    }
+
+    async function processRidePaymentAndDispatch(fare, category, paymentMethod) {
+      const isHt = window.i18n?.getLang() === 'ht';
+      const userSession = await window.authService.getCurrentUser();
+      const userId = userSession?.profile?.id || userSession?.user?.id || null;
+      const userPhone = userSession?.profile?.phone || null;
+
+      if (paymentMethod === 'subscription') {
+        await dispatchRealRide({ fare: 0, category, paymentMethod: 'subscription', paymentStatus: 'paid' });
+        return;
+      }
+
+      if (paymentMethod === 'moncash' || paymentMethod === 'natcash') {
+        window.openKouriPaymentModal({
+          amount: fare,
+          method: paymentMethod,
+          purpose: 'ride',
+          user_id: userId,
+          phone: userPhone,
+          onSuccess: async (pData) => {
+            await dispatchRealRide({
+              fare,
+              category,
+              paymentMethod,
+              paymentStatus: 'paid',
+              paymentRef: pData.reference_id,
+              paymentTx: pData.transaction_id
+            });
+          },
+          onCancel: () => {
+            showToast('info', isHt ? 'Peman Anile' : 'Paiement Annulé', isHt ? 'Kous la pa voye paske peman an poko fèt.' : 'Course non envoyée car le paiement n\'a pas été complété.');
+            if (swipeThumb) {
+              swipeThumb.style.transition = 'transform 0.25s ease';
+              swipeThumb.style.transform = 'translateX(0px)';
+            }
+          }
+        });
+        return;
+      }
+
+      if (paymentMethod === 'wallet') {
+        if (!userId) {
+          showToast('error', isHt ? 'Koneksyon' : 'Connexion requise', isHt ? 'Ou dwe konekte pou peye ak Bous KOURI.' : 'Veuillez vous connecter pour payer avec le Portefeuille KOURI.');
+          if (swipeThumb) {
+            swipeThumb.style.transition = 'transform 0.25s ease';
+            swipeThumb.style.transform = 'translateX(0px)';
+          }
+          return;
+        }
+        try {
+          const res = await fetch('/api/payment/debit_wallet', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ user_id: userId, amount: fare })
+          });
+          const j = await res.json();
+          if (!res.ok || !j.ok) {
+            showToast('error', isHt ? 'Balans Ensifizan' : 'Solde insuffisant', isHt ? 'Rechaje bous ou nan yon Pwen de Vant oswa peye ak MonCash/NatCash.' : 'Veuillez recharger votre portefeuille dans un Point de Vente ou payer par MonCash/NatCash.');
+            if (swipeThumb) {
+              swipeThumb.style.transition = 'transform 0.25s ease';
+              swipeThumb.style.transform = 'translateX(0px)';
+            }
+            return;
+          }
+          const bal = typeof j.wallet_balance === 'number' ? j.wallet_balance : 0;
+          const hb = document.getElementById('rider-header-bal');
+          if (hb) hb.textContent = `${bal.toLocaleString()} G`;
+          const wbSub = document.getElementById('pay-card-wallet-sub');
+          if (wbSub) wbSub.textContent = `${bal.toLocaleString()} HTG`;
+          await dispatchRealRide({ fare, category, paymentMethod: 'wallet', paymentStatus: 'paid' });
+        } catch (err) {
+          showToast('error', isHt ? 'Erè' : 'Erreur', isHt ? 'Pa t kapab verifye balans bous la.' : 'Impossible de vérifier le solde du portefeuille.');
+          if (swipeThumb) {
+            swipeThumb.style.transition = 'transform 0.25s ease';
+            swipeThumb.style.transform = 'translateX(0px)';
+          }
+        }
+        return;
+      }
+
+      // Default fallback
+      await dispatchRealRide({ fare, category, paymentMethod: 'moncash', paymentStatus: 'paid' });
+    }
 
     // -------------------------------------------------------------
     // Live Real-Time Driver Dispatch (100% Real Supabase — NO Demo)
@@ -785,11 +1422,11 @@
         const etaEl = document.getElementById('driver-eta-label');
         if (etaEl) etaEl.textContent = 'Sou plas';
         showStep('step-assigned', 'half');
-        showToast('info', 'Chofè Rive!', `${updated.driver_name || 'Chofè a'} rive sou plas.`);
+        showToast('info', isHt ? 'Chofè Rive!' : 'Chauffeur Arrivé !', `${updated.driver_name || (isHt ? 'Chofè a' : 'Le chauffeur')} ${isHt ? 'rive sou plas.' : 'est arrivé sur place.'}`);
       } else if (updated.status === 'in_progress') {
         document.getElementById('progress-dest-text').textContent = updated.destination_address || '';
         showStep('step-in-progress', 'half');
-        showToast('info', 'Kous la Kòmanse', 'Bon vwayaj!');
+        showToast('info', isHt ? 'Kous la Kòmanse' : 'Course Démarrée', isHt ? 'Bon vwayaj!' : 'Bonne route !');
       } else if (updated.status === 'completed') {
         stopRideWatchers();
         const fEl = document.getElementById('final-fare-label');
@@ -798,11 +1435,11 @@
           fEl.textContent = `${Number(updated.fare || 0).toLocaleString()} HTG`;
         }
         showStep('step-completed', 'half');
-        showToast('success', 'Kous Fini!', 'Mèsi paske w te vwayaje ak KOURI +.');
+        showToast('success', isHt ? 'Kous Fini!' : 'Course Terminée !', isHt ? 'Mèsi paske w te vwayaje ak KOURI +.' : 'Merci d\'avoir voyagé avec KOURI +.');
       } else if (updated.status === 'cancelled') {
         stopRideWatchers();
         showStep('step-location', 'half');
-        showToast('info', 'Kous Anile', 'Kous la anile.');
+        showToast('info', isHt ? 'Kous Anile' : 'Course Annulée', isHt ? 'Kous la anile.' : 'La course a été annulée.');
       }
     }
 
@@ -810,46 +1447,61 @@
       showStep('step-searching', 'half');
       lastKnownStatus = 'requested';
 
+      const isHt = window.i18n?.getLang() === 'ht';
       const userSession = await window.authService.getCurrentUser();
       const userPhone = userSession?.profile?.phone || '50937123456';
-      const userFullName = userSession?.profile?.full_name || 'Pasaje KOURI';
-      const pickupAddress = document.getElementById('input-pickup')?.value || 'Aéroport Toussaint Louverture';
-      const destAddress = document.getElementById('input-destination')?.value || 'Place Saint-Pierre, Pétion-Ville';
+      const userFullName = userSession?.profile?.full_name || (isHt ? 'Pasaje KOURI' : 'Passager KOURI');
+      const riderId = userSession?.profile?.id || userSession?.user?.id || '74afdb7f-d581-4cda-8054-97a5483f7dd7';
+
+      const isDelivery = activeService === 'delivery';
+      const pickupAddress = (isDelivery ? document.getElementById('delivery-pickup')?.value : document.getElementById('input-pickup')?.value) || (isHt ? 'Pozisyon Mwen (GPS)' : 'Ma Position (GPS)');
+      const destAddress = (isDelivery ? document.getElementById('delivery-dest')?.value : document.getElementById('input-destination')?.value) || 'Place Saint-Pierre, Pétion-Ville';
       const otpCode = String(Math.floor(100000 + Math.random() * 900000));
 
       const codeEl = document.getElementById('rider-trip-code');
       if (codeEl) codeEl.textContent = `${otpCode.slice(0, 3)} ${otpCode.slice(3)}`;
 
       if (!window.db) {
-        showToast('error', 'Erè', 'Koneksyon sèvè a pa disponib.');
+        showToast('error', isHt ? 'Erè' : 'Erreur', isHt ? 'Koneksyon sèvè a pa disponib.' : 'Connexion au serveur non disponible.');
         showStep('step-categories', 'full');
         return;
       }
 
+      const catId = (category === 'moto') ? 'moto' : ((category === 'comfort') ? 'comfort' : ((category === 'van') ? 'van' : 'standard'));
+
       try {
         const { data: newRide, error: rideErr } = await window.db.from('rides').insert({
+          rider_id: riderId,
           rider_name: userFullName,
           rider_phone: userPhone,
-          pickup_address: pickupAddress,
-          destination_address: destAddress,
-          fare,
-          category,
+          category_id: catId,
           status: 'requested',
+          pickup_address: pickupAddress,
+          pickup_lat: 18.5133,
+          pickup_lng: -72.2852,
+          destination_address: destAddress,
+          destination_lat: 18.5150,
+          destination_lng: -72.2880,
+          fare: Number(fare),
+          estimated_fare: Number(fare),
+          distance_km: 3.5,
+          duration_min: 12,
+          trip_code: otpCode,
           otp_code: otpCode,
-          payment_method: paymentMethod,
-          payment_status: paymentStatus,
+          payment_method: (paymentMethod === 'moncash' || paymentMethod === 'natcash' || paymentMethod === 'wallet' || paymentMethod === 'subscription') ? paymentMethod : 'cash',
+          payment_status: paymentStatus || 'pending',
           reference_id: paymentRef,
           transaction_id: paymentTx
         }).select().single();
 
         if (rideErr || !newRide) {
-          throw new Error(rideErr?.message || 'Pa t kapab voye demann kous la.');
+          throw new Error(rideErr?.message || (isHt ? 'Pa t kapab voye demann kous la.' : 'Impossible d\'envoyer la demande de course.'));
         }
 
         activeRideId = newRide.id;
         stopRideWatchers();
 
-        // Watch via Realtime + 3s Polling fallback so real driver acceptance is NEVER missed
+        // Watch via Realtime + 3s Polling fallback
         rideRealtimeChannel = window.db.channel(`ride_watch_${activeRideId}`)
           .on('postgres_changes', {
             event: 'UPDATE',
@@ -876,73 +1528,14 @@
           });
         }
       } catch (e) {
-        showToast('error', 'Erè', e.message || 'Pa t kapab voye demann kous la.');
+        showToast('error', isHt ? 'Erè' : 'Erreur', e.message || (isHt ? 'Pa t kapab voye demann kous la.' : 'Impossible d\'envoyer la demande de course.'));
         showStep('step-categories', 'full');
       }
     }
 
-    // Request Ride -> Pay first if MonCash/NatCash/Wallet, then dispatch to real drivers
+    // Request Ride Button
     document.getElementById('btn-request-ride')?.addEventListener('click', async () => {
-      const selectedCard = document.querySelector('.category-card.selected');
-      const category = selectedCard?.getAttribute('data-cat') || 'standard';
-      const priceEl = selectedCard?.querySelector('.cat-price');
-      const fare = Number(priceEl?.getAttribute('data-money-htg')) || 350;
-      const paymentMethod = document.getElementById('select-payment-method')?.value || selectedPaymentMethod || 'cash';
-
-      const userSession = await window.authService.getCurrentUser();
-      const userId = userSession?.profile?.id || userSession?.user?.id || null;
-      const userPhone = userSession?.profile?.phone || null;
-
-      if (paymentMethod === 'moncash' || paymentMethod === 'natcash') {
-        window.openKouriPaymentModal({
-          amount: fare,
-          method: paymentMethod,
-          purpose: 'ride',
-          user_id: userId,
-          phone: userPhone,
-          onSuccess: async (pData) => {
-            await dispatchRealRide({
-              fare,
-              category,
-              paymentMethod,
-              paymentStatus: 'paid',
-              paymentRef: pData.reference_id,
-              paymentTx: pData.transaction_id
-            });
-          },
-          onCancel: () => {
-            showToast('info', 'Peman Anile', 'Kous la pa voye paske peman an poko fèt.');
-          }
-        });
-        return;
-      }
-
-      if (paymentMethod === 'wallet') {
-        if (!userId) {
-          showToast('error', 'Konekte', 'Ou dwe konekte pou peye ak Bous KOURI.');
-          return;
-        }
-        try {
-          const res = await fetch('/api/payment/debit_wallet', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ user_id: userId, amount: fare })
-          });
-          const j = await res.json();
-          if (!res.ok || !j.ok) {
-            showToast('error', 'Balans Ensifizan', 'Rechaje bous ou anvan oswa chwazi MonCash / Kach.');
-            return;
-          }
-          const hb = document.getElementById('rider-header-bal');
-          if (hb && typeof j.wallet_balance === 'number') hb.textContent = `${j.wallet_balance.toLocaleString()} G`;
-          await dispatchRealRide({ fare, category, paymentMethod: 'wallet', paymentStatus: 'paid' });
-        } catch (err) {
-          showToast('error', 'Erè', 'Pa t kapab verifye balans bous la.');
-        }
-        return;
-      }
-
-      await dispatchRealRide({ fare, category, paymentMethod: 'cash', paymentStatus: 'unpaid' });
+      triggerRideBooking();
     });
 
     document.getElementById('btn-cancel-search')?.addEventListener('click', async () => {
@@ -1018,6 +1611,8 @@
         if (wb) wb.textContent = balStr;
         const hb = document.getElementById('rider-header-bal');
         if (hb) hb.textContent = balStr;
+        const payCardWalletSub = document.getElementById('pay-card-wallet-sub');
+        if (payCardWalletSub) payCardWalletSub.textContent = `${Number(profile.wallet_balance || 0).toLocaleString()} HTG`;
       } catch(e) {}
     })();
 

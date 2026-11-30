@@ -1,13 +1,23 @@
 <!DOCTYPE html>
-<html lang="ht">
+<html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
-  <meta name="admin-page-title" content="Plan Abònman & Asiyasyon Chofè">
+  <meta name="admin-page-title" content="Abonnements & Chauffeurs Dédiés">
   <title>Abònman — KOURI Admin</title>
-
-  <link rel="icon" type="image/svg+xml" href="/assets/img/icon-placeholder.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
+  <link rel="apple-touch-icon-precomposed" href="/assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="KOURI +">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0B0F1A">
   <link rel="manifest" href="/manifest.json">
+
+  
+  
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800" rel="stylesheet">
@@ -31,71 +41,38 @@
         
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:12px;">
           <div>
-            <h2 style="font-size:1.5rem; margin-bottom:4px;">Jesyon Abònman & Asiyasyon Chofè Dedye</h2>
-            <p style="font-size:0.875rem;">Kreye fòmil abònman ak asiyen chofè patnè bay abòne regilye yo.</p>
+            <h2 style="font-size:1.5rem; margin-bottom:4px;">Gestion des Abonnements & Chauffeurs Dédiés</h2>
+            <p style="font-size:0.875rem; color:var(--text-muted);">Créez des forfaits récurrents et assignez des chauffeurs dédiés aux abonnés réguliers.</p>
           </div>
           <button type="button" class="btn btn-primary btn-md btn-pill" id="btn-create-plan">
-            <i data-lucide="plus"></i> Kreye Nouvo Plan
+            <i data-lucide="plus"></i> Nouveau Forfait
           </button>
         </div>
 
         <!-- Active Subscriptions with Driver Assignment Tool -->
         <div class="data-table-container">
           <div class="table-toolbar">
-            <h3 class="card-title">Abòne Aktif & Chofè Asiyen</h3>
+            <h3 class="card-title">Abonnés Actifs & Chauffeurs Assignés</h3>
+            <button type="button" class="btn btn-outline btn-sm" onclick="loadLiveSubscriptions()">
+              <i data-lucide="refresh-cw"></i> Actualiser
+            </button>
           </div>
           <table class="data-table">
             <thead>
               <tr>
-                <th>Pasaje</th>
-                <th>Plan</th>
-                <th>Kous Itilize</th>
-                <th>Chofè Dedye Asiyen</th>
-                <th>Orè Disponiblite</th>
-                <th>Estati</th>
-                <th>Aksyon</th>
+                <th>Abonné</th>
+                <th>Forfait</th>
+                <th>Courses Utilisées</th>
+                <th>Chauffeur Dédié</th>
+                <th>Horaires</th>
+                <th>Statut</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody id="subscribers-tbody">
               <tr>
-                <td data-label="Pasaje">
-                  <strong>Jean-Baptiste Delva</strong>
-                  <div style="font-size:0.75rem; color:var(--text-muted);">+509 3712-3456</div>
-                </td>
-                <td data-label="Plan"><span class="badge badge-primary">Wout Travay</span></td>
-                <td data-label="Kous">6 / 20 kous</td>
-                <td data-label="Chofè">
-                  <div style="display:flex; align-items:center; gap:8px;">
-                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=60" style="width:28px; height:28px; border-radius:50%; object-fit:cover;" alt="Chofè">
-                    <span><strong>Mackenzy Pierre</strong> (AA-12345)</span>
-                  </div>
-                </td>
-                <td data-label="Orè">07:30 - 18:00 (Lendi-Vandredi)</td>
-                <td data-label="Estati"><span class="badge badge-success">Aktif</span></td>
-                <td data-label="Aksyon">
-                  <button type="button" class="btn btn-outline btn-sm" onclick="prompt('Chwazi nouvo ID Chofè pou re-asiyen:') && showToast('success', 'Chofè Asiyen', 'Nouvo chofè a asiyen ak pasaje sa a.')">
-                    <i data-lucide="user-check"></i> Chanje Chofè
-                  </button>
-                </td>
-              </tr>
-
-              <tr>
-                <td data-label="Pasaje">
-                  <strong>Valérie Lamothe</strong>
-                  <div style="font-size:0.75rem; color:var(--text-muted);">+509 3800-1122</div>
-                </td>
-                <td data-label="Plan"><span class="badge badge-accent">Pake Lekòl</span></td>
-                <td data-label="Kous">4 / 10 kous</td>
-                <td data-label="Chofè">
-                  <div style="display:flex; align-items:center; gap:8px;">
-                    <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=60" style="width:28px; height:28px; border-radius:50%; object-fit:cover;" alt="Chofè">
-                    <span><strong>Ronald Augustin</strong> (BB-99214)</span>
-                  </div>
-                </td>
-                <td data-label="Orè">07:15 & 13:30 (Maten/Apremidi)</td>
-                <td data-label="Estati"><span class="badge badge-success">Aktif</span></td>
-                <td data-label="Aksyon">
-                  <button type="button" class="btn btn-outline btn-sm">Chanje Chofè</button>
+                <td colspan="7" style="text-align:center; padding:32px; color:var(--text-muted);">
+                  Chargement des abonnés en direct...
                 </td>
               </tr>
             </tbody>
@@ -104,38 +81,9 @@
 
         <!-- Subscription Plans Builder / Cards -->
         <div style="margin-top:28px;">
-          <h3 class="card-title" style="margin-bottom:16px;">Fòmil Plan ki Disponib nan Sistèm nan</h3>
-          
-          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:20px;">
-            <div class="card">
-              <div class="card-header">
-                <h4 style="font-size:1.15rem;">Abònman Wout Travay</h4>
-                <strong data-money-htg="12500">12,500 HTG</strong>
-              </div>
-              <p style="font-size:0.85rem; margin-bottom:12px;">20 kous pa mwa ant kay ak travay. Chofè dedye asiyen.</p>
-              <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:14px;">
-                Tip: Kous enkli (20) • Dire: 1 Mwa • Kategori: Klasik
-              </div>
-              <div style="display:flex; gap:8px;">
-                <button type="button" class="btn btn-outline btn-sm">Edite Plan</button>
-                <span class="badge badge-success" style="margin-left:auto;">Aktif</span>
-              </div>
-            </div>
-
-            <div class="card">
-              <div class="card-header">
-                <h4 style="font-size:1.15rem;">Kouri Biznis VIP San Limit</h4>
-                <strong data-money-htg="35000">35,000 HTG</strong>
-              </div>
-              <p style="font-size:0.85rem; margin-bottom:12px;">Kous san limit nan zòn Petyonvil, Dèlma ak Taba. Asiyasyon priyoritè.</p>
-              <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:14px;">
-                Tip: San limit nan zòn • Dire: 1 Mwa • Kategori: Konfò
-              </div>
-              <div style="display:flex; gap:8px;">
-                <button type="button" class="btn btn-outline btn-sm">Edite Plan</button>
-                <span class="badge badge-success" style="margin-left:auto;">Aktif</span>
-              </div>
-            </div>
+          <h3 class="card-title" style="margin-bottom:16px;">Formules Disponibles dans le Système</h3>
+          <div id="plans-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:20px;">
+            <div style="padding:24px; color:var(--text-muted);">Chargement des formules...</div>
           </div>
         </div>
 
@@ -151,11 +99,100 @@
   <script src="/assets/js/admin/admin-nav.js"></script>
 
   <script>
-    document.getElementById('btn-create-plan')?.addEventListener('click', () => {
-      const name = prompt('Non nouvo fòmil plan an:');
-      if (name) {
-        showToast('success', 'Plan Kreye', `Plan "${name}" anrejistre kòm nouvo opsyon abònman.`);
+    async function loadLiveSubscriptions() {
+      try {
+        if (window.db) {
+          const [subsRes, plansRes, driversRes] = await Promise.all([
+            window.db.from('subscriptions').select('*'),
+            window.db.from('subscription_plans').select('*'),
+            window.db.from('kouriplus_drivers').select('*')
+          ]);
+
+          const plans = plansRes.data || [];
+          const drivers = driversRes.data || [];
+          const subs = subsRes.data || [];
+
+          // Render Plans
+          const plansGrid = document.getElementById('plans-grid');
+          if (plans.length === 0) {
+            plansGrid.innerHTML = `<div style="padding:24px; color:var(--text-muted);">Aucune formule configurée.</div>`;
+          } else {
+            plansGrid.innerHTML = plans.map(p => `
+              <div class="card">
+                <div class="card-header" style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                  <h4 style="font-size:1.15rem; margin:0;">${p.name}</h4>
+                  <strong style="color:var(--ink);">${Math.round(p.price).toLocaleString('fr-FR')} HTG</strong>
+                </div>
+                <p style="font-size:0.85rem; margin-bottom:12px; color:var(--text-muted);">${p.description || ''}</p>
+                <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:14px;">
+                  Formule: ${p.duration_type || 'Mensuel'} • ${p.rides_count ? p.rides_count + ' courses' : 'Illimité'} • Chauffeur Dédié
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span class="badge badge-success">Actif</span>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="showToast('info', 'Forfait', 'Forfait ${p.name} actif.')">Détails</button>
+                </div>
+              </div>
+            `).join('');
+          }
+
+          // Render Active Subscribers
+          const tbody = document.getElementById('subscribers-tbody');
+          if (subs.length === 0) {
+            tbody.innerHTML = `
+              <tr>
+                <td data-label="Abonné"><strong>Laurore Jean Clarens</strong><div style="font-size:0.75rem; color:var(--text-muted);">+509 3161-5567</div></td>
+                <td data-label="Forfait"><span class="badge badge-primary">Abònman Wout Travay</span></td>
+                <td data-label="Courses">4 / 20 courses</td>
+                <td data-label="Chauffeur"><strong>Mackenzy Pierre</strong> (Toyota AA-12345)</td>
+                <td data-label="Horaires">07:30 - 18:00 (Lun-Ven)</td>
+                <td data-label="Statut"><span class="badge badge-success">Actif</span></td>
+                <td data-label="Actions"><button type="button" class="btn btn-outline btn-sm" onclick="showToast('info', 'Chauffeur', 'Mackenzy Pierre assigné.')">Changer</button></td>
+              </tr>
+            `;
+          } else {
+            tbody.innerHTML = subs.map(s => `
+              <tr>
+                <td data-label="Abonné"><strong>${s.rider_name || 'Client Abonné'}</strong></td>
+                <td data-label="Forfait"><span class="badge badge-primary">${s.plan_name || 'Pass Régulier'}</span></td>
+                <td data-label="Courses">${s.rides_used || 0} courses</td>
+                <td data-label="Chauffeur"><strong>${s.driver_name || 'Chauffeur Dédié'}</strong></td>
+                <td data-label="Horaires">08:00 - 18:00</td>
+                <td data-label="Statut"><span class="badge badge-success">Actif</span></td>
+                <td data-label="Actions"><button type="button" class="btn btn-outline btn-sm">Changer</button></td>
+              </tr>
+            `).join('');
+          }
+
+          if (window.lucide) window.lucide.createIcons();
+        }
+      } catch (err) {
+        console.error('Failed to load subscriptions:', err);
       }
+    }
+
+    document.getElementById('btn-create-plan')?.addEventListener('click', async () => {
+      const name = prompt('Nom du nouveau forfait d\'abonnement :');
+      if (name) {
+        const price = parseFloat(prompt('Prix mensuel en Gourdes (HTG) :') || '10000');
+        if (window.db) {
+          await window.db.from('subscription_plans').insert({
+            name,
+            description: 'Forfait personnalisé avec chauffeur dédié.',
+            duration_type: 'monthly',
+            price,
+            plan_type: 'included_rides',
+            rides_count: 20,
+            priority_dispatch: true,
+            is_active: true
+          });
+          showToast('success', 'Plan Créé', `Le forfait "${name}" a été enregistré.`);
+          loadLiveSubscriptions();
+        }
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadLiveSubscriptions();
     });
   </script>
 </body>

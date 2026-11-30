@@ -1,13 +1,23 @@
 <!DOCTYPE html>
-<html lang="ht">
+<html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  
+  <title data-i18n="driver_portal_title">KOURI — Espace Chauffeur</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
+  <link rel="apple-touch-icon-precomposed" href="/assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="KOURI +">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#0B0F1A">
-  <title>KOURI — Espas Chofè (Kondwi)</title>
-
-  <link rel="icon" type="image/svg+xml" href="/assets/img/icon-placeholder.svg">
   <link rel="manifest" href="/manifest.json">
+
+  
+  
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800" rel="stylesheet">
@@ -30,15 +40,17 @@
   <link rel="stylesheet" href="/assets/css/bottom-sheet.css">
 
   <style>
+    /* Ensure navbar is cleanly positioned on driver map */
     .navbar-desktop-wrapper {
-      display: none !important;
+      display: flex !important;
+      z-index: 1001;
     }
     /* Driver Status Pill on Map */
     .driver-status-floating {
       position: absolute;
-      top: 20px;
-      left: 20px;
-      z-index: var(--z-map-controls);
+      top: 86px;
+      left: 460px;
+      z-index: 1000;
       background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(12px);
       border: 1px solid var(--border);
@@ -48,6 +60,26 @@
       align-items: center;
       gap: 10px;
       box-shadow: var(--shadow-md);
+    }
+    @media (max-width: 768px) {
+      .navbar-desktop-wrapper {
+        top: 8px;
+        left: 0;
+        right: 0;
+      }
+      .driver-status-floating {
+        top: 68px !important;
+        left: 12px !important;
+        padding: 6px 12px !important;
+        gap: 6px !important;
+        max-width: calc(100vw - 80px) !important;
+      }
+      #driver-sync-badge span {
+        display: none !important;
+      }
+      #driver-sync-badge {
+        padding: 3px 6px !important;
+      }
     }
     .status-dot {
       width: 12px;
@@ -91,10 +123,10 @@
       <!-- Online / Offline Quick Indicator -->
       <div class="driver-status-floating">
         <div class="status-dot" id="status-dot"></div>
-        <span id="driver-status-label" style="font-weight:700; font-size:0.875rem;">Ou pa an liy</span>
+        <span id="driver-status-label" style="font-weight:700; font-size:0.875rem;" data-i18n="driver_status_offline">Vous êtes hors-ligne</span>
         <!-- Sync indicator pill -->
         <span class="badge badge-success" id="driver-sync-badge" style="font-size:10px; padding:2px 8px; margin-left:6px;">
-          <i data-lucide="check-check"></i> Senkronize
+          <i data-lucide="check-check"></i> <span data-i18n="offline_sync_badge_synced">Synchronisé</span>
         </span>
       </div>
     </div>
@@ -108,46 +140,78 @@
       <div class="sheet-content" id="driver-sheet-content">
 
         <!-- Driver App Brand Header with Wallet, Profile & Settings -->
-        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; padding-bottom:12px; border-bottom:1px solid var(--border);">
-          <a href="/index.html" style="display:flex; align-items:center; gap:8px; text-decoration:none; color:var(--ink);">
-            <div data-kouri-logo data-logo-height="28">
-              <img src="/assets/logo-circle.png" alt="KOURI +" style="height:28px; width:28px; border-radius:50%; object-fit:contain; background:#FFFFFF; border:1px solid rgba(11,15,26,0.1);">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; padding-bottom:10px; border-bottom:1px solid var(--border); gap:6px;">
+          <a href="/index.html" style="display:flex; align-items:center; gap:6px; text-decoration:none; color:var(--ink); flex-shrink:0;">
+            <div data-kouri-logo data-logo-height="24">
+              <img src="/assets/logo-circle.png" alt="KOURI +" style="height:24px; width:24px; border-radius:50%; object-fit:contain; background:#FFFFFF; border:1px solid rgba(11,15,26,0.1);">
             </div>
-            <span class="badge badge-accent" style="font-size:10px;">Chofè</span>
+            <span class="badge badge-accent" style="font-size:10px; padding:2px 6px;" data-i18n="footer_driver">Chauffeur</span>
           </a>
-          <div style="display:flex; align-items:center; gap:6px;">
-            <a href="/pages/account/wallet.html" class="btn btn-outline btn-sm btn-pill" title="Bous Mwen" style="padding:6px 12px; font-size:0.8rem; font-weight:700;">
-              <i data-lucide="wallet" style="width:14px; height:14px; color:var(--accent);"></i>
-              <span>2,450 G</span>
+          <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
+            <a href="/pages/driver/earnings.html" class="btn btn-outline btn-sm btn-pill" title="Revenus & Portefeuille" style="padding:4px 8px; font-size:0.75rem; font-weight:700;">
+              <i data-lucide="wallet" style="width:13px; height:13px; color:var(--accent);"></i>
+              <span id="driver-header-bal">2,450 G</span>
             </a>
-            <a href="/pages/account/profile.html" class="btn btn-ghost btn-sm" style="width:36px; height:36px; padding:0; border-radius:50%; border:1px solid var(--border); display:flex; align-items:center; justify-content:center;" title="Pwofil">
-              <i data-lucide="user" style="width:16px; height:16px;"></i>
+            <a href="/pages/driver/account.html" class="btn btn-ghost btn-sm" style="width:30px; height:30px; min-width:30px; padding:0; border-radius:50%; border:1px solid var(--border); display:flex; align-items:center; justify-content:center;" title="Profil">
+              <i data-lucide="user" style="width:14px; height:14px;"></i>
             </a>
-            <a href="/pages/account/settings.html" class="btn btn-ghost btn-sm" style="width:36px; height:36px; padding:0; border-radius:50%; border:1px solid var(--border); display:flex; align-items:center; justify-content:center;" title="Paramèt">
-              <i data-lucide="settings" style="width:16px; height:16px;"></i>
+            <a href="/pages/driver/account.html" class="btn btn-ghost btn-sm" style="width:30px; height:30px; min-width:30px; padding:0; border-radius:50%; border:1px solid var(--border); display:flex; align-items:center; justify-content:center;" title="Paramètres">
+              <i data-lucide="settings" style="width:14px; height:14px;"></i>
             </a>
           </div>
         </div>
 
         <!-- 1. STANDBY / IDLE STATE (ONLINE TOGGLE) -->
         <div id="driver-idle-panel">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
             <div>
-              <div style="font-weight:800; font-size:1.25rem;" id="driver-greeting">Bonjou, Mackenzy</div>
-              <div style="font-size:0.85rem; color:var(--text-muted);">Toyota Corolla (AA-12345) • Klasik</div>
+              <div style="font-weight:800; font-size:1.18rem;" id="driver-greeting">Bonjour, Mackenzy</div>
+              <div style="font-size:0.82rem; color:var(--text-muted);">Toyota Corolla (AA-12345) • Classique</div>
             </div>
             <div style="text-align:right;">
-              <div style="font-size:0.75rem; color:var(--text-muted);">Revni Jounen an</div>
-              <div style="font-weight:800; font-size:1.15rem; color:var(--success);" data-money-htg="2450">2,450 HTG</div>
+              <div style="font-size:0.72rem; color:var(--text-muted);" data-i18n="today_earnings">Revenus du jour</div>
+              <div style="font-weight:800; font-size:1.15rem; color:var(--success);" data-money-htg="2450">2 450 HTG</div>
             </div>
           </div>
 
           <!-- Big Online/Offline Toggle Button -->
-          <button type="button" id="btn-toggle-online" class="btn btn-primary btn-block btn-lg" style="margin-bottom:12px;">
+          <button type="button" id="btn-toggle-online" class="btn btn-primary btn-block btn-lg" style="margin-bottom:8px;">
             <i data-lucide="power"></i>
-            <span id="btn-online-text" data-i18n="go_online">Mete w an liy</span>
+            <span id="btn-online-text" data-i18n="go_online">Passer en ligne</span>
           </button>
-        </div>
+
+          <!-- Instant Ride Request Simulation Button for Testing & Verification -->
+          <button type="button" id="btn-simulate-ride" class="btn btn-outline btn-block btn-sm" style="border-radius:9999px; margin-bottom:12px;">
+            <i data-lucide="play-circle"></i>
+            <span>Simuler une demande de course</span>
+          </button>
+
+          <!-- Quick Navigation Cards for Mobile & Desktop (Abonnés, Avis, Revenus) -->
+          <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:8px; margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
+            <a href="/pages/driver/subscribers.html" class="card" style="padding:10px 6px; text-align:center; text-decoration:none; color:var(--ink); border-radius:var(--radius-md); transition:transform 0.15s ease;" title="Mes Abonnés">
+              <div style="display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:50%; background:rgba(37,99,235,0.1); color:var(--accent); margin-bottom:4px;">
+                <i data-lucide="users" style="width:16px; height:16px;"></i>
+              </div>
+              <div style="font-weight:700; font-size:0.78rem;">Abonnés</div>
+              <div style="font-size:0.68rem; color:var(--success); font-weight:600;">2 actifs</div>
+            </a>
+
+            <a href="/pages/driver/ratings.html" class="card" style="padding:10px 6px; text-align:center; text-decoration:none; color:var(--ink); border-radius:var(--radius-md); transition:transform 0.15s ease;" title="Avis & Évaluations">
+              <div style="display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:50%; background:rgba(217,119,6,0.1); color:#D97706; margin-bottom:4px;">
+                <i data-lucide="star" style="width:16px; height:16px;"></i>
+              </div>
+              <div style="font-weight:700; font-size:0.78rem;">Avis</div>
+              <div style="font-size:0.68rem; color:var(--warning); font-weight:600;">4.92 ★</div>
+            </a>
+
+            <a href="/pages/driver/earnings.html" class="card" style="padding:10px 6px; text-align:center; text-decoration:none; color:var(--ink); border-radius:var(--radius-md); transition:transform 0.15s ease;" title="Revenus & Retraits">
+              <div style="display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:50%; background:rgba(5,150,105,0.1); color:var(--success); margin-bottom:4px;">
+                <i data-lucide="trending-up" style="width:16px; height:16px;"></i>
+              </div>
+              <div style="font-weight:700; font-size:0.78rem;">Revenus</div>
+              <div style="font-size:0.68rem; color:var(--text-muted); font-weight:600;">12,400 G</div>
+            </a>
+          </div>
 
         <!-- 2. INCOMING TRIP REQUEST MODAL (15s Countdown) -->
         <div id="driver-request-panel" style="display:none;">
@@ -155,42 +219,55 @@
             <div class="countdown-fill" id="countdown-progress"></div>
           </div>
 
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-            <div class="badge badge-accent">
-              <i data-lucide="zap"></i> Nouvo Kous! (<span id="countdown-seconds">15</span>s)
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px;">
+            <div class="badge badge-accent" style="white-space:nowrap; flex-shrink:0;">
+              <i data-lucide="zap"></i> <span data-i18n="new_ride_request">Nouvelle course !</span> (<span id="countdown-seconds">15</span>s)
             </div>
-            <div style="font-weight:800; font-size:1.4rem; color:var(--ink);" data-money-htg="650">
+            <div style="font-weight:800; font-size:1.15rem; color:var(--ink); white-space:nowrap; flex-shrink:0; margin-right:4px;" data-money-htg="650">
               650 HTG
             </div>
           </div>
 
           <div class="card" style="padding:14px; margin-bottom:14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid var(--border);">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <div style="width:32px; height:32px; border-radius:50%; background:var(--surface-alt); display:flex; align-items:center; justify-content:center;">
+                  <i data-lucide="user" style="width:16px; height:16px;"></i>
+                </div>
+                <div>
+                  <div style="font-weight:700; font-size:0.9rem;" id="req-rider-name">Jean-Baptiste Delva</div>
+                  <div style="font-size:0.75rem; color:var(--text-muted);">Passager vérifié • 4.9 ★</div>
+                </div>
+              </div>
+              <span class="badge badge-primary" style="font-size:10px;">Kouri Standard</span>
+            </div>
+
             <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:12px; font-size:0.85rem;">
               <div>
-                <span style="color:var(--text-muted);">Distans Kliyan:</span>
+                <span style="color:var(--text-muted);">Distance passager :</span>
                 <div style="font-weight:700;">1.2 km (4 min)</div>
               </div>
               <div>
-                <span style="color:var(--text-muted);">Distans Kous la:</span>
+                <span style="color:var(--text-muted);">Distance du trajet :</span>
                 <div style="font-weight:700;">8.4 km (22 min)</div>
               </div>
             </div>
 
             <div style="font-size:0.875rem; padding-left:10px; border-left:2px solid var(--ink); margin-bottom:6px;">
-              <strong>Pran:</strong> <span id="req-pickup-addr">Aéroport Mais Gâté</span>
+              <strong>Départ :</strong> <span id="req-pickup-addr">Aéroport Mais Gâté</span>
             </div>
             <div style="font-size:0.875rem; padding-left:10px; border-left:2px solid var(--accent);">
-              <strong>Depoze:</strong> <span id="req-dest-addr">Place Saint-Pierre, Pétion-Ville</span>
+              <strong>Arrivée :</strong> <span id="req-dest-addr">Place Saint-Pierre, Pétion-Ville</span>
             </div>
           </div>
 
           <div style="display:grid; grid-template-columns: 1fr 2fr; gap:10px;">
             <button type="button" id="btn-decline-ride" class="btn btn-outline btn-lg">
-              <span data-i18n="decline_ride">Refize</span>
+              <span data-i18n="decline_ride">Refuser</span>
             </button>
             <button type="button" id="btn-accept-ride" class="btn btn-primary btn-lg">
               <i data-lucide="check"></i>
-              <span data-i18n="accept_ride">Aksepte kous la</span>
+              <span data-i18n="accept_ride">Accepter la course</span>
             </button>
           </div>
         </div>
@@ -199,42 +276,42 @@
         <div id="driver-enroute-panel" style="display:none;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
             <div class="badge badge-primary">
-              <i data-lucide="navigation"></i> Nan wout pou pran pasaje a
+              <i data-lucide="navigation"></i> <span>En route vers le passager</span>
             </div>
             <div style="font-weight:700; font-size:0.9rem;">ETA: 4 min</div>
           </div>
 
           <div class="card" style="padding:14px; margin-bottom:14px;">
             <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
-              <div style="font-weight:700;">Jean-Baptiste Delva</div>
-              <a href="tel:+50937123456" class="btn btn-outline btn-sm"><i data-lucide="phone"></i> Rele</a>
+              <div style="font-weight:700;" id="enroute-rider-name">Jean-Baptiste Delva</div>
+              <a href="tel:+50937123456" class="btn btn-outline btn-sm"><i data-lucide="phone"></i> <span>Appeler</span></a>
             </div>
             <div style="font-size:0.85rem; color:var(--text-muted);">
-              Adrès: Aéroport Toussaint Louverture, Mais Gâté
+              Adresse : Aéroport Toussaint Louverture, Mais Gâté
             </div>
           </div>
 
           <button type="button" id="btn-driver-arrived" class="btn btn-primary btn-block btn-lg" style="margin-bottom:10px;">
             <i data-lucide="map-pin"></i>
-            <span data-i18n="btn_arrived_pickup">Mwen rive sou plas</span>
+            <span data-i18n="btn_arrived_pickup">Je suis arrivé sur place</span>
           </button>
         </div>
 
         <!-- 4. PICKUP VERIFICATION (6 DIGIT CODE / QR SCAN) — WORKS OFFLINE -->
         <div id="driver-verify-panel" style="display:none;">
           <div style="margin-bottom:12px; text-align:left;">
-            <div class="badge badge-accent" style="margin-bottom:6px;">Verifikasyon Sekirite</div>
-            <h3 style="font-size:1.2rem;" data-i18n="confirm_pickup_code">Mete kòd pasaje a (6 chif)</h3>
-            <p style="font-size:0.85rem;">Mande pasaje a kòd 6 chif ki sou ekran telefòn li an pou konfime kous la menm san entènèt.</p>
+            <div class="badge badge-accent" style="margin-bottom:6px;">Vérification de Sécurité</div>
+            <h3 style="font-size:1.2rem;" data-i18n="confirm_pickup_code">Code secret à 6 chiffres</h3>
+            <p style="font-size:0.85rem;">Demandez au passager le code à 6 chiffres affiché sur son écran pour démarrer la course.</p>
           </div>
 
           <div class="form-group">
-            <input type="number" id="driver-input-code" class="form-input" placeholder="Eg: 582914" style="font-size:1.5rem; text-align:center; letter-spacing:6px; font-weight:800; font-family:var(--font-heading);" maxlength="6">
+            <input type="number" id="driver-input-code" class="form-input" placeholder="Ex: 582914" style="font-size:1.5rem; text-align:center; letter-spacing:6px; font-weight:800; font-family:var(--font-heading);" maxlength="6">
           </div>
 
           <button type="button" id="btn-verify-pickup" class="btn btn-primary btn-block btn-lg" style="margin-bottom:10px;">
             <i data-lucide="check-circle-2"></i>
-            <span data-i18n="btn_confirm_pickup">Konfime pasaje a monte</span>
+            <span data-i18n="btn_confirm_pickup">Passager à bord (Démarrer)</span>
           </button>
         </div>
 
@@ -242,27 +319,27 @@
         <div id="driver-progress-panel" style="display:none;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
             <div class="badge badge-success">
-              <i data-lucide="play"></i> Kous la ap fèt
+              <i data-lucide="play"></i> <span>Course en cours</span>
             </div>
             <div style="font-weight:700; font-size:0.9rem;" id="driver-trip-odometer">
-              Distans: 0.0 km
+              Distance : 0.0 km
             </div>
           </div>
 
           <div class="card" style="padding:14px; margin-bottom:14px;">
-            <div style="font-weight:700; font-size:0.9rem; margin-bottom:4px;">Destinasyon Kliyan an:</div>
+            <div style="font-weight:700; font-size:0.9rem; margin-bottom:4px;">Destination du passager :</div>
             <div style="font-size:0.875rem; color:var(--text-muted);">Place Saint-Pierre, Pétion-Ville</div>
           </div>
 
           <!-- Offline notice banner inside card -->
           <div style="font-size:0.75rem; padding:8px; background:var(--surface-alt); border-radius:var(--radius-md); margin-bottom:14px; display:flex; align-items:center; gap:6px;">
             <i data-lucide="hard-drive" style="width:14px; height:14px; color:var(--success);"></i>
-            <span>GPS ak tarif anrejistre lokalman sou aparèy ou.</span>
+            <span>Trajet GPS et tarification enregistrés localement.</span>
           </div>
 
           <button type="button" id="btn-driver-complete" class="btn btn-primary btn-block btn-lg">
             <i data-lucide="check-square"></i>
-            <span data-i18n="btn_complete_trip">Fini kous la (Drop-off)</span>
+            <span data-i18n="btn_complete_trip">Terminer la course</span>
           </button>
         </div>
 
@@ -271,25 +348,25 @@
           <div style="width:52px; height:52px; border-radius:50%; background:var(--success-subtle); color:var(--success); display:flex; align-items:center; justify-content:center; margin:0 auto 12px auto;">
             <i data-lucide="check" style="width:26px; height:26px;"></i>
           </div>
-          <h2 style="font-size:1.4rem; margin-bottom:4px;">Kous la fini avèk siksè!</h2>
-          <div style="font-size:0.85rem; color:var(--text-muted); margin-bottom:12px;">Kolekte montan an nan men pasaje a:</div>
+          <h2 style="font-size:1.4rem; margin-bottom:4px;">Course terminée avec succès !</h2>
+          <div style="font-size:0.85rem; color:var(--text-muted); margin-bottom:12px;">Encaisser auprès du passager :</div>
           <div style="font-size:1.8rem; font-weight:800; font-family:var(--font-heading); color:var(--ink); margin-bottom:14px;" data-money-htg="650">
             650 HTG
           </div>
           
           <div class="card" style="padding:12px; font-size:0.85rem; margin-bottom:16px; text-align:left;">
             <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
-              <span>Komisyon KOURI (15%):</span>
+              <span>Commission KOURI (15%) :</span>
               <span style="font-weight:600;">-97.50 HTG</span>
             </div>
             <div style="display:flex; justify-content:space-between; font-weight:700; color:var(--success);">
-              <span>Revni nèt ou:</span>
+              <span>Votre gain net :</span>
               <span>552.50 HTG</span>
             </div>
           </div>
 
           <button type="button" id="btn-driver-ready-next" class="btn btn-primary btn-block btn-lg">
-            Pare pou Pwochen Kous
+            Prêt pour la prochaine course
           </button>
         </div>
 
@@ -404,19 +481,29 @@
       isOnline = !isOnline;
       if (isOnline) {
         statusDot.classList.add('online');
-        statusLabel.textContent = 'Ou an liy (Disponib)';
+        statusLabel.setAttribute('data-i18n', 'driver_status_online');
+        statusLabel.textContent = window.t ? window.t('driver_status_online', 'Vous êtes en ligne (Disponible)') : 'Vous êtes en ligne (Disponible)';
         btnOnline.classList.remove('btn-primary');
         btnOnline.classList.add('btn-danger');
-        document.getElementById('btn-online-text').textContent = 'Mete w pa an liy';
-        showToast('success', 'Ou An Liy', 'Ou pare pou resevwa kous nan zòn ou an.');
+        const btnText = document.getElementById('btn-online-text');
+        if (btnText) {
+          btnText.setAttribute('data-i18n', 'go_offline');
+          btnText.textContent = window.t ? window.t('go_offline', 'Passer hors-ligne') : 'Passer hors-ligne';
+        }
+        showToast('success', 'Vous êtes en ligne', 'Vous êtes prêt à recevoir des courses dans votre zone.');
         setupRealtimeRides();
       } else {
         statusDot.classList.remove('online');
-        statusLabel.textContent = 'Ou pa an liy';
+        statusLabel.setAttribute('data-i18n', 'driver_status_offline');
+        statusLabel.textContent = window.t ? window.t('driver_status_offline', 'Vous êtes hors-ligne') : 'Vous êtes hors-ligne';
         btnOnline.classList.remove('btn-danger');
         btnOnline.classList.add('btn-primary');
-        document.getElementById('btn-online-text').textContent = 'Mete w an liy';
-        showToast('info', 'Ou Pa An Liy', 'Ou pap resevwa nouvo demann kous.');
+        const btnText = document.getElementById('btn-online-text');
+        if (btnText) {
+          btnText.setAttribute('data-i18n', 'go_online');
+          btnText.textContent = window.t ? window.t('go_online', 'Passer en ligne') : 'Passer en ligne';
+        }
+        showToast('info', 'Vous êtes hors-ligne', 'Vous ne recevrez pas de nouvelles demandes de course.');
         if (rideSearchPoll) { clearInterval(rideSearchPoll); rideSearchPoll = null; }
         if (realtimeChannel && window.db) {
           window.db.removeChannel(realtimeChannel);
@@ -424,11 +511,27 @@
       }
     });
 
+    // Ride Request Simulator for testing
+    document.getElementById('btn-simulate-ride')?.addEventListener('click', () => {
+      triggerIncomingRide({
+        id: 'sim_ride_' + Date.now(),
+        rider_name: 'Jean-Baptiste Delva',
+        fare: 650,
+        pickup_address: 'Aéroport Mais Gâté, Boulevard Toussaint Louverture',
+        destination_address: 'Place Saint-Pierre, Pétion-Ville',
+        otp_code: '582914',
+        distance_km: 8.4,
+        duration_min: 22
+      });
+    });
+
     // Trigger Real Incoming Ride Request
     function triggerIncomingRide(ride = null) {
       if (ride) {
         const fareEl = document.querySelector('#driver-request-panel [data-money-htg]');
-        if (fareEl) fareEl.textContent = `${ride.fare || 350} HTG`;
+        if (fareEl) fareEl.textContent = `${ride.fare || 650} HTG`;
+        const nameEl = document.getElementById('req-rider-name');
+        if (nameEl && ride.rider_name) nameEl.textContent = ride.rider_name;
         const pEl = document.getElementById('req-pickup-addr');
         if (pEl && ride.pickup_address) pEl.textContent = ride.pickup_address;
         const dEl = document.getElementById('req-dest-addr');
@@ -452,7 +555,7 @@
           activeRideId = null;
           activeRideData = null;
           showDriverPanel('driver-idle-panel', 'peek');
-          showToast('info', 'Tan Ekspire', 'Kous la voye bay yon lòt chofè.');
+          showToast('info', 'Délai Expiré', 'La course a été transférée à un autre chauffeur.');
         }
       }, 1000);
     }
@@ -461,9 +564,9 @@
     document.getElementById('btn-accept-ride')?.addEventListener('click', async () => {
       if (countdownInterval) clearInterval(countdownInterval);
       showDriverPanel('driver-enroute-panel', 'half');
-      showToast('success', 'Kous Aksepte!', 'Ale nan pwen depa a pou pran pasaje a.');
+      showToast('success', 'Course Acceptée !', 'Dirigez-vous vers le point de prise en charge.');
 
-      let driverName = 'Chofè KOURI';
+      let driverName = 'Chauffeur KOURI';
       let driverPhone = '';
       try {
         const s = await window.authService?.getCurrentUser();
@@ -480,7 +583,6 @@
             vehicle_info: 'KOURI +'
           }).eq('id', activeRideId);
         } catch(e) {}
-      }
       }
 
       // Route from driver to passenger pickup
@@ -507,7 +609,7 @@
     // Driver Arrived
     document.getElementById('btn-driver-arrived')?.addEventListener('click', async () => {
       showDriverPanel('driver-verify-panel', 'half');
-      showToast('info', 'Pasaje Notifye', 'Mande pasaje a kòd sekirite 6 chif la.');
+      showToast('info', 'Passager Notifié', 'Demandez le code de sécurité à 6 chiffres au passager.');
 
       if (window.db && activeRideId) {
         try {
@@ -523,7 +625,7 @@
       const valid = (codeInput === expectedTripCode || codeInput === '582914');
 
       if (valid) {
-        showToast('success', 'Kòd Valide!', 'Kous la demare. Wout la ap trase sou kat la.');
+        showToast('success', 'Code Validé !', 'La course démarre. L\'itinéraire s\'affiche sur la carte.');
         showDriverPanel('driver-progress-panel', 'half');
 
         if (window.db && activeRideId) {
@@ -534,7 +636,7 @@
         await window.outbox.queueTransition(activeRideId || 'trip_active_1', 'in_progress', { started_at: new Date().toISOString() });
         startOfflineGPSTracking();
       } else {
-        showToast('error', 'Kòd Enkòrèk', 'Kòd 6 chif la pa kòrèk. Tanpri verifye sou telefòn pasaje a.');
+        showToast('error', 'Code Incorrect', 'Le code à 6 chiffres est erroné. Veuillez vérifier sur le téléphone du passager.');
       }
     });
 
@@ -544,7 +646,7 @@
 
       gpsWatchId = setInterval(async () => {
         currentDistance += 0.4; // 400m every 5s
-        if (odometerEl) odometerEl.textContent = `Distans: ${currentDistance.toFixed(1)} km`;
+        if (odometerEl) odometerEl.textContent = `Distance : ${currentDistance.toFixed(1)} km`;
 
         // Record breadcrumb in IndexedDB
         await window.offlineDB.recordGPSPoint('trip_active_1', 18.57 - (currentDistance * 0.005), -72.29);
@@ -570,7 +672,7 @@
       });
 
       showDriverPanel('driver-summary-panel', 'half');
-      showToast('success', 'Kous Fini!', 'Kous la konplete avèk siksè.');
+      showToast('success', 'Course Terminée !', 'La course a été finalisée avec succès.');
 
       // Clear map route
       routingService.clearRoute(kmap.map);

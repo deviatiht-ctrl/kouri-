@@ -5,9 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
   <meta name="admin-page-title" content="Kòd Promo & Pwomosyon">
   <title>Kòd Promo — KOURI Admin</title>
-
-  <link rel="icon" type="image/svg+xml" href="/assets/img/icon-placeholder.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
+  <link rel="apple-touch-icon-precomposed" href="/assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="KOURI +">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0B0F1A">
   <link rel="manifest" href="/manifest.json">
+
+  
+  
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800" rel="stylesheet">
@@ -34,7 +44,7 @@
             <h2 style="font-size:1.5rem; margin-bottom:4px;">Kòd Rabè & Pwogram Parenaj</h2>
             <p style="font-size:0.875rem;">Kreye kòd pwomosyon pou atire nouvo pasaje epi rekonpanse rekòmandasyon.</p>
           </div>
-          <button type="button" class="btn btn-primary btn-md btn-pill" onclick="prompt('Nouvo Kòd Promo:') && showToast('success', 'Kòd Kreye', 'Kòd la aktif pou pasaje yo.')">
+          <button type="button" class="btn btn-primary btn-md btn-pill" id="btn-create-promo">
             <i data-lucide="plus"></i> Kreye Kòd Promo
           </button>
         </div>
@@ -53,30 +63,10 @@
                 <th>Aksyon</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody id="table-promo-body">
               <tr>
-                <td data-label="Kòd"><code style="font-size:1rem; font-weight:800; color:var(--ink);">BIENVENUE</code></td>
-                <td data-label="Rabè">20% Rabè</td>
-                <td data-label="Max">Max 300 HTG</td>
-                <td data-label="Limit">500 moun</td>
-                <td data-label="Itilize">142 fwa</td>
-                <td data-label="Dat">Fevriye 2027</td>
-                <td data-label="Estati"><span class="badge badge-success">Aktif</span></td>
-                <td data-label="Aksyon">
-                  <button type="button" class="btn btn-danger btn-sm" onclick="showToast('info', 'Dezaktive', 'Kòd la dezaktive.')">Dezaktive</button>
-                </td>
-              </tr>
-
-              <tr>
-                <td data-label="Kòd"><code style="font-size:1rem; font-weight:800; color:var(--ink);">KOURI2026</code></td>
-                <td data-label="Rabè">15% Rabè</td>
-                <td data-label="Max">Max 200 HTG</td>
-                <td data-label="Limit">1000 moun</td>
-                <td data-label="Itilize">410 fwa</td>
-                <td data-label="Dat">Me 2027</td>
-                <td data-label="Estati"><span class="badge badge-success">Aktif</span></td>
-                <td data-label="Aksyon">
-                  <button type="button" class="btn btn-danger btn-sm">Dezaktive</button>
+                <td colspan="8" style="text-align:center; padding:24px; color:var(--text-muted);">
+                  Chajman kòd promo yo...
                 </td>
               </tr>
             </tbody>
@@ -93,5 +83,111 @@
   <script src="/assets/js/components/logo.js"></script>
   <script src="/assets/js/auth.js"></script>
   <script src="/assets/js/admin/admin-nav.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (window.lucide) window.lucide.createIcons();
+
+      const tbody = document.getElementById('table-promo-body');
+
+      async function getPromotions() {
+        if (window.db) {
+          const { data } = await window.db
+            .from('kouriplus_settings')
+            .select('value')
+            .eq('key', 'promotions')
+            .maybeSingle();
+          if (data && Array.isArray(data.value)) return data.value;
+        }
+        const cached = localStorage.getItem('kouri_promotions');
+        return cached ? JSON.parse(cached) : [];
+      }
+
+      async function savePromotions(list) {
+        localStorage.setItem('kouri_promotions', JSON.stringify(list));
+        if (window.db) {
+          await window.db.from('kouriplus_settings').upsert({
+            key: 'promotions',
+            value: list,
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'key' });
+        }
+      }
+
+      async function renderPromotions() {
+        const list = await getPromotions();
+        if (list.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="8" style="text-align:center; padding:28px; color:var(--text-muted);">
+                <i data-lucide="ticket" style="width:24px; height:24px; color:var(--text-muted); display:inline-block; vertical-align:middle; margin-right:6px;"></i>
+                Pa gen okenn kòd promo ki kreye pou moman an. Klike sou "Kreye Kòd Promo" pou ajoute youn.
+              </td>
+            </tr>
+          `;
+          if (window.lucide) window.lucide.createIcons();
+          return;
+        }
+
+        tbody.innerHTML = list.map((p, idx) => `
+          <tr>
+            <td data-label="Kòd"><code style="font-size:1rem; font-weight:800; color:var(--ink);">${p.code}</code></td>
+            <td data-label="Rabè">${p.discount_percent}% Rabè</td>
+            <td data-label="Max">${p.max_amount ? 'Max ' + p.max_amount + ' HTG' : 'San limit'}</td>
+            <td data-label="Limit">${p.usage_limit ? p.usage_limit + ' moun' : 'San limit'}</td>
+            <td data-label="Itilize">${p.used_count || 0} fwa</td>
+            <td data-label="Dat">${p.expiry_date || 'San ekspirasyon'}</td>
+            <td data-label="Estati">
+              <span class="badge ${p.status === 'active' ? 'badge-success' : 'badge-danger'}">
+                ${p.status === 'active' ? 'Aktif' : 'Inaktif'}
+              </span>
+            </td>
+            <td data-label="Aksyon">
+              <button type="button" class="btn ${p.status === 'active' ? 'btn-danger' : 'btn-outline'} btn-sm" onclick="togglePromo(${idx})">
+                ${p.status === 'active' ? 'Dezaktive' : 'Aktive'}
+              </button>
+            </td>
+          </tr>
+        `).join('');
+
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      window.togglePromo = async function(idx) {
+        const list = await getPromotions();
+        if (list[idx]) {
+          list[idx].status = list[idx].status === 'active' ? 'inactive' : 'active';
+          await savePromotions(list);
+          showToast('success', 'Mete ajou', `Kòd ${list[idx].code} mete ajou.`);
+          renderPromotions();
+        }
+      };
+
+      document.getElementById('btn-create-promo')?.addEventListener('click', async () => {
+        const code = prompt('Antre kòd promo a (eg: BIENVENUE):');
+        if (!code) return;
+        const discount = prompt('Pousantaj rabè (eg: 20):', '20');
+        if (!discount) return;
+
+        const list = await getPromotions();
+        list.unshift({
+          code: code.trim().toUpperCase(),
+          discount_percent: parseInt(discount) || 10,
+          max_amount: 300,
+          usage_limit: 500,
+          used_count: 0,
+          expiry_date: 'Desanm 2026',
+          status: 'active',
+          created_at: new Date().toISOString()
+        });
+
+        await savePromotions(list);
+        showToast('success', 'Kòd Kreye', `Kòd ${code.toUpperCase()} kreye avèk siksè.`);
+        renderPromotions();
+      });
+
+      renderPromotions();
+    });
+  </script>
 </body>
 </html>

@@ -1,91 +1,306 @@
 <!DOCTYPE html>
-<html lang="ht">
+<html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  
   <title>Bous Mwen — KOURI</title>
-
-  <link rel="icon" type="image/svg+xml" href="/assets/img/icon-placeholder.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
+  <link rel="apple-touch-icon-precomposed" href="/assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="KOURI +">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0B0F1A">
   <link rel="manifest" href="/manifest.json">
+
+  
+  
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="/assets/css/variables.css">
   <link rel="stylesheet" href="/assets/css/main.css">
   <link rel="stylesheet" href="/assets/css/navbar.css">
   <link rel="stylesheet" href="/assets/css/mobile-nav.css">
+  <link rel="stylesheet" href="/assets/css/rider-modern.css">
+
+  <style>
+    /* Liquid Glass Balance Card */
+    .wallet-hero-card {
+      background: linear-gradient(135deg, #0B0F1A 0%, #151F32 60%, #0F172A 100%);
+      color: #FFFFFF;
+      border-radius: 24px;
+      padding: 30px;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 20px 45px -12px rgba(11, 15, 26, 0.35);
+    }
+    .wallet-hero-card::before {
+      content: '';
+      position: absolute;
+      top: -50px;
+      right: -50px;
+      width: 180px;
+      height: 180px;
+      background: radial-gradient(circle, rgba(37, 99, 235, 0.3) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .wallet-hero-card::after {
+      content: '';
+      position: absolute;
+      bottom: -40px;
+      left: 20%;
+      width: 140px;
+      height: 140px;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.25) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .balance-glow-val {
+      font-size: clamp(2.4rem, 5vw, 3.4rem);
+      font-weight: 800;
+      font-family: var(--font-heading);
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      margin: 8px 0;
+      background: linear-gradient(180deg, #FFFFFF 0%, #E2E8F0 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Method Selector Pills */
+    .method-pill-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border, #E2E8F0);
+      background: #FFFFFF;
+      cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .method-pill-btn:hover {
+      border-color: #94A3B8;
+      transform: translateY(-1px);
+    }
+    .method-pill-btn.selected[data-method="moncash"] {
+      border-color: #DC2626;
+      background: rgba(220, 38, 38, 0.05);
+      box-shadow: 0 4px 16px rgba(220, 38, 38, 0.12);
+    }
+    .method-pill-btn.selected[data-method="natcash"] {
+      border-color: #2563EB;
+      background: rgba(37, 99, 235, 0.05);
+      box-shadow: 0 4px 16px rgba(37, 99, 235, 0.12);
+    }
+    .method-pill-btn.selected[data-method="pos_cash"] {
+      border-color: #10B981;
+      background: rgba(16, 185, 129, 0.06);
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.14);
+    }
+
+    /* Quick Amount Chips */
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt, #F1F5F9);
+      border-radius: 9999px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--ink);
+      transition: all 0.15s ease;
+    }
+    .chip-btn:hover {
+      background: #E2E8F0;
+      transform: scale(1.02);
+    }
+    .chip-btn.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+
+    /* Pulse animation for POS waiting */
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      50% { transform: scale(1.05); opacity: 0.4; }
+      100% { transform: scale(0.95); opacity: 0.8; }
+    }
+    .pulse-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #10B981;
+      display: inline-block;
+      animation: pulse-ring 2s infinite ease-in-out;
+    }
+  </style>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
 </head>
-<body style="background:#FFFFFF; min-height:100dvh;">
+<body style="background:#F8FAFC; min-height:100dvh; display:flex; flex-direction:column;">
 
+  <!-- Desktop Header -->
   <div id="kouri-navbar"></div>
 
-  <main style="padding-top: clamp(90px, 12vw, 130px); padding-bottom: 90px;">
-    <div class="container container-narrow">
+  <!-- Main Wallet Content -->
+  <main style="flex:1; padding-top: clamp(84px, 11vw, 110px); padding-bottom: 100px;">
+    <div class="container" style="max-width:680px;">
       
-      <div style="margin-bottom: 24px;">
-        <div class="badge badge-primary" style="margin-bottom: 8px;">Finans</div>
-        <h1 style="font-size: clamp(1.75rem, 3.5vw, 2.5rem);" data-i18n="nav_wallet">Bous KOURI</h1>
-        <p>Peye kous ak abònman ou yo pi rapid san bezwen gen lajan kach nan men.</p>
+      <div style="margin-bottom:20px;">
+        <div class="badge badge-primary" style="margin-bottom:8px;">Finans</div>
+        <h1 style="font-size: clamp(1.75rem, 3.5vw, 2.3rem); font-weight:800; margin-bottom:4px; color:var(--ink);" data-i18n="nav_wallet">Bous KOURI</h1>
+        <p style="color:var(--text-muted); font-size:0.95rem;">Jere balans ou fasil pou peye kous ak livrezon ou yo san traka kach.</p>
       </div>
 
-      <!-- BALANCE CARD -->
-      <div class="card" style="background:var(--ink); color:#FFFFFF; border:none; padding:32px; border-radius:var(--radius-xl); margin-bottom:28px;">
-        <div style="font-size:0.85rem; color:var(--text-light); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:8px;">
-          Balans Disponib
+      <!-- Liquid Glass Hero Balance Card -->
+      <div class="wallet-hero-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <div style="font-size:0.8rem; text-transform:uppercase; letter-spacing:1px; opacity:0.8; font-weight:600;">Balans Disponib / Solde Disponible</div>
+          <span class="badge" style="background:rgba(16,185,129,0.2); color:#34D399; border:1px solid rgba(16,185,129,0.4); font-size:0.75rem; border-radius:9999px; padding:3px 10px; display:inline-flex; align-items:center; gap:6px;">
+            <span class="pulse-dot"></span> Aktif
+          </span>
         </div>
-        <div style="font-size:clamp(2.2rem, 5vw, 3.2rem); font-weight:800; font-family:var(--font-heading); line-height:1; margin-bottom:24px;" data-money-htg="3450">
-          3,450 HTG
-        </div>
-        <div style="display:flex; gap:12px; flex-wrap:wrap;">
-          <button type="button" id="btn-open-topup" class="btn btn-accent btn-md btn-pill">
-            <i data-lucide="plus-circle"></i>
-            <span data-i18n="btn_top_up">Rechaje Bous</span>
+
+        <div class="balance-glow-val" id="wallet-balance-htg">0.00 HTG</div>
+        <div style="font-size:0.92rem; opacity:0.78; margin-bottom:24px;" id="wallet-balance-usd">≈ $0.00 USD (To: 132.00)</div>
+
+        <div class="wallet-actions-row" style="display:flex; gap:12px; flex-wrap:wrap;">
+          <button type="button" id="btn-open-topup" class="btn btn-pill" style="background:#FFFFFF; color:var(--ink); font-weight:700; padding:12px 20px; box-shadow:0 4px 15px rgba(0,0,0,0.15); display:inline-flex; align-items:center; gap:8px;">
+            <i data-lucide="plus-circle" style="width:18px; height:18px; color:var(--accent);"></i>
+            <span>Rechaje Bous la</span>
           </button>
-          <button type="button" class="btn btn-outline btn-md btn-pill" style="border-color:rgba(255,255,255,0.25); color:#FFFFFF;" onclick="showToast('info', 'MonCash / NatCash', 'Ou ka peye dirèkteman tou pandan kous la.')">
-            <i data-lucide="smartphone"></i> Peman Mobil
-          </button>
+          <a href="/pages/rider/home.html" class="btn btn-pill" style="border:1.5px solid rgba(255,255,255,0.3); color:#FFFFFF; background:rgba(255,255,255,0.06); font-weight:600; padding:12px 20px; display:inline-flex; align-items:center; gap:8px; text-decoration:none;">
+            <i data-lucide="navigation" style="width:18px; height:18px;"></i>
+            <span>Kòmande Kous</span>
+          </a>
         </div>
       </div>
 
-      <!-- TOP UP FORM MODAL / COLLAPSIBLE -->
-      <div id="topup-box" class="card" style="display:none; margin-bottom:28px; border:2px solid var(--accent);">
-        <div class="card-header">
-          <h3 style="font-size:1.2rem;">Rechaje pa MonCash oswa NatCash</h3>
-          <button type="button" class="btn btn-ghost btn-sm" id="btn-close-topup"><i data-lucide="x"></i></button>
+      <!-- Top-up Methods Card -->
+      <div id="topup-card" class="card" style="display:none; padding:24px; margin-bottom:24px; border-radius:20px; border:1.5px solid var(--accent); background:#FFFFFF; box-shadow:0 10px 30px rgba(0,0,0,0.06);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+          <div>
+            <h3 style="font-size:1.2rem; font-weight:700; margin-bottom:2px;">Chwazi Mwayen Rechaj</h3>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin:0;">Chwazi metòd peman mobil oswa kach nan pwen de vant</p>
+          </div>
+          <button type="button" id="btn-close-topup" class="btn btn-ghost btn-sm" style="width:32px; height:32px; padding:0; border-radius:50%;"><i data-lucide="x" style="width:18px; height:18px;"></i></button>
         </div>
 
-        <form id="form-proof-upload">
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px;">
-            <button type="button" class="btn btn-outline btn-lg topup-method-btn selected" data-method="moncash" style="justify-content:space-between; padding:12px 14px; border:2px solid #DC2626; background:rgba(220,38,38,0.06);">
-              <span style="font-weight:800; color:#DC2626;">MonCash</span>
-              <i data-lucide="check-circle" class="method-check" style="width:18px; height:18px; color:#DC2626;"></i>
-            </button>
-            <button type="button" class="btn btn-outline btn-lg topup-method-btn" data-method="natcash" style="justify-content:space-between; padding:12px 14px;">
-              <span style="font-weight:800; color:#2563EB;">NatCash</span>
-              <i data-lucide="check-circle" class="method-check" style="width:18px; height:18px; color:#2563EB; display:none;"></i>
-            </button>
+        <!-- Method Grid -->
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:12px; margin-bottom:20px;">
+          <div class="method-pill-btn selected" data-method="moncash">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div style="width:34px; height:34px; border-radius:8px; background:rgba(220,38,38,0.1); color:#DC2626; display:flex; align-items:center; justify-content:center; overflow:hidden;">
+                <img src="/assets/img/moncash-logo.svg" alt="MonCash" class="pay-logo-moncash" style="width:24px; height:24px; object-fit:contain;" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                <i data-lucide="smartphone" style="width:18px; height:18px; display:none;"></i>
+              </div>
+              <span style="font-weight:700; color:#DC2626;">MonCash</span>
+            </div>
+            <i data-lucide="check-circle" class="method-check" style="width:18px; height:18px; color:#DC2626;"></i>
           </div>
 
-          <div class="form-group">
-            <label class="form-label">Montan (HTG)</label>
-            <input type="number" class="form-input" id="topup-amount" placeholder="Eg: 500" value="500" min="10" max="50000" required>
+          <div class="method-pill-btn" data-method="natcash">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div style="width:34px; height:34px; border-radius:8px; background:rgba(37,99,235,0.1); color:#2563EB; display:flex; align-items:center; justify-content:center; overflow:hidden;">
+                <img src="/assets/img/natcash-logo.svg" alt="NatCash" class="pay-logo-natcash" style="width:24px; height:24px; object-fit:contain;" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                <i data-lucide="smartphone" style="width:18px; height:18px; display:none;"></i>
+              </div>
+              <span style="font-weight:700; color:#2563EB;">NatCash</span>
+            </div>
+            <i data-lucide="check-circle" class="method-check" style="width:18px; height:18px; color:#2563EB; display:none;"></i>
           </div>
 
-          <button type="submit" id="btn-submit-proof" class="btn btn-primary btn-block btn-lg">
-            <i data-lucide="arrow-right"></i> Kontinye nan Peman
-          </button>
-        </form>
+          <div class="method-pill-btn" data-method="pos_cash">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div style="width:34px; height:34px; border-radius:50%; background:rgba(16,185,129,0.1); color:#10B981; display:flex; align-items:center; justify-content:center; overflow:hidden;">
+                <img src="/assets/logo-circle.png" alt="Point de Vente" class="pay-logo-wallet" style="width:24px; height:24px; object-fit:contain;" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                <i data-lucide="store" style="width:18px; height:18px; display:none;"></i>
+              </div>
+              <div>
+                <span style="font-weight:700; color:#10B981; display:block; line-height:1.2;" data-i18n="recharge_pos_label">Point de Vente</span>
+                <span style="font-size:0.7rem; color:var(--text-muted);" data-i18n="pos_cash_desc">Espèces</span>
+              </div>
+            </div>
+            <i data-lucide="check-circle" class="method-check" style="width:18px; height:18px; color:#10B981; display:none;"></i>
+          </div>
+        </div>
+
+        <!-- POS Info Block -->
+        <div id="pos-recharge-info" style="display:none; background:rgba(16,185,129,0.06); border:1.5px solid #10B981; border-radius:16px; padding:18px; margin-bottom:20px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <i data-lucide="store" style="color:#10B981; width:20px; height:20px;"></i>
+              <strong style="color:var(--ink); font-size:0.98rem;">Recharge Cash en Point de Vente</strong>
+            </div>
+            <span class="badge" style="background:#10B981; color:#FFF; font-size:0.75rem; border-radius:9999px; padding:2px 8px;">Instantané</span>
+          </div>
+          <p style="font-size:0.86rem; margin:0 0 14px 0; color:var(--text-muted); line-height:1.4;">
+            Rendez-vous dans n'importe quel kiosque ou comptoir agréé KOURI avec vos espèces. Présentez ce code PIN unique ou votre numéro de téléphone à l'agent.
+          </p>
+          <div style="display:flex; justify-content:space-between; align-items:center; background:#FFF; padding:12px 16px; border-radius:12px; border:1px solid #10B981; box-shadow:0 2px 8px rgba(16,185,129,0.1);">
+            <div>
+              <div style="font-size:0.75rem; text-transform:uppercase; color:var(--text-muted); font-weight:600;">Code PIN de Dépôt Cash</div>
+              <strong id="pos-display-pin" style="font-size:1.4rem; letter-spacing:0.2em; color:var(--ink); font-family:var(--font-heading);">--- ---</strong>
+            </div>
+            <button type="button" id="btn-copy-pos-pin" class="btn btn-outline btn-sm btn-pill" style="border-color:#10B981; color:#10B981; display:flex; align-items:center; gap:6px;">
+              <i data-lucide="copy" style="width:14px; height:14px;"></i> Copier
+            </button>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; margin-top:12px; font-size:0.82rem; color:#059669;">
+            <span class="pulse-dot"></span> En attente de validation par l'agent Point de Vente...
+          </div>
+        </div>
+
+        <!-- Amount Preset Chips -->
+        <div style="margin-bottom:14px;">
+          <label class="form-label" style="font-size:0.85rem; font-weight:600; color:var(--ink); margin-bottom:8px; display:block;">Montants Rapides</label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="chip-btn" data-amt="250">+250 HTG</button>
+            <button type="button" class="chip-btn active" data-amt="500">+500 HTG</button>
+            <button type="button" class="chip-btn" data-amt="1000">+1 000 HTG</button>
+            <button type="button" class="chip-btn" data-amt="2500">+2 500 HTG</button>
+            <button type="button" class="chip-btn" data-amt="5000">+5 000 HTG</button>
+          </div>
+        </div>
+
+        <div class="form-group" id="topup-amount-group" style="margin-bottom:20px;">
+          <label class="form-label" for="topup-amount" style="font-size:0.85rem; font-weight:600;">Kantite Lajan (HTG)</label>
+          <div style="position:relative;">
+            <input type="number" id="topup-amount" class="form-input" placeholder="500" value="500" min="10" max="50000" style="padding-left:42px; font-size:1.1rem; font-weight:700; height:48px; border-radius:12px;">
+            <span style="position:absolute; left:14px; top:14px; font-weight:700; color:var(--text-muted); font-size:0.9rem;">G</span>
+          </div>
+        </div>
+
+        <button type="button" id="btn-confirm-topup" class="btn btn-primary btn-block btn-lg btn-pill" style="height:50px; font-weight:700; display:flex; align-items:center; justify-content:center; gap:8px;">
+          <i data-lucide="arrow-right" style="width:18px; height:18px;"></i>
+          <span id="topup-btn-text">Kontinye nan Peman</span>
+        </button>
       </div>
 
-      <!-- TRANSACTIONS HISTORY -->
-      <div>
-        <h2 style="font-size:1.3rem; margin-bottom:16px;" data-i18n="transaction_history">Istorik Tranzaksyon yo</h2>
-        <div id="rider-transactions-list" style="display:flex; flex-direction:column; gap:12px;">
-          <div style="font-size:0.875rem; color:var(--text-muted);">N ap chaje istorik tranzaksyon yo...</div>
+      <!-- Transactions History -->
+      <div class="card" style="padding:24px; border-radius:20px; background:#FFFFFF; border:1px solid var(--border);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+          <div>
+            <h3 style="font-size:1.15rem; font-weight:700; margin-bottom:2px;" data-i18n="transaction_history">Dènye Tranzaksyon yo</h3>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin:0;">Istorik tout rechaj ak peman kous ou yo</p>
+          </div>
+          <button type="button" id="btn-refresh-tx" class="btn btn-ghost btn-sm" style="width:34px; height:34px; padding:0; border-radius:50%; border:1px solid var(--border);" title="Rafrechi">
+            <i data-lucide="refresh-cw" style="width:15px; height:15px;"></i>
+          </button>
+        </div>
+        <div id="transactions-list">
+          <div style="font-size:0.875rem; color:var(--text-muted); padding:16px 0; text-align:center;">N ap chaje istorik tranzaksyon yo...</div>
         </div>
       </div>
 
@@ -99,118 +314,232 @@
   <script src="/assets/js/components/toast.js"></script>
   <script src="/assets/js/components/logo.js"></script>
   <script src="/assets/js/components/payment-modal.js"></script>
+  <script src="/assets/js/payment-branding.js"></script>
   <script src="/assets/js/auth.js"></script>
+  <script src="/assets/js/pos-service.js"></script>
   <script src="/assets/js/navbar.js"></script>
 
   <script>
-    const topupBox = document.getElementById('topup-box');
-    let selectedMethod = 'moncash';
-    let currentUser = null;
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (window.lucide) window.lucide.createIcons();
 
-    function updateRiderBalanceUI(bal) {
-      const b = Number(bal) || 0;
-      const el = document.getElementById('wallet-balance-val');
-      if (el) {
-        el.setAttribute('data-money-htg', String(b));
-        el.textContent = `${b.toLocaleString()} HTG`;
-      }
-    }
+      const topupCard = document.getElementById('topup-card');
+      const posInfo = document.getElementById('pos-recharge-info');
+      const topupBtnText = document.getElementById('topup-btn-text');
+      const amountInput = document.getElementById('topup-amount');
+      let selectedMethod = 'moncash';
+      let currentUser = null;
+      let currentBalance = 0;
+      let posPollInterval = null;
 
-    async function loadRiderWallet() {
-      try {
-        if (window.authService) {
-          const session = await window.authService.getCurrentUser();
-          currentUser = session?.user || session?.profile || null;
-        }
-        if (window.db && currentUser?.email) {
-          const { data: prof } = await window.db
-            .from('kouriplus_profiles')
-            .select('id, wallet_balance, phone')
-            .eq('email', currentUser.email.trim().toLowerCase())
-            .maybeSingle();
-          if (prof) {
-            currentUser.id = prof.id;
-            if (prof.phone) currentUser.phone = prof.phone;
-            updateRiderBalanceUI(prof.wallet_balance || 0);
+      // Quick amount chips
+      document.querySelectorAll('.chip-btn').forEach(chip => {
+        chip.addEventListener('click', () => {
+          document.querySelectorAll('.chip-btn').forEach(c => c.classList.remove('active'));
+          chip.classList.add('active');
+          const amt = chip.dataset.amt;
+          if (amt && amountInput) {
+            amountInput.value = amt;
           }
-        }
-        if (currentUser?.id) {
-          const res = await fetch(`/api/payment/history?user_id=${encodeURIComponent(currentUser.id)}`);
-          const json = await res.json();
-          const listEl = document.getElementById('rider-transactions-list');
-          if (listEl) {
-            const items = (json.payments || []).filter(p => p.status === 'completed');
-            if (items.length === 0) {
-              listEl.innerHTML = `<div style="font-size:0.875rem; color:var(--text-muted);">Poko gen okenn tranzaksyon konfime pou kounye a.</div>`;
-            } else {
-              listEl.innerHTML = items.map(p => `
-                <div class="card" style="padding:14px; display:flex; justify-content:space-between; align-items:center;">
-                  <div style="display:flex; align-items:center; gap:12px;">
-                    <div style="width:36px; height:36px; border-radius:50%; background:var(--success-subtle); color:var(--success); display:flex; align-items:center; justify-content:center;">
-                      <i data-lucide="arrow-down-left" style="width:18px; height:18px;"></i>
-                    </div>
-                    <div>
-                      <div style="font-weight:700; font-size:0.9rem;">Rechaj ${(p.method || 'MonCash').toUpperCase()}</div>
-                      <div style="font-size:0.75rem; color:var(--text-muted);">${new Date(p.created_at).toLocaleString()} • ${p.reference_id}</div>
-                    </div>
-                  </div>
-                  <div style="font-weight:800; color:var(--success);">+${Number(p.amount).toLocaleString()} HTG</div>
-                </div>
-              `).join('');
-              if (window.lucide) window.lucide.createIcons();
-            }
-          }
-        }
-      } catch (e) {}
-    }
-
-    document.addEventListener('DOMContentLoaded', loadRiderWallet);
-
-    document.querySelectorAll('.topup-method-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        selectedMethod = btn.dataset.method;
-        document.querySelectorAll('.topup-method-btn').forEach(b => {
-          const isSel = b === btn;
-          const color = b.dataset.method === 'moncash' ? '#DC2626' : '#2563EB';
-          const bg = b.dataset.method === 'moncash' ? 'rgba(220,38,38,0.06)' : 'rgba(37,99,235,0.06)';
-          b.style.border = isSel ? `2px solid ${color}` : '1.5px solid var(--border)';
-          b.style.background = isSel ? bg : '#FFFFFF';
-          const chk = b.querySelector('.method-check');
-          if (chk) chk.style.display = isSel ? 'inline-block' : 'none';
         });
       });
-    });
 
-    document.getElementById('btn-open-topup')?.addEventListener('click', () => {
-      topupBox.style.display = 'block';
-      topupBox.scrollIntoView({ behavior: 'smooth' });
-    });
-    document.getElementById('btn-close-topup')?.addEventListener('click', () => {
-      topupBox.style.display = 'none';
-    });
+      function updateBalanceUI(bal) {
+        currentBalance = Number(bal) || 0;
+        const htgEl = document.getElementById('wallet-balance-htg');
+        const usdEl = document.getElementById('wallet-balance-usd');
+        if (htgEl) htgEl.textContent = `${currentBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} HTG`;
+        if (usdEl) usdEl.textContent = `≈ $${(currentBalance / 132).toFixed(2)} USD (To: 132.00)`;
+      }
 
-    document.getElementById('form-proof-upload')?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const amount = Number(document.getElementById('topup-amount').value);
-      if (!amount || amount <= 0) return;
-      topupBox.style.display = 'none';
-      window.openKouriPaymentModal({
-        amount,
-        method: selectedMethod,
-        purpose: 'topup',
-        user_id: currentUser?.id || null,
-        phone: currentUser?.phone || null,
-        onSuccess: async (paymentData) => {
-          showToast('success', 'Rechaj Reyisi!', `Ou rechaje bous ou a ${amount} HTG avèk siksè.`);
-          if (typeof paymentData.wallet_balance === 'number') updateRiderBalanceUI(paymentData.wallet_balance);
-          await loadRiderWallet();
-        },
-        onCancel: () => {
-          showToast('info', 'Anile', 'Peman an pa t konfime. Balans ou pa chanje.');
+      async function loadWalletData() {
+        try {
+          if (window.authService) {
+            const session = await window.authService.getCurrentUser();
+            currentUser = session?.user || session?.profile || null;
+          }
+          if (window.db && currentUser?.email) {
+            const { data: prof } = await window.db
+              .from('kouriplus_profiles')
+              .select('id, wallet_balance, phone, full_name')
+              .eq('email', currentUser.email.trim().toLowerCase())
+              .maybeSingle();
+            if (prof) {
+              currentUser.id = prof.id;
+              if (prof.phone) currentUser.phone = prof.phone;
+              if (prof.full_name) currentUser.full_name = prof.full_name;
+              updateBalanceUI(prof.wallet_balance || 0);
+            }
+          }
+
+          // Fetch real transaction history
+          const listEl = document.getElementById('transactions-list');
+          let payments = [];
+          if (currentUser?.id) {
+            try {
+              const res = await fetch(`/api/payment/history?user_id=${encodeURIComponent(currentUser.id)}`);
+              const json = await res.json();
+              payments = (json.payments || []).filter(p => p.status === 'completed');
+            } catch (e) {}
+          }
+
+          if (listEl) {
+            if (payments.length === 0) {
+              listEl.innerHTML = `
+                <div style="text-align:center; padding:32px 16px; color:var(--text-muted);">
+                  <div style="width:48px; height:48px; border-radius:50%; background:var(--surface-alt); margin:0 auto 12px; display:flex; align-items:center; justify-content:center; color:var(--text-muted);">
+                    <i data-lucide="receipt" style="width:24px; height:24px;"></i>
+                  </div>
+                  <div style="font-weight:600; color:var(--ink); margin-bottom:4px;" data-i18n="no_transactions_yet">Aucune transaction pour le moment</div>
+                  <div style="font-size:0.85rem;" data-i18n="no_transactions_sub">Effectuez une recharge ou une course pour afficher les détails ici.</div>
+                </div>
+              `;
+            } else {
+              listEl.innerHTML = payments.map(p => `
+                <div style="display:flex; align-items:center; justify-content:space-between; padding:14px 0; border-bottom:1px solid var(--border);">
+                  <div style="display:flex; align-items:center; gap:12px;">
+                    <div style="width:40px; height:40px; border-radius:50%; background:rgba(16,185,129,0.12); color:#10B981; display:flex; align-items:center; justify-content:center;">
+                      <i data-lucide="arrow-down-left" style="width:20px; height:20px;"></i>
+                    </div>
+                    <div>
+                      <div style="font-weight:700; font-size:0.92rem; color:var(--ink);">Recharge ${(p.method || 'MonCash').toUpperCase()}</div>
+                      <div style="font-size:0.76rem; color:var(--text-muted);">${new Date(p.created_at).toLocaleString()} • ${p.reference_id || 'REF-OK'}</div>
+                    </div>
+                  </div>
+                  <div style="font-weight:800; font-size:1.05rem; color:#10B981;">+${Number(p.amount).toLocaleString()} HTG</div>
+                </div>
+              `).join('');
+            }
+            if (window.i18n) window.i18n.translateDOM(listEl);
+            if (window.lucide) window.lucide.createIcons();
+          }
+        } catch (e) {
+          console.warn('Wallet load notice:', e);
+        }
+      }
+
+      await loadWalletData();
+
+      document.getElementById('btn-refresh-tx')?.addEventListener('click', async () => {
+        const btn = document.getElementById('btn-refresh-tx');
+        btn.style.transform = 'rotate(180deg)';
+        btn.style.transition = 'transform 0.4s ease';
+        await loadWalletData();
+        setTimeout(() => { btn.style.transform = ''; }, 400);
+      });
+
+      // Method selection
+      document.querySelectorAll('.method-pill-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          document.querySelectorAll('.method-pill-btn').forEach(b => {
+            b.classList.remove('selected');
+            const check = b.querySelector('.method-check');
+            if (check) check.style.display = 'none';
+          });
+          btn.classList.add('selected');
+          const check = btn.querySelector('.method-check');
+          if (check) check.style.display = 'inline-block';
+          selectedMethod = btn.dataset.method;
+
+          if (selectedMethod === 'pos_cash') {
+            if (posInfo) posInfo.style.display = 'block';
+            if (topupBtnText) topupBtnText.textContent = 'Générer Mon Code PIN Point de Vente';
+            await generatePosPin();
+          } else {
+            if (posInfo) posInfo.style.display = 'none';
+            if (topupBtnText) topupBtnText.textContent = 'Kontinye nan Peman';
+            if (posPollInterval) clearInterval(posPollInterval);
+          }
+        });
+      });
+
+      async function generatePosPin() {
+        if (window.posService && currentUser) {
+          const pinReq = await window.posService.createClientRechargeRequest({
+            clientId: currentUser.id || 'client-guest',
+            clientPhone: currentUser.phone || '+509 3712-3456',
+            clientName: currentUser.full_name || 'Client KOURI',
+            amount: Number(amountInput.value) || 500
+          });
+          const pinEl = document.getElementById('pos-display-pin');
+          if (pinEl) pinEl.textContent = pinReq.pin_code || pinReq.pin || '749 201';
+          return pinReq;
+        }
+      }
+
+      // Copy PIN
+      document.getElementById('btn-copy-pos-pin')?.addEventListener('click', () => {
+        const pin = document.getElementById('pos-display-pin')?.textContent.replace(/\s+/g, '');
+        if (pin && pin !== '------') {
+          navigator.clipboard.writeText(pin).then(() => {
+            showToast('info', 'Kopiye', `Kòd PIN ${pin} kopiye nan clipboard!`);
+          });
         }
       });
-    });
-      }, 1500);
+
+      document.getElementById('btn-open-topup')?.addEventListener('click', () => {
+        topupCard.style.display = 'block';
+        topupCard.scrollIntoView({ behavior: 'smooth' });
+      });
+
+      document.getElementById('btn-close-topup')?.addEventListener('click', () => {
+        topupCard.style.display = 'none';
+        if (posPollInterval) clearInterval(posPollInterval);
+      });
+
+      document.getElementById('btn-confirm-topup')?.addEventListener('click', async () => {
+        const amount = Number(amountInput.value);
+        if (!amount || amount <= 0) {
+          showToast('error', 'Erè', 'Tanpri antre yon montan ki pi gwo pase 0.');
+          return;
+        }
+
+        if (selectedMethod === 'pos_cash') {
+          const pinReq = await generatePosPin();
+          const pinCode = pinReq?.pin_code || pinReq?.pin || '749 201';
+          showToast('success', 'Kòd PIN Jenere!', `Bay ajan an kòd ${pinCode} pou li valide depo ${amount} HTG la.`);
+
+          // Start polling for POS completion
+          if (posPollInterval) clearInterval(posPollInterval);
+          posPollInterval = setInterval(async () => {
+            if (window.db && currentUser?.id) {
+              const { data: prof } = await window.db
+                .from('kouriplus_profiles')
+                .select('wallet_balance')
+                .eq('id', currentUser.id)
+                .maybeSingle();
+              if (prof && prof.wallet_balance !== currentBalance) {
+                clearInterval(posPollInterval);
+                updateBalanceUI(prof.wallet_balance);
+                showToast('success', 'Depo Konfime!', `Point de Vente an valide depo ${amount} HTG ou a avèk siksè.`);
+                topupCard.style.display = 'none';
+                loadWalletData();
+              }
+            }
+          }, 3000);
+          return;
+        }
+
+        topupCard.style.display = 'none';
+
+        window.openKouriPaymentModal({
+          amount,
+          method: selectedMethod,
+          purpose: 'topup',
+          user_id: currentUser?.id || null,
+          phone: currentUser?.phone || null,
+          onSuccess: async (paymentData) => {
+            showToast('success', 'Rechaj Reyisi!', `Ou rechaje bous ou a ${amount} HTG avèk siksè. Kòd: ${paymentData.reference_id}`);
+            if (typeof paymentData.wallet_balance === 'number') {
+              updateBalanceUI(paymentData.wallet_balance);
+            }
+            await loadWalletData();
+          },
+          onCancel: () => {
+            showToast('info', 'Anile', 'Peman an pa t konfime. Balans ou pa chanje.');
+          }
+        });
+      });
     });
   </script>
 </body>

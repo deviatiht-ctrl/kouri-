@@ -5,9 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
   <meta name="admin-page-title" content="Alèt SOS & Sipò Kliyan">
   <title>SOS & Tikè — KOURI Admin</title>
-
-  <link rel="icon" type="image/svg+xml" href="/assets/img/icon-placeholder.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
+  <link rel="apple-touch-icon-precomposed" href="/assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="KOURI +">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0B0F1A">
   <link rel="manifest" href="/manifest.json">
+
+  
+  
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800" rel="stylesheet">
@@ -52,16 +62,11 @@
                   <th>Aksyon</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody id="table-sos-body">
                 <tr>
-                  <td data-label="Lè">12 Nov, 21:14</td>
-                  <td data-label="Itilizatè"><strong>Peterson Noel</strong></td>
-                  <td data-label="Wòl"><span class="badge">Chofè</span></td>
-                  <td data-label="GPS">18.5432, -72.3389 (Champs de Mars)</td>
-                  <td data-label="Kous">#KR-8910</td>
-                  <td data-label="Estati"><span class="badge badge-success">Rezoud</span></td>
-                  <td data-label="Aksyon">
-                    <button type="button" class="btn btn-outline btn-sm">Rapò Ijans</button>
+                  <td colspan="7" style="text-align:center; padding:28px; color:var(--text-muted);">
+                    <i data-lucide="shield-check" style="width:24px; height:24px; color:var(--success); display:inline-block; vertical-align:middle; margin-right:6px;"></i>
+                    Pa gen okenn alèt SOS deklanche. Tout kous yo ap dewoule an sekirite.
                   </td>
                 </tr>
               </tbody>
@@ -71,7 +76,12 @@
 
         <!-- Customer Support Tickets Section -->
         <div>
-          <h2 style="font-size:1.4rem; margin-bottom:16px;">Tikè Sipò Kliyan</h2>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+            <h2 style="font-size:1.4rem; margin:0;">Tikè Sipò Kliyan</h2>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-new-ticket">
+              <i data-lucide="plus"></i> Nouvo Tikè
+            </button>
+          </div>
 
           <div class="data-table-container">
             <table class="data-table">
@@ -86,18 +96,11 @@
                   <th>Aksyon</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody id="table-tickets-body">
                 <tr>
-                  <td data-label="ID"><code>#TCK-201</code></td>
-                  <td data-label="Itilizatè">Jean-Baptiste Delva</td>
-                  <td data-label="Sijè">Objè bliye nan machin nan (Linèt solèy)</td>
-                  <td data-label="Priyorite"><span class="badge badge-warning">Mwayen</span></td>
-                  <td data-label="Dat">14 Nov, 15:00</td>
-                  <td data-label="Estati"><span class="badge badge-accent">Ouvri</span></td>
-                  <td data-label="Aksyon">
-                    <button type="button" class="btn btn-primary btn-sm" onclick="showToast('info', 'Tikè', 'Detay tikè louvri pou reponn.')">
-                      Reponn Kliyan
-                    </button>
+                  <td colspan="7" style="text-align:center; padding:28px; color:var(--text-muted);">
+                    <i data-lucide="inbox" style="width:24px; height:24px; color:var(--text-muted); display:inline-block; vertical-align:middle; margin-right:6px;"></i>
+                    Pa gen okenn tikè sipò anrejistre pou kounye a.
                   </td>
                 </tr>
               </tbody>
@@ -115,5 +118,105 @@
   <script src="/assets/js/components/logo.js"></script>
   <script src="/assets/js/auth.js"></script>
   <script src="/assets/js/admin/admin-nav.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (window.lucide) window.lucide.createIcons();
+
+      const sosBody = document.getElementById('table-sos-body');
+      const ticketsBody = document.getElementById('table-tickets-body');
+
+      async function loadSupportData() {
+        try {
+          if (window.db) {
+            // Check for SOS alerts in settings
+            const { data: sosData } = await window.db
+              .from('kouriplus_settings')
+              .select('value')
+              .eq('key', 'sos_alerts')
+              .maybeSingle();
+
+            if (sosData && Array.isArray(sosData.value) && sosData.value.length > 0) {
+              sosBody.innerHTML = sosData.value.map(s => `
+                <tr>
+                  <td data-label="Lè">${new Date(s.timestamp || s.created_at).toLocaleString()}</td>
+                  <td data-label="Itilizatè"><strong>${s.user_name || 'Itilizatè'}</strong></td>
+                  <td data-label="Wòl"><span class="badge">${s.role || 'Chofè'}</span></td>
+                  <td data-label="GPS">${s.lat || '18.54'}, ${s.lng || '-72.33'} (${s.location || 'Pòtoprens'})</td>
+                  <td data-label="Kous">#${s.ride_id || 'N/A'}</td>
+                  <td data-label="Estati"><span class="badge ${s.status === 'resolved' ? 'badge-success' : 'badge-danger'}">${s.status || 'Aktif'}</span></td>
+                  <td data-label="Aksyon">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="showToast('info', 'SOS', 'Rapò ijans louvri.')">Rapò Ijans</button>
+                  </td>
+                </tr>
+              `).join('');
+            }
+
+            // Check for Support tickets in settings
+            const { data: ticketData } = await window.db
+              .from('kouriplus_settings')
+              .select('value')
+              .eq('key', 'support_tickets')
+              .maybeSingle();
+
+            if (ticketData && Array.isArray(ticketData.value) && ticketData.value.length > 0) {
+              ticketsBody.innerHTML = ticketData.value.map(t => `
+                <tr>
+                  <td data-label="ID"><code>${t.id}</code></td>
+                  <td data-label="Itilizatè"><strong>${t.user_name}</strong></td>
+                  <td data-label="Sijè">${t.subject}</td>
+                  <td data-label="Priyorite"><span class="badge ${t.priority === 'urgent' ? 'badge-danger' : 'badge-warning'}">${t.priority}</span></td>
+                  <td data-label="Dat">${new Date(t.created_at).toLocaleDateString()}</td>
+                  <td data-label="Estati"><span class="badge ${t.status === 'closed' ? 'badge-success' : 'badge-accent'}">${t.status}</span></td>
+                  <td data-label="Aksyon">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="showToast('info', 'Tikè', 'Detay tikè...')">Reponn</button>
+                  </td>
+                </tr>
+              `).join('');
+            }
+          }
+          if (window.lucide) window.lucide.createIcons();
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      loadSupportData();
+
+      document.getElementById('btn-new-ticket')?.addEventListener('click', async () => {
+        const subject = prompt('Sijè tikè a:');
+        if (!subject) return;
+        const userName = prompt('Non itilizatè a:') || 'Kliyan KOURI';
+        
+        const newTicket = {
+          id: '#TCK-' + Math.floor(100 + Math.random() * 900),
+          user_name: userName,
+          subject: subject,
+          priority: 'Mwayen',
+          created_at: new Date().toISOString(),
+          status: 'Ouvri'
+        };
+
+        if (window.db) {
+          const { data } = await window.db
+            .from('kouriplus_settings')
+            .select('value')
+            .eq('key', 'support_tickets')
+            .maybeSingle();
+
+          const tickets = (data && Array.isArray(data.value)) ? data.value : [];
+          tickets.unshift(newTicket);
+          await window.db.from('kouriplus_settings').upsert({
+            key: 'support_tickets',
+            value: tickets,
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'key' });
+        }
+
+        showToast('success', 'Tikè Kreye', 'Nouvo tikè sipò anrejistre.');
+        loadSupportData();
+      });
+    });
+  </script>
 </body>
 </html>

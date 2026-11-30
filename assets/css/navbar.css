@@ -19,7 +19,7 @@
 .navbar-pill {
   pointer-events: auto;
   width: 100%;
-  max-width: 900px;
+  max-width: 1040px;
   height: 64px;
   background: rgba(255, 255, 255, 0.82);
   backdrop-filter: blur(20px) saturate(180%);
@@ -44,6 +44,7 @@
   align-items: center;
   gap: 12px;
   text-decoration: none;
+  flex-shrink: 0;
 }
 
 .navbar-brand-logo {
@@ -55,19 +56,21 @@
 .navbar-links {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   list-style: none;
+  flex-wrap: nowrap;
 }
 
 .navbar-link {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 14px;
+  padding: 8px 12px;
   border-radius: var(--radius-full);
-  font-size: 0.875rem;
+  font-size: 0.85rem;
   font-weight: 600;
   color: var(--text-muted);
+  white-space: nowrap;
   transition: all var(--transition-fast);
 }
 
@@ -79,7 +82,8 @@
 .navbar-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 /* Language and Currency Switcher in Navbar */
@@ -169,17 +173,179 @@
   background: var(--border);
 }
 
-/* Hide desktop navbar on mobile phones when bottom bar takes over */
+/* Mobile Menu Button - hidden on desktop */
+.navbar-mobile-menu-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface-alt, #F8FAFC);
+  color: var(--ink);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-right: 6px;
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.navbar-mobile-menu-btn:active {
+  transform: scale(0.92);
+  background: rgba(11, 15, 26, 0.08);
+}
+
+/* Mobile Slide-out Navigation Drawer */
+.mobile-nav-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 15, 26, 0.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 9998;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mobile-nav-drawer-backdrop.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.mobile-nav-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: min(320px, 85vw);
+  background: #FFFFFF;
+  z-index: 9999;
+  box-shadow: 8px 0 32px rgba(11, 15, 26, 0.16);
+  transform: translateX(-105%);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.mobile-nav-drawer.active {
+  transform: translateX(0);
+}
+
+.drawer-header {
+  padding: 20px 16px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--surface-alt, #F8FAFC);
+}
+
+.drawer-user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.drawer-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid var(--border);
+}
+
+.drawer-links {
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.drawer-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px;
+  border-radius: var(--radius-md, 10px);
+  text-decoration: none;
+  color: var(--ink);
+  font-size: 0.925rem;
+  font-weight: 600;
+  transition: all 0.18s ease;
+}
+
+.drawer-link-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.drawer-link i, .drawer-link svg {
+  width: 18px;
+  height: 18px;
+  color: var(--text-muted);
+  transition: color 0.18s ease;
+}
+
+.drawer-link:hover, .drawer-link:active {
+  background: var(--surface-alt, #F8FAFC);
+}
+
+.drawer-link.active {
+  background: rgba(37, 99, 235, 0.08);
+  color: var(--accent);
+}
+
+.drawer-link.active i, .drawer-link.active svg {
+  color: var(--accent);
+}
+
+.drawer-footer {
+  padding: 16px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-alt, #F8FAFC);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Responsive top navbar on mobile */
 @media (max-width: 768px) {
+  .navbar-mobile-menu-btn {
+    display: inline-flex;
+  }
   .navbar-desktop-wrapper {
     top: 8px;
     padding: 0 8px;
   }
   .navbar-pill {
     height: 52px;
-    padding: 0 12px;
+    padding: 0 8px;
   }
   .navbar-links {
     display: none;
+  }
+  .navbar-actions {
+    gap: 4px;
+  }
+  #btn-currency-toggle {
+    display: none !important;
+  }
+  .nav-user-pill {
+    padding: 4px 8px 4px 4px;
+    max-width: 95px;
+  }
+  .nav-user-pill span {
+    max-width: 55px;
+  }
+  .nav-dropdown-btn {
+    padding: 5px 8px;
+    font-size: 0.75rem;
   }
 }

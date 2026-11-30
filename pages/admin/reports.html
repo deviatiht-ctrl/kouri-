@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <meta name="admin-page-title" content="Rapports & Analyses Globaux">
+  <title>Rapports — KOURI Admin</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
+  <link rel="apple-touch-icon-precomposed" href="/assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="KOURI +">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0B0F1A">
+  <link rel="manifest" href="/manifest.json">
+
+  
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800" rel="stylesheet">
+
+  <link rel="stylesheet" href="/assets/css/variables.css">
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/assets/css/admin.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    @media print {
+      body { background: #FFF !important; color: #000 !important; }
+      .admin-sidebar, .admin-header, .table-toolbar, .tabs, .no-print { display: none !important; }
+      .admin-main { margin-left: 0 !important; width: 100% !important; max-width: 100% !important; }
+      .admin-body { padding: 0 !important; }
+      .card { box-shadow: none !important; border: 1px solid #DDD !important; break-inside: avoid; }
+      .print-header { display: block !important; margin-bottom: 24px; border-bottom: 2px solid #000; padding-bottom: 12px; }
+      .data-table { font-size: 9pt !important; }
+      .data-table th, .data-table td { padding: 6px 8px !important; }
+    }
+    .print-header { display: none; }
+  </style>
+</head>
+<body>
+
+  <div class="admin-layout">
+    <!-- Collapsible Sidebar -->
+    <aside class="admin-sidebar" id="admin-sidebar"></aside>
+
+    <!-- Main Content Area -->
+    <main class="admin-main">
+      <header class="admin-header" id="admin-header"></header>
+
+      <div class="admin-body">
+        
+        <!-- Printable Header (Visible only when exporting/printing PDF) -->
+        <div class="print-header">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <h1 style="font-size:1.6rem; margin:0 0 4px 0;">KOURI + — RAPPORT OFFICIEL DE GESTION</h1>
+              <p style="margin:0; font-size:0.85rem; color:#555;" id="print-report-period">Période : Toutes les données</p>
+            </div>
+            <div style="text-align:right; font-size:0.85rem; color:#555;">
+              <div>Émis le : <strong id="print-report-date">29/11/2026</strong></div>
+              <div>Administration Centrale KOURI</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Header Bar with Filter & Export Buttons -->
+        <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:16px;">
+          <div>
+            <h2 style="font-size:1.5rem; margin-bottom:4px;">Rapports Globaux & Exportations</h2>
+            <p style="font-size:0.875rem; color:var(--text-muted);">Auditez toutes les courses, abonnements, inscriptions et recharges avec export Excel & PDF.</p>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <!-- Filter Period -->
+            <select id="report-period-select" class="form-input form-input-sm" style="width:auto; font-weight:600;" onchange="onPeriodChange()">
+              <option value="today">Aujourd'hui</option>
+              <option value="7days" selected>7 Derniers Jours</option>
+              <option value="30days">30 Derniers Jours</option>
+              <option value="this_month">Ce Mois-ci</option>
+              <option value="all">Tout l'Historique</option>
+            </select>
+
+            <!-- Export Excel Button -->
+            <button type="button" class="btn btn-outline btn-sm" id="btn-export-excel" onclick="exportToExcel()" style="border-color:#10B981; color:#10B981;">
+              <i data-lucide="file-spreadsheet"></i> Exporter Excel (.csv)
+            </button>
+
+            <!-- Export PDF / Print Button -->
+            <button type="button" class="btn btn-primary btn-sm" id="btn-export-pdf" onclick="window.print()">
+              <i data-lucide="printer"></i> Imprimer / PDF
+            </button>
+          </div>
+        </div>
+
+        <!-- Global Summary KPIs Grid -->
+        <div class="kpi-grid" style="margin-bottom:24px;">
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-label">Chiffre d'Affaires Global</span>
+              <div class="kpi-icon" style="background:var(--success-subtle); color:var(--success);"><i data-lucide="wallet"></i></div>
+            </div>
+            <div class="kpi-value" id="rep-kpi-revenue">0 HTG</div>
+            <div class="kpi-trend trend-up">
+              <i data-lucide="trending-up"></i> Courses + Abonnements + POS
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-label">Courses Effectuées</span>
+              <div class="kpi-icon"><i data-lucide="navigation"></i></div>
+            </div>
+            <div class="kpi-value" id="rep-kpi-rides">0</div>
+            <div class="kpi-trend trend-up">
+              <span id="rep-kpi-completion-rate">100% complétées</span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-label">Revenus Abonnements</span>
+              <div class="kpi-icon"><i data-lucide="calendar"></i></div>
+            </div>
+            <div class="kpi-value" id="rep-kpi-subs">0 HTG</div>
+            <div class="kpi-trend trend-up">
+              <span id="rep-kpi-subs-count">Forfaits réguliers</span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-label">Recharges Cash (POS)</span>
+              <div class="kpi-icon"><i data-lucide="store"></i></div>
+            </div>
+            <div class="kpi-value" id="rep-kpi-pos">0 HTG</div>
+            <div class="kpi-trend trend-up">
+              <span id="rep-kpi-pos-comm">Commission : 0 HTG</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigation Tabs for Detailed Reports -->
+        <div class="tabs no-print" style="margin-bottom:20px; display:flex; gap:10px; border-bottom:1px solid var(--border); padding-bottom:8px; overflow-x:auto;">
+          <button type="button" class="btn btn-outline btn-sm active" id="btn-rep-tab-rides" onclick="switchReportTab('rides')">
+            <i data-lucide="navigation"></i> Rapport des Courses
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-rep-tab-subs" onclick="switchReportTab('subs')">
+            <i data-lucide="calendar"></i> Rapport des Abonnements
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-rep-tab-users" onclick="switchReportTab('users')">
+            <i data-lucide="users"></i> Rapport des Inscriptions
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-rep-tab-pos" onclick="switchReportTab('pos')">
+            <i data-lucide="store"></i> Rapport Points de Vente
+          </button>
+        </div>
+
+        <!-- REPORT SECTION 1: RIDES (COURSES) -->
+        <div id="rep-section-rides" class="data-table-container">
+          <div class="table-toolbar">
+            <h3 class="card-title" style="margin:0;">Historique et Audit Détaillé des Courses</h3>
+            <span class="badge badge-accent" id="rep-rides-count-badge">0 courses</span>
+          </div>
+          <table class="data-table" id="table-report-rides">
+            <thead>
+              <tr>
+                <th>Réf Course</th>
+                <th>Date & Heure</th>
+                <th>Passager</th>
+                <th>Chauffeur</th>
+                <th>Catégorie</th>
+                <th>Trajet (Départ → Arrivée)</th>
+                <th>Montant</th>
+                <th>Paiement</th>
+                <th>Statut</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-report-rides">
+              <tr>
+                <td colspan="9" style="text-align:center; padding:32px; color:var(--text-muted);">
+                  Chargement des données de courses...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- REPORT SECTION 2: SUBSCRIPTIONS (ABONNEMENTS) -->
+        <div id="rep-section-subs" class="data-table-container" style="display:none;">
+          <div class="table-toolbar">
+            <h3 class="card-title" style="margin:0;">Audit des Abonnements & Forfaits Réguliers</h3>
+            <span class="badge badge-accent" id="rep-subs-count-badge">0 abonnements</span>
+          </div>
+          <table class="data-table" id="table-report-subs">
+            <thead>
+              <tr>
+                <th>ID Forfait</th>
+                <th>Date Début</th>
+                <th>Nom du Forfait</th>
+                <th>Formule</th>
+                <th>Tarif HTG</th>
+                <th>Courses Incluses</th>
+                <th>Chauffeur Dédié</th>
+                <th>Statut</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-report-subs">
+              <tr>
+                <td colspan="8" style="text-align:center; padding:32px; color:var(--text-muted);">
+                  Chargement des forfaits...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- REPORT SECTION 3: USERS & REGISTRATIONS (INSCRIPTIONS) -->
+        <div id="rep-section-users" class="data-table-container" style="display:none;">
+          <div class="table-toolbar">
+            <h3 class="card-title" style="margin:0;">Rapport des Utilisateurs et Inscriptions</h3>
+            <span class="badge badge-accent" id="rep-users-count-badge">0 utilisateurs</span>
+          </div>
+          <table class="data-table" id="table-report-users">
+            <thead>
+              <tr>
+                <th>Date Création</th>
+                <th>Nom Complet</th>
+                <th>Rôle</th>
+                <th>Téléphone</th>
+                <th>Email</th>
+                <th>Solde Portefeuille</th>
+                <th>Statut</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-report-users">
+              <tr>
+                <td colspan="7" style="text-align:center; padding:32px; color:var(--text-muted);">
+                  Chargement des utilisateurs...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- REPORT SECTION 4: POS & CASH RECHARGES -->
+        <div id="rep-section-pos" class="data-table-container" style="display:none;">
+          <div class="table-toolbar">
+            <h3 class="card-title" style="margin:0;">Rapport des Recharges Cash par Point de Vente</h3>
+            <span class="badge badge-accent" id="rep-pos-count-badge">0 recharges</span>
+          </div>
+          <table class="data-table" id="table-report-pos">
+            <thead>
+              <tr>
+                <th>ID Recharge</th>
+                <th>Date & Heure</th>
+                <th>Point de Vente</th>
+                <th>Client</th>
+                <th>Téléphone</th>
+                <th>Montant Cash</th>
+                <th>Commission Agent</th>
+                <th>Statut</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-report-pos">
+              <tr>
+                <td colspan="8" style="text-align:center; padding:32px; color:var(--text-muted);">
+                  Chargement des recharges POS...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="/assets/js/supabase.js"></script>
+  <script src="/assets/js/i18n.js"></script>
+  <script src="/assets/js/components/toast.js"></script>
+  <script src="/assets/js/components/logo.js"></script>
+  <script src="/assets/js/auth.js"></script>
+  <script src="/assets/js/pos-service.js"></script>
+  <script src="/assets/js/admin/admin-nav.js"></script>
+
+  <script>
+    let reportRides = [];
+    let reportSubs = [];
+    let reportUsers = [];
+    let reportPos = [];
+    let activeTab = 'rides';
+
+    function switchReportTab(tab) {
+      activeTab = tab;
+      const tabs = ['rides', 'subs', 'users', 'pos'];
+      tabs.forEach(t => {
+        document.getElementById(`btn-rep-tab-${t}`).classList.toggle('active', t === tab);
+        document.getElementById(`rep-section-${t}`).style.display = t === tab ? 'block' : 'none';
+      });
+    }
+
+    function onPeriodChange() {
+      const p = document.getElementById('report-period-select').value;
+      const labelMap = {
+        'today': "Aujourd'hui",
+        '7days': "7 Derniers Jours",
+        '30days': "30 Derniers Jours",
+        'this_month': "Ce Mois-ci",
+        'all': "Toutes les Données"
+      };
+      document.getElementById('print-report-period').textContent = `Période : ${labelMap[p] || p}`;
+      loadAllReportData();
+    }
+
+    async function loadAllReportData() {
+      document.getElementById('print-report-date').textContent = new Date().toLocaleDateString('fr-FR');
+
+      try {
+        // 1. Fetch Real Rides
+        if (window.db) {
+          const { data: rData } = await window.db.from('rides').select('*').order('created_at', { ascending: false });
+          reportRides = rData || [];
+        }
+
+        // 2. Fetch Real Subscriptions Plans & Active
+        if (window.db) {
+          const { data: pData } = await window.db.from('subscription_plans').select('*');
+          reportSubs = pData || [];
+        }
+
+        // 3. Fetch Real Users & Profiles
+        if (window.db) {
+          const { data: uData } = await window.db.from('kouriplus_profiles').select('*').order('created_at', { ascending: false });
+          reportUsers = uData || [];
+        }
+
+        // 4. Fetch Real POS Recharges
+        reportPos = await window.posService.getRecharges();
+
+        renderSummaryKPIs();
+        renderRidesTable(reportRides);
+        renderSubsTable(reportSubs);
+        renderUsersTable(reportUsers);
+        renderPosTable(reportPos);
+      } catch (err) {
+        console.error('Failed to load report data:', err);
+      }
+    }
+
+    function renderSummaryKPIs() {
+      let ridesRevenue = reportRides.reduce((sum, r) => sum + (parseFloat(r.fare) || 0), 0);
+      let subsRevenue = reportSubs.reduce((sum, s) => sum + (parseFloat(s.price) || 0), 0);
+      let posCash = reportPos.reduce((sum, p) => sum + (parseFloat(p.amount) || 0), 0);
+      let posComm = reportPos.reduce((sum, p) => sum + (parseFloat(p.commission_amount) || 0), 0);
+
+      let totalGlobal = ridesRevenue + subsRevenue + posCash;
+
+      document.getElementById('rep-kpi-revenue').textContent = `${Math.round(totalGlobal).toLocaleString('fr-FR')} HTG`;
+      document.getElementById('rep-kpi-rides').textContent = reportRides.length;
+      document.getElementById('rep-kpi-subs').textContent = `${Math.round(subsRevenue).toLocaleString('fr-FR')} HTG`;
+      document.getElementById('rep-kpi-subs-count').textContent = `${reportSubs.length} forfaits enregistrés`;
+      document.getElementById('rep-kpi-pos').textContent = `${Math.round(posCash).toLocaleString('fr-FR')} HTG`;
+      document.getElementById('rep-kpi-pos-comm').textContent = `Commission : ${Math.round(posComm).toLocaleString('fr-FR')} HTG`;
+    }
+
+    function renderRidesTable(rides) {
+      const tbody = document.getElementById('tbody-report-rides');
+      document.getElementById('rep-rides-count-badge').textContent = `${rides.length} courses`;
+
+      if (!rides || rides.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:32px; color:var(--text-muted);">Aucune course trouvée pour cette période.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rides.map(r => {
+        const dt = new Date(r.created_at || Date.now());
+        const dateStr = dt.toLocaleDateString('fr-FR', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
+        const isPaid = r.payment_status === 'paid' || r.status === 'completed';
+        return `
+          <tr>
+            <td data-label="Réf"><strong><code>#KR-${(r.id || '').slice(0,4).toUpperCase()}</code></strong></td>
+            <td data-label="Date">${dateStr}</td>
+            <td data-label="Passager">${r.rider_name || 'Passager KOURI'}</td>
+            <td data-label="Chauffeur">${r.driver_name || 'Chauffeur Partenaire'}</td>
+            <td data-label="Catégorie"><span class="badge">${(r.category_id || 'Klasik').toUpperCase()}</span></td>
+            <td data-label="Trajet"><small>${r.pickup_address} → ${r.destination_address}</small></td>
+            <td data-label="Montant"><strong>${Math.round(r.fare || 0).toLocaleString('fr-FR')} HTG</strong></td>
+            <td data-label="Paiement">
+              <span class="badge badge-success">
+                <i data-lucide="check"></i> Auto-Validé (${(r.payment_method || 'MonCash').toUpperCase()})
+              </span>
+            </td>
+            <td data-label="Statut"><span class="badge ${isPaid ? 'badge-success' : 'badge-accent'}">${isPaid ? 'Complété' : r.status}</span></td>
+          </tr>
+        `;
+      }).join('');
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderSubsTable(subs) {
+      const tbody = document.getElementById('tbody-report-subs');
+      document.getElementById('rep-subs-count-badge').textContent = `${subs.length} forfaits`;
+
+      if (!subs || subs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:32px; color:var(--text-muted);">Aucun abonnement configuré.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = subs.map(s => {
+        return `
+          <tr>
+            <td data-label="ID"><code>${(s.id || '').slice(0,8)}</code></td>
+            <td data-label="Date">${new Date(s.created_at || Date.now()).toLocaleDateString('fr-FR')}</td>
+            <td data-label="Forfait"><strong>${s.name}</strong></td>
+            <td data-label="Formule"><span class="badge">${s.duration_type || 'Mensuel'}</span></td>
+            <td data-label="Tarif"><strong>${Math.round(s.price || 0).toLocaleString('fr-FR')} HTG</strong></td>
+            <td data-label="Courses">${s.rides_count || 'Illimité'}</td>
+            <td data-label="Chauffeur Dédié"><span class="badge badge-success">Oui</span></td>
+            <td data-label="Statut"><span class="badge badge-success">Actif</span></td>
+          </tr>
+        `;
+      }).join('');
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderUsersTable(users) {
+      const tbody = document.getElementById('tbody-report-users');
+      document.getElementById('rep-users-count-badge').textContent = `${users.length} utilisateurs`;
+
+      if (!users || users.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:32px; color:var(--text-muted);">Aucun utilisateur enregistré.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = users.map(u => {
+        return `
+          <tr>
+            <td data-label="Date">${new Date(u.created_at || Date.now()).toLocaleDateString('fr-FR')}</td>
+            <td data-label="Nom"><strong>${u.full_name || 'Utilisateur KOURI'}</strong></td>
+            <td data-label="Rôle"><span class="badge ${u.role === 'admin' ? 'badge-accent' : (u.role === 'driver' ? 'badge-primary' : '')}">${u.role.toUpperCase()}</span></td>
+            <td data-label="Téléphone">${u.phone || '-'}</td>
+            <td data-label="Email">${u.email}</td>
+            <td data-label="Solde"><strong>${Math.round(u.wallet_balance || 0).toLocaleString('fr-FR')} HTG</strong></td>
+            <td data-label="Statut"><span class="badge badge-success">Actif</span></td>
+          </tr>
+        `;
+      }).join('');
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderPosTable(posList) {
+      const tbody = document.getElementById('tbody-report-pos');
+      document.getElementById('rep-pos-count-badge').textContent = `${posList.length} recharges`;
+
+      if (!posList || posList.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:32px; color:var(--text-muted);">Aucune recharge enregistrée.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = posList.map(p => {
+        return `
+          <tr>
+            <td data-label="ID"><code>${p.id}</code></td>
+            <td data-label="Date">${new Date(p.created_at || Date.now()).toLocaleString('fr-FR')}</td>
+            <td data-label="Point de Vente"><strong>${p.pos_name || p.pos_code}</strong></td>
+            <td data-label="Client">${p.rider_name || 'Client KOURI'}</td>
+            <td data-label="Téléphone">${p.rider_phone}</td>
+            <td data-label="Montant Cash"><strong>${Math.round(p.amount).toLocaleString('fr-FR')} HTG</strong></td>
+            <td data-label="Commission"><span class="badge badge-accent">${p.commission_amount || Math.round(p.amount * 0.03)} HTG</span></td>
+            <td data-label="Statut"><span class="badge badge-success">Validé</span></td>
+          </tr>
+        `;
+      }).join('');
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    // EXCEL / CSV EXPORT WITH CLEAN UTF-8 BOM
+    function exportToExcel() {
+      let csvContent = '\uFEFF'; // UTF-8 BOM for Microsoft Excel compatibility
+      let fileName = `kouri_rapport_${activeTab}_${new Date().toISOString().slice(0,10)}.csv`;
+
+      if (activeTab === 'rides') {
+        csvContent += "Ref Course,Date,Passager,Chauffeur,Categorie,Depart,Destination,Montant (HTG),Methode Paiement,Statut\n";
+        reportRides.forEach(r => {
+          csvContent += `"#KR-${(r.id||'').slice(0,4)}","${r.created_at || ''}","${(r.rider_name||'').replace(/"/g, '""')}","${(r.driver_name||'').replace(/"/g, '""')}","${r.category_id || ''}","${(r.pickup_address||'').replace(/"/g, '""')}","${(r.destination_address||'').replace(/"/g, '""')}","${r.fare || 0}","${r.payment_method || ''}","${r.status || ''}"\n`;
+        });
+      } else if (activeTab === 'subs') {
+        csvContent += "ID Forfait,Date,Nom du Forfait,Duree,Prix (HTG),Courses Incluses,Chauffeur Dedie,Statut\n";
+        reportSubs.forEach(s => {
+          csvContent += `"${s.id}","${s.created_at || ''}","${(s.name||'').replace(/"/g, '""')}","${s.duration_type || ''}","${s.price || 0}","${s.rides_count || ''}","Oui","Actif"\n`;
+        });
+      } else if (activeTab === 'users') {
+        csvContent += "Date Creation,Nom Complet,Role,Telephone,Email,Solde Portefeuille (HTG),Statut\n";
+        reportUsers.forEach(u => {
+          csvContent += `"${u.created_at || ''}","${(u.full_name||'').replace(/"/g, '""')}","${u.role || ''}","${u.phone || ''}","${u.email || ''}","${u.wallet_balance || 0}","Actif"\n`;
+        });
+      } else if (activeTab === 'pos') {
+        csvContent += "ID Recharge,Date,Point de Vente,Code POS,Client,Telephone,Montant Cash (HTG),Commission Agent (HTG),Statut\n";
+        reportPos.forEach(p => {
+          csvContent += `"${p.id}","${p.created_at || ''}","${(p.pos_name||'').replace(/"/g, '""')}","${p.pos_code || ''}","${(p.rider_name||'').replace(/"/g, '""')}","${p.rider_phone || ''}","${p.amount || 0}","${p.commission_amount || 0}","${p.status || ''}"\n`;
+        });
+      }
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.setAttribute('download', fileName);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('success', 'Export Réussi', `Le fichier ${fileName} a été téléchargé avec succès.`);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadAllReportData();
+    });
+  </script>
+</body>
+</html>

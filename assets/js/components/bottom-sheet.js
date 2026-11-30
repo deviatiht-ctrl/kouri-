@@ -46,7 +46,7 @@ class BottomSheet {
   getSnapHeights() {
     const vh = window.innerHeight || document.documentElement.clientHeight;
     return {
-      peek: 190,
+      peek: 250,
       half: Math.round(vh * 0.64),
       full: Math.round(vh * 0.90)
     };

@@ -17,21 +17,22 @@ import { createPulsingUserMarker, createPickupMarkerElement, createDestinationMa
 import { routingService } from './routing.js';
 import { geocodingService } from './geocoding.js';
 
-// 100% Free Tile Providers (No API key, ZERO watermarks, ultra-modern & crisp rendering)
+// Google Maps Tile Providers (100% Free, Crisp rendering, Official Google Maps streets & satellite)
 const TILES = {
   streets: {
-    url: 'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png',
+    url: 'https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',
     options: {
-      maxZoom: 19,
-      subdomains: ['a', 'b'],
-      attribution: '&copy; OpenStreetMap contributors, Humanitarian Team'
+      maxZoom: 20,
+      subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+      attribution: '&copy; Google Maps'
     }
   },
   light: {
-    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+    url: 'https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',
     options: {
-      maxZoom: 19,
-      attribution: '&copy; Esri, HERE, Garmin'
+      maxZoom: 20,
+      subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+      attribution: '&copy; Google Maps'
     }
   },
   osm: {
@@ -42,11 +43,11 @@ const TILES = {
     }
   },
   satellite: {
-    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-    overlayUrl: 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+    url: 'https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}',
     options: {
-      maxZoom: 19,
-      attribution: '&copy; Esri, Maxar, Earthstar Geographics'
+      maxZoom: 20,
+      subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+      attribution: '&copy; Google Maps Satellite'
     }
   }
 };
@@ -224,19 +225,31 @@ export class KouriMap {
     // 1. Floating Controls Container
     let ctrlGroup = this.container.querySelector('.map-controls-group');
     if (!ctrlGroup) {
+      const isFr = (window.i18n?.getLang?.() || 'fr') === 'fr';
+      const isEn = window.i18n?.getLang?.() === 'en';
+      const tLayer = isFr ? 'Changer de vue' : (isEn ? 'Change map layer' : 'Chanje kouch kat la');
+      const tLocate = isFr ? 'Ma position' : (isEn ? 'My location' : 'Pozisyon mwen');
+      const tZoomIn = isFr ? 'Zoom avant' : (isEn ? 'Zoom in' : 'Rale pi pre');
+      const tZoomOut = isFr ? 'Zoom arrière' : (isEn ? 'Zoom out' : 'Rale pi lwen');
+
+      const optPlan = isFr ? 'Plan Moderne' : (isEn ? 'Modern Streets' : 'Plan Modèn');
+      const optMinimal = isFr ? 'Minimaliste' : (isEn ? 'Minimal' : 'Minimal (Uber Style)');
+      const optOsm = isFr ? 'Rues (OSM)' : (isEn ? 'Streets (OSM)' : 'Lari (OSM)');
+      const optSat = isFr ? 'Satellite' : (isEn ? 'Satellite' : 'Satelit + Wout');
+
       ctrlGroup = document.createElement('div');
       ctrlGroup.className = 'map-controls-group';
       ctrlGroup.innerHTML = `
-        <button type="button" class="map-control-btn" id="btn-layer-switch" title="Chanje kouch kat la">
+        <button type="button" class="map-control-btn" id="btn-layer-switch" title="${tLayer}">
           <i data-lucide="layers"></i>
         </button>
-        <button type="button" class="map-control-btn" id="btn-locate-me" title="Pozisyon mwen">
+        <button type="button" class="map-control-btn" id="btn-locate-me" title="${tLocate}">
           <i data-lucide="crosshair"></i>
         </button>
-        <button type="button" class="map-control-btn" id="btn-zoom-in" title="Rale pi pre">
+        <button type="button" class="map-control-btn" id="btn-zoom-in" title="${tZoomIn}">
           <i data-lucide="plus"></i>
         </button>
-        <button type="button" class="map-control-btn" id="btn-zoom-out" title="Rale pi lwen">
+        <button type="button" class="map-control-btn" id="btn-zoom-out" title="${tZoomOut}">
           <i data-lucide="minus"></i>
         </button>
       `;
@@ -248,16 +261,16 @@ export class KouriMap {
       layerMenu.id = 'map-layers-menu';
       layerMenu.innerHTML = `
         <button type="button" class="map-layer-opt active" data-layer="streets">
-          <i data-lucide="map"></i> Plan Modèn (HOT)
+          <i data-lucide="map"></i> ${optPlan}
         </button>
         <button type="button" class="map-layer-opt" data-layer="light">
-          <i data-lucide="sun"></i> Minimal (Uber Style)
+          <i data-lucide="sun"></i> ${optMinimal}
         </button>
         <button type="button" class="map-layer-opt" data-layer="osm">
-          <i data-lucide="navigation"></i> Lari (OSM)
+          <i data-lucide="navigation"></i> ${optOsm}
         </button>
         <button type="button" class="map-layer-opt" data-layer="satellite">
-          <i data-lucide="globe"></i> Satelit + Wout
+          <i data-lucide="globe"></i> ${optSat}
         </button>
       `;
       this.container.appendChild(layerMenu);

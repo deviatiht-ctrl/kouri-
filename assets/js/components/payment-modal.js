@@ -92,12 +92,12 @@
             <div style="width:52px; height:52px; border-radius:50%; background:var(--danger-subtle); color:var(--danger); display:flex; align-items:center; justify-content:center; margin:0 auto 14px auto;">
               <i data-lucide="alert-triangle" style="width:26px; height:26px;"></i>
             </div>
-            <h3 style="font-size:1.15rem; margin-bottom:6px; color:var(--danger);">Echèk Peman</h3>
-            <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:16px;" id="kouri-pay-error-msg">
-              Nou pa t ka konekte ak pasrèl peman an. Tanpri reeseye.
+            <h3 style="font-size:1.15rem; margin-bottom:6px; color:var(--danger);" data-i18n="payment_failed_title">Échec du paiement</h3>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:16px;" id="kouri-pay-error-msg" data-i18n="payment_failed_desc">
+              Impossible de se connecter à la passerelle de paiement. Veuillez réessayer.
             </p>
             <button type="button" id="kouri-pay-btn-retry" class="btn btn-outline btn-block">
-              Reeseye
+              <span data-i18n="btn_retry">Réessayer</span>
             </button>
           </div>
 

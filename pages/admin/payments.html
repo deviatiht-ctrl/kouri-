@@ -5,9 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
   <meta name="admin-page-title" content="Validasyon Peman & Payouts">
   <title>Peman & Payouts — KOURI Admin</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
+  <link rel="apple-touch-icon-precomposed" href="/assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="KOURI +">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0B0F1A">
+  <link rel="manifest" href="/manifest.json">
 
   <link rel="icon" type="image/svg+xml" href="/assets/img/icon.svg">
-  <link rel="manifest" href="/manifest.json">
+  
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800" rel="stylesheet">
@@ -15,6 +25,77 @@
   <link rel="stylesheet" href="/assets/css/variables.css">
   <link rel="stylesheet" href="/assets/css/main.css">
   <link rel="stylesheet" href="/assets/css/admin.css">
+
+  <style>
+    .ios-switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .ios-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+    .ios-switch .slider {
+      position: absolute;
+      inset: 0;
+      background-color: #CBD5E1;
+      border-radius: 24px;
+      transition: background-color 0.25s ease;
+    }
+    .ios-switch .slider::before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #FFFFFF;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+      transition: transform 0.25s ease;
+    }
+    .ios-switch input:checked + .slider.slider-red {
+      background-color: #DC2626;
+    }
+    .ios-switch input:checked + .slider.slider-blue {
+      background-color: #2563EB;
+    }
+    .ios-switch input:checked + .slider.slider-green {
+      background-color: #059669;
+    }
+    .ios-switch input:checked + .slider::before {
+      transform: translateX(20px);
+    }
+    .payment-gateways-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      margin-top: 16px;
+    }
+    @media (min-width: 992px) {
+      .payment-gateways-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    .data-table-container {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      width: 100%;
+    }
+    .data-table {
+      width: 100%;
+    }
+    .data-table th, .data-table td {
+      padding: 10px 8px !important;
+      font-size: 0.8rem;
+    }
+  </style>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -51,25 +132,38 @@
             </button>
           </div>
 
-          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:20px; margin-top:16px;">
+          <div class="payment-gateways-grid">
             <!-- MonCash Channel Box -->
             <div class="card" style="background:var(--surface-alt); border:1.5px solid #FCA5A5; padding:18px;">
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
                 <div style="display:flex; align-items:center; gap:8px;">
-                  <span style="font-weight:800; color:#DC2626; font-size:1.1rem;">MonCash</span>
-                  <span class="badge badge-danger" style="font-size:10px;">Digicel</span>
+                  <img id="preview-logo-moncash" src="/assets/img/moncash-logo.svg" alt="MonCash" style="width:34px; height:34px; object-fit:contain; border-radius:8px; border:1px solid #FCA5A5; background:#FFF; padding:2px;">
+                  <div>
+                    <span style="font-weight:800; color:#DC2626; font-size:1.1rem; display:block;">MonCash</span>
+                    <span class="badge badge-danger" style="font-size:10px;">Digicel</span>
+                  </div>
                 </div>
-                <label style="position:relative; display:inline-block; width:44px; height:24px; cursor:pointer;">
-                  <input type="checkbox" id="toggle-moncash" checked style="opacity:0; width:0; height:0;">
-                  <span style="position:absolute; inset:0; background:#DC2626; border-radius:34px; transition:0.3s;"></span>
+                <label class="ios-switch" title="Activer / Désactiver MonCash">
+                  <input type="checkbox" id="toggle-moncash" checked>
+                  <span class="slider slider-red"></span>
                 </label>
               </div>
-              <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:10px;">
-                Peman otomatik pa API PayPlop ak nimewo machann Digicel.
+              <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:12px;" data-i18n="moncash_desc">
+                Paiement automatique via passerelle PayPlop avec numéro marchand Digicel.
+              </div>
+              <div class="form-group" style="margin-bottom:10px;">
+                <label class="form-label" style="font-size:0.75rem;" data-i18n="merchant_number">Numéro Réception / Marchand</label>
+                <input type="text" class="form-input form-input-sm" id="cfg-moncash-phone" value="50931615567">
               </div>
               <div class="form-group" style="margin-bottom:0;">
-                <label class="form-label" style="font-size:0.75rem;">Nimewo Resepsyon / Machann</label>
-                <input type="text" class="form-input form-input-sm" id="cfg-moncash-phone" value="50931615567">
+                <label class="form-label" style="font-size:0.75rem;" data-i18n="payment_logo_upload">Logo du moyen de paiement</label>
+                <div style="display:flex; gap:8px; align-items:center;">
+                  <input type="text" class="form-input form-input-sm" id="cfg-moncash-logo-url" placeholder="URL ou upload..." style="flex:1;">
+                  <input type="file" id="upload-logo-moncash" accept="image/*" style="display:none;">
+                  <button type="button" class="btn btn-outline btn-xs" id="btn-browse-moncash-logo" style="white-space:nowrap;">
+                    <i data-lucide="upload" style="width:12px; height:12px;"></i> Téléverser
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -77,22 +171,70 @@
             <div class="card" style="background:var(--surface-alt); border:1.5px solid #93C5FD; padding:18px;">
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
                 <div style="display:flex; align-items:center; gap:8px;">
-                  <span style="font-weight:800; color:#2563EB; font-size:1.1rem;">NatCash</span>
-                  <span class="badge badge-accent" style="font-size:10px;">Natcom</span>
+                  <img id="preview-logo-natcash" src="/assets/img/natcash-logo.svg" alt="NatCash" style="width:34px; height:34px; object-fit:contain; border-radius:8px; border:1px solid #93C5FD; background:#FFF; padding:2px;">
+                  <div>
+                    <span style="font-weight:800; color:#2563EB; font-size:1.1rem; display:block;">NatCash</span>
+                    <span class="badge badge-accent" style="font-size:10px;">Natcom</span>
+                  </div>
                 </div>
-                <label style="position:relative; display:inline-block; width:44px; height:24px; cursor:pointer;">
-                  <input type="checkbox" id="toggle-natcash" checked style="opacity:0; width:0; height:0;">
-                  <span style="position:absolute; inset:0; background:#2563EB; border-radius:34px; transition:0.3s;"></span>
+                <label class="ios-switch" title="Activer / Désactiver NatCash">
+                  <input type="checkbox" id="toggle-natcash" checked>
+                  <span class="slider slider-blue"></span>
                 </label>
               </div>
-              <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:10px;">
-                Peman otomatik NatCash Gateway ak notifikasyon SMS.
+              <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:12px;" data-i18n="natcash_desc">
+                Paiement automatique NatCash Gateway et notification SMS.
               </div>
-              <div class="form-group" style="margin-bottom:0;">
-                <label class="form-label" style="font-size:0.75rem;">Nimewo Resepsyon / Machann</label>
+              <div class="form-group" style="margin-bottom:10px;">
+                <label class="form-label" style="font-size:0.75rem;" data-i18n="merchant_number">Numéro Réception / Marchand</label>
                 <input type="text" class="form-input form-input-sm" id="cfg-natcash-phone" value="50931615567">
               </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" style="font-size:0.75rem;" data-i18n="payment_logo_upload">Logo du moyen de paiement</label>
+                <div style="display:flex; gap:8px; align-items:center;">
+                  <input type="text" class="form-input form-input-sm" id="cfg-natcash-logo-url" placeholder="URL ou upload..." style="flex:1;">
+                  <input type="file" id="upload-logo-natcash" accept="image/*" style="display:none;">
+                  <button type="button" class="btn btn-outline btn-xs" id="btn-browse-natcash-logo" style="white-space:nowrap;">
+                    <i data-lucide="upload" style="width:12px; height:12px;"></i> Téléverser
+                  </button>
+                </div>
+              </div>
             </div>
+
+            <!-- Bous KOURI (Portefeuille) Channel Box -->
+            <div class="card" style="background:var(--surface-alt); border:1.5px solid #6EE7B7; padding:18px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <img id="preview-logo-wallet" src="/assets/logo-circle.png" alt="Portefeuille KOURI" style="width:34px; height:34px; object-fit:contain; border-radius:50%; border:1px solid #6EE7B7; background:#FFF; padding:2px;">
+                  <div>
+                    <span style="font-weight:800; color:#059669; font-size:1.1rem; display:block;" data-i18n="wallet_kouri">Portefeuille KOURI</span>
+                    <span class="badge badge-success" style="font-size:10px;">In-App / Cash POS</span>
+                  </div>
+                </div>
+                <label class="ios-switch" title="Activer / Désactiver Portefeuille">
+                  <input type="checkbox" id="toggle-wallet" checked>
+                  <span class="slider slider-green"></span>
+                </label>
+              </div>
+              <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:12px;" data-i18n="wallet_desc">
+                Solde prépayé sans espèces, rechargeable par Point de Vente cash ou MonCash/NatCash.
+              </div>
+              <div class="form-group" style="margin-bottom:10px;">
+                <label class="form-label" style="font-size:0.75rem;" data-i18n="wallet_status_label">Statut du Portefeuille</label>
+                <input type="text" class="form-input form-input-sm" id="cfg-wallet-status" value="Actif (Production)" readonly style="background:var(--surface);">
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" style="font-size:0.75rem;" data-i18n="payment_logo_upload">Logo du moyen de paiement</label>
+                <div style="display:flex; gap:8px; align-items:center;">
+                  <input type="text" class="form-input form-input-sm" id="cfg-wallet-logo-url" placeholder="URL ou upload..." style="flex:1;">
+                  <input type="file" id="upload-logo-wallet" accept="image/*" style="display:none;">
+                  <button type="button" class="btn btn-outline btn-xs" id="btn-browse-wallet-logo" style="white-space:nowrap;">
+                    <i data-lucide="upload" style="width:12px; height:12px;"></i> Téléverser
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
           </div>
         </div>
 
@@ -147,19 +289,10 @@
                 <th>Aksyon</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody id="table-payouts-body">
               <tr>
-                <td data-label="Chofè">
-                  <strong>Mackenzy Pierre</strong>
-                  <div style="font-size:0.75rem; color:var(--text-muted);">chofe@kouri.ht</div>
-                </td>
-                <td data-label="Montan"><strong data-money-htg="5000">5,000 HTG</strong></td>
-                <td data-label="Destinasyon">MonCash: +509 4811-2233</td>
-                <td data-label="Estati"><span class="badge badge-warning">Ap Tann</span></td>
-                <td data-label="Aksyon">
-                  <button type="button" class="btn btn-primary btn-sm" onclick="showToast('success', 'Payout Voye', 'Transfè 5,000 HTG voye bay Mackenzy.')">
-                    <i data-lucide="send"></i> Fè Transfè a
-                  </button>
+                <td colspan="5" style="text-align:center; padding:24px; color:var(--text-muted);">
+                  Chajman demann retrè yo...
                 </td>
               </tr>
             </tbody>
@@ -174,12 +307,58 @@
   <script src="/assets/js/i18n.js"></script>
   <script src="/assets/js/components/toast.js"></script>
   <script src="/assets/js/components/logo.js"></script>
+  <script src="/assets/js/payment-branding.js"></script>
   <script src="/assets/js/auth.js"></script>
+  <script src="/assets/js/pos-service.js"></script>
   <script src="/assets/js/admin/admin-nav.js"></script>
 
   <script>
     document.addEventListener('DOMContentLoaded', async () => {
       if (window.lucide) window.lucide.createIcons();
+
+      // Setup Payment Logos in Admin
+      const currentLogos = window.getPaymentLogos ? window.getPaymentLogos() : {};
+      if (currentLogos.moncash) {
+        document.getElementById('preview-logo-moncash').src = currentLogos.moncash;
+        document.getElementById('cfg-moncash-logo-url').value = currentLogos.moncash.startsWith('data:') ? '(Fichier téléversé)' : currentLogos.moncash;
+      }
+      if (currentLogos.natcash) {
+        document.getElementById('preview-logo-natcash').src = currentLogos.natcash;
+        document.getElementById('cfg-natcash-logo-url').value = currentLogos.natcash.startsWith('data:') ? '(Fichier téléversé)' : currentLogos.natcash;
+      }
+      if (currentLogos.wallet) {
+        document.getElementById('preview-logo-wallet').src = currentLogos.wallet;
+        document.getElementById('cfg-wallet-logo-url').value = currentLogos.wallet.startsWith('data:') ? '(Fichier téléversé)' : currentLogos.wallet;
+      }
+
+      function bindLogoUpload(btnId, fileInputId, urlInputId, previewImgId, logoKey) {
+        document.getElementById(btnId)?.addEventListener('click', () => {
+          document.getElementById(fileInputId)?.click();
+        });
+
+        document.getElementById(fileInputId)?.addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (evt) => {
+            const dataUrl = evt.target.result;
+            document.getElementById(previewImgId).src = dataUrl;
+            document.getElementById(urlInputId).value = dataUrl;
+          };
+          reader.readAsDataURL(file);
+        });
+
+        document.getElementById(urlInputId)?.addEventListener('input', (e) => {
+          const val = e.target.value.trim();
+          if (val && !val.startsWith('(Fichier')) {
+            document.getElementById(previewImgId).src = val;
+          }
+        });
+      }
+
+      bindLogoUpload('btn-browse-moncash-logo', 'upload-logo-moncash', 'cfg-moncash-logo-url', 'preview-logo-moncash', 'moncash');
+      bindLogoUpload('btn-browse-natcash-logo', 'upload-logo-natcash', 'cfg-natcash-logo-url', 'preview-logo-natcash', 'natcash');
+      bindLogoUpload('btn-browse-wallet-logo', 'upload-logo-wallet', 'cfg-wallet-logo-url', 'preview-logo-wallet', 'wallet');
 
       const tbody = document.getElementById('table-payments-body');
 
@@ -197,39 +376,70 @@
 
           if (payments.length === 0) {
             // Fetch from API
-            const res = await fetch('/api/payment/history');
-            const json = await res.json();
-            if (json.payments) payments = json.payments;
+            try {
+              const res = await fetch('/api/payment/history');
+              const json = await res.json();
+              if (json.payments) payments = json.payments;
+            } catch (e) {}
           }
 
+          // Merge with POS recharges if available
+          if (window.posService) {
+            try {
+              const posRecharges = await window.posService.getRecharges();
+              posRecharges.forEach(pr => {
+                if (!payments.some(p => p.reference_id === pr.id)) {
+                  payments.push({
+                    created_at: pr.created_at,
+                    method: 'pos_cash',
+                    amount: pr.amount,
+                    reference_id: pr.id,
+                    transaction_id: pr.pos_code || 'POS',
+                    payer_phone: pr.rider_phone,
+                    status: pr.status || 'completed'
+                  });
+                }
+              });
+            } catch (e) {}
+          }
+
+          payments.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+
           if (payments.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:24px; color:var(--text-muted);">Pa gen okenn tranzaksyon ki anrejistre pou moman an.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:24px; color:var(--text-muted);">Aucune transaction enregistrée pour le moment.</td></tr>`;
             return;
           }
 
           tbody.innerHTML = payments.map(p => {
             const isCompleted = p.status === 'completed';
             const statusBadge = isCompleted 
-              ? '<span class="badge badge-success"><i data-lucide="check"></i> Valide</span>'
-              : '<span class="badge badge-warning"><i data-lucide="clock"></i> Ap Tann</span>';
-            const isMoncash = (p.method || '').toLowerCase().includes('mon');
-            const methodBadge = isMoncash
-              ? '<span class="badge badge-danger">MonCash</span>'
-              : '<span class="badge badge-accent">NatCash</span>';
-            const dateStr = p.created_at ? new Date(p.created_at).toLocaleString() : 'Jodi a';
+              ? '<span class="badge badge-success"><i data-lucide="check"></i> Validé</span>'
+              : '<span class="badge badge-warning"><i data-lucide="clock"></i> En attente</span>';
+            const method = (p.method || '').toLowerCase();
+            let methodBadge;
+            if (method.includes('pos') || method.includes('point') || method.includes('cash')) {
+              methodBadge = '<span class="badge badge-success" style="background:#059669; color:#fff;"><i data-lucide="store" style="width:12px; height:12px; display:inline-block; vertical-align:middle; margin-right:2px;"></i> POS Cash</span>';
+            } else if (method.includes('mon')) {
+              methodBadge = '<span class="badge badge-danger">MonCash</span>';
+            } else if (method.includes('nat')) {
+              methodBadge = '<span class="badge badge-accent">NatCash</span>';
+            } else {
+              methodBadge = '<span class="badge badge-primary">Portefeuille</span>';
+            }
+            const dateStr = p.created_at ? new Date(p.created_at).toLocaleString('fr-FR') : 'Aujourd\'hui';
 
             return `
               <tr>
-                <td data-label="Dat" style="font-size:0.8rem;">${dateStr}</td>
-                <td data-label="Mwayen">${methodBadge}</td>
-                <td data-label="Montan"><strong>${Number(p.amount).toLocaleString()} HTG</strong></td>
-                <td data-label="Referans"><code style="font-weight:700;">${p.reference_id || 'N/A'}</code></td>
-                <td data-label="ID Pasrèl"><code>${p.transaction_id || 'N/A'}</code></td>
-                <td data-label="Telefòn">${p.payer_phone || 'Kliyan KOURI'}</td>
-                <td data-label="Estati">${statusBadge}</td>
-                <td data-label="Aksyon">
-                  <button type="button" class="btn btn-outline btn-sm btn-pill" onclick="verifyTx('${p.reference_id}')" title="Verifye sou pasrèl">
-                    <i data-lucide="shield-check" style="width:14px; height:14px;"></i> Odit
+                <td data-label="Date" style="font-size:0.8rem; white-space:nowrap;">${dateStr}</td>
+                <td data-label="Moyen">${methodBadge}</td>
+                <td data-label="Montant"><strong>${Number(p.amount).toLocaleString('fr-FR')} HTG</strong></td>
+                <td data-label="Référence"><code style="font-weight:700;">${p.reference_id || 'N/A'}</code></td>
+                <td data-label="ID Passerelle"><code>${p.transaction_id || 'N/A'}</code></td>
+                <td data-label="Téléphone">${p.payer_phone || 'Client KOURI'}</td>
+                <td data-label="Statut">${statusBadge}</td>
+                <td data-label="Action">
+                  <button type="button" class="btn btn-outline btn-sm btn-pill" onclick="verifyTx('${p.reference_id}')" title="Vérifier sur la passerelle">
+                    <i data-lucide="shield-check" style="width:14px; height:14px;"></i> Auditer
                   </button>
                 </td>
               </tr>
@@ -239,12 +449,58 @@
           if (window.lucide) window.lucide.createIcons();
         } catch (err) {
           console.error(err);
-          tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:20px; color:var(--danger);">Erè nan chajman lis tranzaksyon yo.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:20px; color:var(--danger);">Erreur lors du chargement des transactions.</td></tr>`;
+        }
+      }
+
+      async function loadPayouts() {
+        const pTbody = document.getElementById('table-payouts-body');
+        if (!pTbody) return;
+        try {
+          let payouts = [];
+          if (window.db) {
+            const { data } = await window.db
+              .from('kouriplus_settings')
+              .select('value')
+              .eq('key', 'driver_payouts')
+              .maybeSingle();
+            if (data && Array.isArray(data.value)) payouts = data.value;
+          }
+          if (payouts.length === 0) {
+            pTbody.innerHTML = `
+              <tr>
+                <td colspan="5" style="text-align:center; padding:28px; color:var(--text-muted);">
+                  <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+                    <i data-lucide="check-circle" style="width:24px; height:24px; color:var(--success);"></i>
+                    <span>Pa gen okenn demann retrè chofè ki ankou pou kounye a. Tout kont yo ajou.</span>
+                  </div>
+                </td>
+              </tr>
+            `;
+            if (window.lucide) window.lucide.createIcons();
+            return;
+          }
+          pTbody.innerHTML = payouts.map(pay => `
+            <tr>
+              <td data-label="Chofè"><strong>${pay.driver_name || 'Chofè'}</strong></td>
+              <td data-label="Montan"><strong>${Number(pay.amount).toLocaleString()} HTG</strong></td>
+              <td data-label="Destinasyon">${pay.destination || 'MonCash'}</td>
+              <td data-label="Estati"><span class="badge ${pay.status === 'completed' ? 'badge-success' : 'badge-warning'}">${pay.status || 'Ap Tann'}</span></td>
+              <td data-label="Aksyon">
+                <button type="button" class="btn btn-primary btn-sm" onclick="showToast('success', 'Payout', 'Transfè voye.')">
+                  <i data-lucide="send"></i> Fè Transfè
+                </button>
+              </td>
+            </tr>
+          `).join('');
+          if (window.lucide) window.lucide.createIcons();
+        } catch(e) {
+          console.warn('Payouts load notice:', e);
         }
       }
 
       window.verifyTx = async function(ref) {
-        showToast('info', 'Verifikasyon', `N ap verifye ${ref} sou pasrèl PayPlop la...`);
+        showToast('info', 'Verifikasyon', `N ap verifye ${ref} sou pasrèl la...`);
         try {
           const res = await fetch(`/api/payment/verify?reference_id=${encodeURIComponent(ref)}`);
           const data = await res.json();
@@ -259,8 +515,12 @@
         }
       };
 
-      document.getElementById('btn-refresh-tx')?.addEventListener('click', loadPayments);
+      document.getElementById('btn-refresh-tx')?.addEventListener('click', () => {
+        loadPayments();
+        loadPayouts();
+      });
       loadPayments();
+      loadPayouts();
 
       // Listen for Realtime updates on payments table
       if (window.db) {
@@ -278,19 +538,33 @@
         const moncashPhone = document.getElementById('cfg-moncash-phone').value;
         const natcashPhone = document.getElementById('cfg-natcash-phone').value;
 
-        if (window.db) {
-          await window.db.from('kouriplus_settings').upsert({
-            key: 'moncash',
-            value: { enabled: moncashEnabled, merchant_phone: moncashPhone, merchant_name: 'KOURI +' }
-          }, { onConflict: 'key' });
+        // Save Custom Payment Logos
+        const moncashLogo = document.getElementById('preview-logo-moncash').src;
+        const natcashLogo = document.getElementById('preview-logo-natcash').src;
+        const walletLogo = document.getElementById('preview-logo-wallet').src;
 
-          await window.db.from('kouriplus_settings').upsert({
-            key: 'natcash',
-            value: { enabled: natcashEnabled, merchant_phone: natcashPhone, merchant_name: 'KOURI +' }
+        if (window.savePaymentLogos) {
+          await window.savePaymentLogos({
+            moncash: moncashLogo,
+            natcash: natcashLogo,
+            wallet: walletLogo
+          });
+        }
+
+        if (window.db) {
+          await window.db.from('app_settings').upsert({
+            key: 'payment_channels',
+            value: {
+              moncash: { enabled: moncashEnabled, phone: moncashPhone, logo: moncashLogo },
+              natcash: { enabled: natcashEnabled, phone: natcashPhone, logo: natcashLogo },
+              wallet: { enabled: true, logo: walletLogo }
+            },
+            updated_at: new Date().toISOString()
           }, { onConflict: 'key' });
         }
 
-        showToast('success', 'Anrejistre!', 'Paramèt MonCash ak NatCash yo mete ajou avèk siksè.');
+        const isFr = (window.i18n?.getLang?.() || 'fr') === 'fr';
+        showToast('success', isFr ? 'Enregistré !' : 'Anrejistre!', isFr ? 'Paramètres et logos des moyens de paiement enregistrés avec succès.' : 'Paramèt ak logo mwayen peman yo mete ajou avèk siksè.');
       });
 
     });

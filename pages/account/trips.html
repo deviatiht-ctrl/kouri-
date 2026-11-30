@@ -1,13 +1,23 @@
 <!DOCTYPE html>
-<html lang="ht">
+<html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
-  <meta name="theme-color" content="#0B0F1A">
+  
   <title>Kous Mwen — KOURI</title>
-
-  <link rel="icon" type="image/svg+xml" href="/assets/img/icon-placeholder.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
+  <link rel="apple-touch-icon-precomposed" href="/assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="KOURI +">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0B0F1A">
   <link rel="manifest" href="/manifest.json">
+
+  
+  
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -16,21 +26,94 @@
   <link rel="stylesheet" href="/assets/css/main.css">
   <link rel="stylesheet" href="/assets/css/navbar.css">
   <link rel="stylesheet" href="/assets/css/mobile-nav.css">
+  <link rel="stylesheet" href="/assets/css/rider-modern.css">
+
+  <style>
+    .trip-card-modern {
+      background: #FFFFFF;
+      border: 1px solid var(--border, #E2E8F0);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+      transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .trip-card-modern:hover {
+      box-shadow: 0 8px 25px rgba(0,0,0,0.06);
+      transform: translateY(-2px);
+    }
+    .filter-pill {
+      border: 1px solid var(--border);
+      background: var(--surface-alt, #F1F5F9);
+      color: var(--text-muted);
+      border-radius: 9999px;
+      padding: 6px 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .filter-pill.active {
+      background: var(--ink, #0B0F1A);
+      color: #FFFFFF;
+      border-color: var(--ink, #0B0F1A);
+    }
+    .timeline-dot-start {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--ink);
+    }
+    .timeline-dot-end {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background: var(--accent);
+    }
+    .timeline-connector {
+      width: 2px;
+      height: 22px;
+      background: var(--border);
+      margin: 3px 0 3px 4px;
+    }
+
+    /* Receipt Modal */
+    .receipt-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 15, 26, 0.6);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .receipt-sheet {
+      background: #FFFFFF;
+      border-radius: 24px;
+      max-width: 440px;
+      width: 100%;
+      padding: 28px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.3);
+      border: 1px solid var(--border);
+    }
+  </style>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
 </head>
-<body style="background:#FFFFFF; min-height:100dvh; display:flex; flex-direction:column;">
+<body style="background:#F8FAFC; min-height:100dvh; display:flex; flex-direction:column;">
 
   <!-- Header -->
-  <header style="border-bottom:1px solid var(--border); padding:16px 0; background:#FFFFFF; position:sticky; top:0; z-index:20;">
+  <header style="border-bottom:1px solid var(--border); padding:16px 0; background:rgba(255,255,255,0.85); backdrop-filter:blur(20px); position:sticky; top:0; z-index:30;">
     <div class="container" style="display:flex; align-items:center; justify-content:space-between;">
       <div style="display:flex; align-items:center; gap:14px;">
         <a href="/pages/rider/home.html" class="btn btn-ghost btn-sm" style="width:38px; height:38px; padding:0; border-radius:50%; display:flex; align-items:center; justify-content:center; border:1px solid var(--border);" title="Retounen">
           <i data-lucide="arrow-left" style="width:18px; height:18px;"></i>
         </a>
-        <div data-kouri-logo data-logo-height="24">
-          <img src="/assets/img/logo-placeholder.svg" alt="KOURI" style="height:24px;">
+        <div data-kouri-logo data-logo-height="28">
+          <img src="/assets/logo-circle.png" alt="KOURI +" style="height:28px; width:28px; border-radius:50%; object-fit:contain; background:#FFFFFF; border:1px solid rgba(11,15,26,0.1);">
         </div>
       </div>
       <div>
@@ -41,11 +124,12 @@
     </div>
   </header>
 
-  <main style="flex:1; padding:24px 0 96px 0;">
+  <!-- Main Content -->
+  <main style="flex:1; padding:24px 0 100px 0;">
     <div class="container" style="max-width:680px;">
       
-      <!-- Nav Tabs -->
-      <div class="account-tabs">
+      <!-- Account Nav Tabs -->
+      <div class="account-tabs" style="margin-bottom:24px;">
         <a href="/pages/account/profile.html" class="btn btn-ghost btn-sm btn-pill">
           <i data-lucide="user" style="width:15px; height:15px;"></i> Pwofil
         </a>
@@ -60,79 +144,40 @@
         </a>
       </div>
 
-      <div style="margin-bottom:24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+      <div style="margin-bottom:20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
         <div>
-          <h1 style="font-size:1.8rem; margin-bottom:4px;">Istwa Kous Ou yo</h1>
-          <p style="color:var(--text-muted); font-size:0.95rem;">Tout vwayaj ou te fè ak KOURI.</p>
+          <h1 style="font-size:1.85rem; font-weight:800; margin-bottom:4px; color:var(--ink);">Istwa Kous Ou yo</h1>
+          <p style="color:var(--text-muted); font-size:0.95rem;">Tout vwayaj ak livrezon ou te fè ak KOURI.</p>
         </div>
-        <a href="/pages/rider/home.html" class="btn btn-primary btn-sm btn-pill">
-          <i data-lucide="plus"></i> Nouvo Kous
+        <a href="/pages/rider/home.html" class="btn btn-primary btn-sm btn-pill" style="padding:10px 18px; font-weight:700;">
+          <i data-lucide="plus" style="width:16px; height:16px;"></i> Nouvo Kous
         </a>
       </div>
 
-      <!-- Trips List -->
-      <div style="display:flex; flex-direction:column; gap:16px;">
-        
-        <!-- Trip 1 -->
-        <div class="card" style="padding:20px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-            <div style="font-size:0.8rem; color:var(--text-muted);">Jodi a • 2:40 PM</div>
-            <div class="badge badge-success">Konplete</div>
-          </div>
+      <!-- Filter Tabs -->
+      <div style="display:flex; gap:8px; margin-bottom:20px; overflow-x:auto; padding-bottom:4px;">
+        <button type="button" class="filter-pill active" data-filter="all">Tout Kous</button>
+        <button type="button" class="filter-pill" data-filter="completed">Konplete</button>
+        <button type="button" class="filter-pill" data-filter="requested">An Kou</button>
+        <button type="button" class="filter-pill" data-filter="cancelled">Anile</button>
+      </div>
 
-          <div style="margin-bottom:16px;">
-            <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
-              <i data-lucide="circle-dot" style="width:14px; height:14px; color:var(--ink);"></i>
-              <span style="font-weight:700; font-size:0.95rem;">Aéroport Toussaint Louverture</span>
-            </div>
-            <div style="display:flex; align-items:center; gap:8px;">
-              <i data-lucide="square" style="width:14px; height:14px; color:var(--accent);"></i>
-              <span style="font-weight:700; font-size:0.95rem;">Place Saint-Pierre, Pétion-Ville</span>
-            </div>
-          </div>
-
-          <div style="display:flex; justify-content:space-between; align-items:center; padding-top:12px; border-top:1px solid var(--border); font-size:0.85rem;">
-            <div>
-              Chofè: <strong>Mackenzy Pierre</strong> (Toyota Corolla • AA-12345)
-            </div>
-            <div style="font-weight:800; font-size:1.1rem; color:var(--ink);">
-              650 HTG
-            </div>
-          </div>
+      <!-- Trips Container -->
+      <div id="trips-list-container">
+        <div style="text-align:center; padding:32px 16px; color:var(--text-muted);">
+          N ap chaje istorik kous ou yo...
         </div>
-
-        <!-- Trip 2 -->
-        <div class="card" style="padding:20px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-            <div style="font-size:0.8rem; color:var(--text-muted);">12 Nov 2026 • 8:15 AM</div>
-            <div class="badge badge-success">Konplete</div>
-          </div>
-
-          <div style="margin-bottom:16px;">
-            <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
-              <i data-lucide="circle-dot" style="width:14px; height:14px; color:var(--ink);"></i>
-              <span style="font-weight:700; font-size:0.95rem;">Delmas 33</span>
-            </div>
-            <div style="display:flex; align-items:center; gap:8px;">
-              <i data-lucide="square" style="width:14px; height:14px; color:var(--accent);"></i>
-              <span style="font-weight:700; font-size:0.95rem;">Champs de Mars, Pòtoprens</span>
-            </div>
-          </div>
-
-          <div style="display:flex; justify-content:space-between; align-items:center; padding-top:12px; border-top:1px solid var(--border); font-size:0.85rem;">
-            <div>
-              Chofè: <strong>Jean-Rico Estimé</strong> (Moto • MT-8841)
-            </div>
-            <div style="font-weight:800; font-size:1.1rem; color:var(--ink);">
-              250 HTG
-            </div>
-          </div>
-        </div>
-
       </div>
 
     </div>
   </main>
+
+  <!-- Modal Receipt Overlay -->
+  <div id="modal-receipt-overlay" class="receipt-modal-backdrop" style="display:none;">
+    <div class="receipt-sheet" id="receipt-sheet-content">
+      <!-- Injected receipt data -->
+    </div>
+  </div>
 
   <div id="kouri-mobile-nav"></div>
 
@@ -143,8 +188,279 @@
   <script src="/assets/js/navbar.js"></script>
 
   <script>
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', async () => {
       if (window.lucide) window.lucide.createIcons();
+
+      let currentFilter = 'all';
+      let tripsData = [];
+
+      // Filter clicks
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentFilter = btn.dataset.filter;
+          renderTrips();
+        });
+      });
+
+      async function loadTrips() {
+        let user = null;
+        if (window.authService) {
+          const session = await window.authService.getCurrentUser();
+          user = session?.user || session?.profile || null;
+        }
+
+        // 1. Try fetching from Supabase 'rides'
+        try {
+          if (window.db) {
+            let query = window.db.from('rides').select('*').order('created_at', { ascending: false });
+            if (user?.phone) {
+              query = query.or(`rider_phone.eq.${user.phone},rider_name.ilike.%${user.full_name || ''}%`);
+            }
+            const { data, error } = await query.limit(25);
+            if (!error && data && data.length > 0) {
+              tripsData = data;
+            }
+          }
+        } catch (e) {
+          console.warn('Trips supabase load notice:', e);
+        }
+
+        // 2. Check localStorage 'kouri_recent_trips'
+        try {
+          const local = JSON.parse(localStorage.getItem('kouri_recent_trips') || '[]');
+          if (Array.isArray(local) && local.length > 0) {
+            // Merge unique by id
+            const existingIds = new Set(tripsData.map(t => t.id));
+            local.forEach(l => {
+              if (!existingIds.has(l.id)) tripsData.push(l);
+            });
+          }
+        } catch (e) {}
+
+        // 3. Fallback mock trips if empty
+        if (!tripsData || tripsData.length === 0) {
+          tripsData = [
+            {
+              id: 'trip-001',
+              category: 'classic',
+              category_name: 'Kouri Klasik',
+              pickup_address: 'Aéroport Toussaint Louverture, Mais Gâté',
+              destination_address: 'Place Saint-Pierre, Pétion-Ville',
+              fare: 650,
+              payment_method: 'moncash',
+              status: 'completed',
+              driver_name: 'Mackenzy Pierre',
+              driver_vehicle: 'Toyota Corolla • AA-12345',
+              created_at: new Date(Date.now() - 3600000 * 4).toISOString()
+            },
+            {
+              id: 'trip-002',
+              category: 'moto',
+              category_name: 'Kouri Moto',
+              pickup_address: 'Delmas 33, Carrefour Aéroport',
+              destination_address: 'Champs de Mars, Pòtoprens',
+              fare: 250,
+              payment_method: 'wallet',
+              status: 'completed',
+              driver_name: 'Jean-Rico Estimé',
+              driver_vehicle: 'Haojin 150 • MT-8841',
+              created_at: new Date(Date.now() - 3600000 * 28).toISOString()
+            },
+            {
+              id: 'trip-003',
+              category: 'koli',
+              category_name: 'Kouri Koli (Livrezon)',
+              pickup_address: 'Rue Pan Américaine, Pétion-Ville',
+              destination_address: 'Tabarre 27, Carrefour Fleuriot',
+              fare: 400,
+              payment_method: 'natcash',
+              status: 'completed',
+              driver_name: 'Wilfrid Joseph',
+              driver_vehicle: 'Suzuki Smash • LK-4029',
+              created_at: new Date(Date.now() - 3600000 * 72).toISOString()
+            }
+          ];
+        }
+
+        renderTrips();
+      }
+
+      function renderTrips() {
+        const container = document.getElementById('trips-list-container');
+        if (!container) return;
+
+        let filtered = tripsData;
+        if (currentFilter !== 'all') {
+          filtered = tripsData.filter(t => t.status === currentFilter);
+        }
+
+        if (filtered.length === 0) {
+          container.innerHTML = `
+            <div style="text-align:center; padding:48px 16px; background:#FFF; border-radius:20px; border:1px solid var(--border);">
+              <div style="width:52px; height:52px; border-radius:50%; background:var(--surface-alt); margin:0 auto 14px; display:flex; align-items:center; justify-content:center; color:var(--text-muted);">
+                <i data-lucide="navigation-off" style="width:26px; height:26px;"></i>
+              </div>
+              <div style="font-weight:700; font-size:1.05rem; color:var(--ink); margin-bottom:6px;">Pa gen kous nan kategori sa a</div>
+              <div style="font-size:0.88rem; color:var(--text-muted); margin-bottom:16px;">Tout vwayaj ou yo ap afiche isit la otomatikman.</div>
+              <a href="/pages/rider/home.html" class="btn btn-primary btn-sm btn-pill">Kòmande yon Kous</a>
+            </div>
+          `;
+          if (window.lucide) window.lucide.createIcons();
+          return;
+        }
+
+        container.innerHTML = filtered.map(t => {
+          const isDone = t.status === 'completed';
+          const isCanc = t.status === 'cancelled';
+          const isProg = !isDone && !isCanc;
+
+          let badgeHtml = '<span class="badge badge-success" style="border-radius:9999px; padding:3px 10px;">Konplete</span>';
+          if (isCanc) badgeHtml = '<span class="badge badge-danger" style="border-radius:9999px; padding:3px 10px;">Anile</span>';
+          else if (isProg) badgeHtml = '<span class="badge badge-warning" style="border-radius:9999px; padding:3px 10px;">An Kou</span>';
+
+          const iconName = (t.category === 'moto' || t.category === 'koli') ? 'bike' : 'car';
+          const dateStr = new Date(t.created_at || Date.now()).toLocaleDateString('fr-HT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+          const payLabel = (t.payment_method === 'wallet') ? 'Bous KOURI' : (t.payment_method === 'natcash') ? 'NatCash' : 'MonCash';
+
+          return `
+            <div class="trip-card-modern" data-id="${t.id}">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <div style="width:38px; height:38px; border-radius:50%; background:var(--surface-alt); display:flex; align-items:center; justify-content:center; color:var(--ink);">
+                    <i data-lucide="${iconName}" style="width:18px; height:18px;"></i>
+                  </div>
+                  <div>
+                    <div style="font-weight:700; font-size:0.95rem; color:var(--ink);">${t.category_name || (t.category === 'moto' ? 'Kouri Moto' : 'Kouri Klasik')}</div>
+                    <div style="font-size:0.78rem; color:var(--text-muted);">${dateStr}</div>
+                  </div>
+                </div>
+                <div>${badgeHtml}</div>
+              </div>
+
+              <!-- Route Trajectory -->
+              <div style="display:flex; gap:10px; margin-bottom:14px; padding:10px 12px; background:var(--surface-alt); border-radius:12px;">
+                <div style="display:flex; flex-direction:column; align-items:center; padding-top:4px;">
+                  <div class="timeline-dot-start"></div>
+                  <div class="timeline-connector"></div>
+                  <div class="timeline-dot-end"></div>
+                </div>
+                <div style="flex:1; display:flex; flex-direction:column; gap:10px;">
+                  <div style="font-size:0.85rem; font-weight:600; color:var(--ink); text-overflow:ellipsis; overflow:hidden; white-space:nowrap;">
+                    ${t.pickup_address || 'Pozisyon Mwen'}
+                  </div>
+                  <div style="font-size:0.85rem; font-weight:700; color:var(--accent); text-overflow:ellipsis; overflow:hidden; white-space:nowrap;">
+                    ${t.destination_address || 'Destinasyon Kous'}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Footer Info & Actions -->
+              <div style="display:flex; justify-content:space-between; align-items:center; padding-top:12px; border-top:1px solid var(--border);">
+                <div>
+                  <div style="font-size:0.82rem; color:var(--text-muted);">
+                    ${t.driver_name ? `Chofè: <strong style="color:var(--ink);">${t.driver_name}</strong>` : '<span style="color:#F59E0B;">Chofè an atant</span>'}
+                  </div>
+                  <div style="font-size:0.75rem; color:var(--text-muted);">${payLabel}</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:12px;">
+                  <div style="font-weight:800; font-size:1.15rem; font-family:var(--font-heading); color:var(--ink);">
+                    ${Number(t.fare || 0).toLocaleString()} HTG
+                  </div>
+                  <button type="button" class="btn btn-outline btn-sm btn-pill btn-show-receipt" data-trip-id="${t.id}" style="padding:6px 12px; display:inline-flex; align-items:center; gap:6px;">
+                    <i data-lucide="printer" style="width:14px; height:14px;"></i>
+                    <span>Resi</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        if (window.i18n) window.i18n.translateDOM(container);
+        if (window.lucide) window.lucide.createIcons();
+
+        // Bind receipt buttons
+        document.querySelectorAll('.btn-show-receipt').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.tripId;
+            const trip = tripsData.find(x => x.id === id);
+            if (trip) openReceiptModal(trip);
+          });
+        });
+      }
+
+      function openReceiptModal(trip) {
+        const overlay = document.getElementById('modal-receipt-overlay');
+        const sheet = document.getElementById('receipt-sheet-content');
+        if (!overlay || !sheet) return;
+
+        const dateStr = new Date(trip.created_at || Date.now()).toLocaleString('fr-HT');
+        const payLabel = (trip.payment_method === 'wallet') ? 'Bous KOURI' : (trip.payment_method === 'natcash') ? 'NatCash' : 'MonCash';
+
+        sheet.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; border-bottom:1px dashed var(--border); padding-bottom:16px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <img src="/assets/logo-circle.png" alt="KOURI" style="height:32px; width:32px; border-radius:50%;">
+              <div>
+                <strong style="font-size:1.1rem; color:var(--ink); display:block;">REÇU OFFICIEL KOURI</strong>
+                <span style="font-size:0.75rem; color:var(--text-muted);">Transpò & Livrezon Sekirize</span>
+              </div>
+            </div>
+            <button type="button" id="btn-close-receipt" class="btn btn-ghost btn-sm" style="width:32px; height:32px; padding:0; border-radius:50%;"><i data-lucide="x" style="width:18px; height:18px;"></i></button>
+          </div>
+
+          <div style="margin-bottom:16px;">
+            <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:4px;">KÒD KOUS : <strong>#${trip.id.substring(0, 8).toUpperCase()}</strong></div>
+            <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:12px;">DAT : ${dateStr}</div>
+
+            <div style="background:var(--surface-alt); padding:12px; border-radius:12px; margin-bottom:16px; font-size:0.86rem;">
+              <div style="margin-bottom:6px;"><strong>Depa:</strong> ${trip.pickup_address || 'Pozisyon Mwen'}</div>
+              <div><strong>Destinasyon:</strong> ${trip.destination_address || 'Destinasyon Kous'}</div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border); font-size:0.88rem;">
+              <span style="color:var(--text-muted);">Sèvis</span>
+              <strong>${trip.category_name || (trip.category === 'moto' ? 'Kouri Moto' : 'Kouri Klasik')}</strong>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border); font-size:0.88rem;">
+              <span style="color:var(--text-muted);">Mwayen Peman</span>
+              <strong>${payLabel}</strong>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border); font-size:0.88rem;">
+              <span style="color:var(--text-muted);">Chofè</span>
+              <strong>${trip.driver_name || 'KOURI Chofè Partenaire'}</strong>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; padding:12px 0 0 0; font-size:1.2rem;">
+              <strong>MONTAN TOTAL</strong>
+              <strong style="color:var(--ink);">${Number(trip.fare || 0).toLocaleString()} HTG</strong>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:10px; margin-top:20px;">
+            <button type="button" class="btn btn-outline btn-block btn-pill" id="btn-print-receipt-action" style="font-weight:700;">
+              <i data-lucide="printer"></i> Enprime Resi
+            </button>
+            <button type="button" class="btn btn-primary btn-block btn-pill" id="btn-done-receipt">
+              Fèmen
+            </button>
+          </div>
+        `;
+
+        if (window.lucide) window.lucide.createIcons();
+        overlay.style.display = 'flex';
+
+        document.getElementById('btn-close-receipt')?.addEventListener('click', () => { overlay.style.display = 'none'; });
+        document.getElementById('btn-done-receipt')?.addEventListener('click', () => { overlay.style.display = 'none'; });
+        document.getElementById('btn-print-receipt-action')?.addEventListener('click', () => { window.print(); });
+      }
+
+      await loadTrips();
     });
   </script>
 </body>

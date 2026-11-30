@@ -26,6 +26,15 @@ const TOAST_ICONS = {
 };
 
 window.showToast = function(type = 'info', title = '', message = '', duration = 4000) {
+  // Automatically translate toast title and message if i18n is available
+  if (window.i18n && typeof window.i18n._translatePhrase === 'function') {
+    const lang = window.i18n.getLang();
+    if (lang && lang !== 'ht') {
+      title = window.i18n._translatePhrase(title, lang) || title;
+      message = window.i18n._translatePhrase(message, lang) || message;
+    }
+  }
+
   const container = ensureToastContainer();
   const toast = document.createElement('div');
   toast.className = `toast toast-${type}`;
