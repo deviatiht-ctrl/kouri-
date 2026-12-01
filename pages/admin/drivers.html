@@ -404,6 +404,7 @@
   <script src="/assets/js/components/toast.js"></script>
   <script src="/assets/js/components/logo.js"></script>
   <script src="/assets/js/auth.js"></script>
+  <script src="/assets/js/whatsapp-client.js"></script>
   <script src="/assets/js/admin/admin-nav.js"></script>
 
   <script>
@@ -519,6 +520,7 @@
 
     async function approveDriver(driverId) {
       if (!window.db) return;
+      const drv = currentDrivers.find(x => x.id === driverId);
       await window.db.from('kouriplus_drivers').update({
         status: 'offline',
         verification_status: 'approved',
@@ -526,6 +528,9 @@
         verified_at: new Date().toISOString(),
         updated_at: new Date().toISOString()
       }).eq('id', driverId);
+      if (window.whatsappClient && drv?.phone) {
+        window.whatsappClient.notifyDriverApproved(drv);
+      }
       showToast('success', 'Chauffeur Validé', 'Le compte chauffeur est approuvé et peut maintenant se connecter et passer en ligne.');
       loadLiveDrivers();
     }
@@ -622,6 +627,7 @@
 
     document.getElementById('btn-dos-approve')?.addEventListener('click', async () => {
       if (!selectedDossierDriverId || !window.db) return;
+      const drv = currentDrivers.find(x => x.id === selectedDossierDriverId);
       const notes = document.getElementById('dossier-admin-notes').value.trim();
       await window.db.from('kouriplus_drivers').update({
         status: 'offline',
@@ -632,6 +638,9 @@
         updated_at: new Date().toISOString()
       }).eq('id', selectedDossierDriverId);
 
+      if (window.whatsappClient && drv?.phone) {
+        window.whatsappClient.notifyDriverApproved(drv);
+      }
       showToast('success', 'Compte Validé !', 'Le chauffeur a été approuvé et activé.');
       document.getElementById('modal-driver-dossier').style.display = 'none';
       loadLiveDrivers();
@@ -639,6 +648,7 @@
 
     document.getElementById('btn-dos-reject')?.addEventListener('click', async () => {
       if (!selectedDossierDriverId || !window.db) return;
+      const drv = currentDrivers.find(x => x.id === selectedDossierDriverId);
       const reason = document.getElementById('dossier-admin-notes').value.trim();
       if (!reason) {
         showToast('error', 'Motif requis', 'Veuillez indiquer la raison du rejet dans les notes d\'analyse.');
@@ -652,6 +662,9 @@
         updated_at: new Date().toISOString()
       }).eq('id', selectedDossierDriverId);
 
+      if (window.whatsappClient && drv?.phone) {
+        window.whatsappClient.notifyDriverRejected(drv, reason);
+      }
       showToast('warning', 'Dossier Rejeté', 'Le chauffeur verra le motif dans son espace pour corriger ses pièces.');
       document.getElementById('modal-driver-dossier').style.display = 'none';
       loadLiveDrivers();
@@ -803,6 +816,18 @@
             });
 
           if (drvErr) throw drvErr;
+        }
+
+        if (window.whatsappClient && phone) {
+          window.whatsappClient.notifyWelcome({
+            phone,
+            full_name: fullName,
+            role: 'driver',
+            email,
+            status: verificationStatus,
+            vehicle: `${make} ${model}`.trim(),
+            plate
+          });
         }
 
         showToast('success', 'Compte Chauffeur Créé', `${fullName} a été ajouté avec ses identifiants et son dossier.`);

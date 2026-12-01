@@ -164,12 +164,12 @@ class CvisualWhatsAppClient {
   async sendMessage(opts = {}) {
     const to = this.formatPhone(opts.to);
     if (!to || to.length < 8) {
-      throw new Error('Nimewo telefòn lan pa valid. Tanpri verifye nimewo a.');
+      throw new Error('Numéro de téléphone invalide. Veuillez vérifier le numéro.');
     }
 
     const kind = opts.kind || 'manual_direct';
     const isSlowLane = ['reminder', 'reminder_7d', 'reminder_2d', 'marketing', 'manual'].includes(kind);
-    
+
     // Slow lane MUST use async mode
     const mode = isSlowLane ? 'async' : (opts.mode || 'async');
 
@@ -219,16 +219,52 @@ class CvisualWhatsAppClient {
   }
 
   /**
-   * High-Level Automatic Event Triggers
+   * High-Level Automatic Event Triggers (Strictly French, Zero Hardcoded Demo Data)
    */
   async triggerEvent(eventType, data = {}) {
-    const { phone, name, rideId, tripCode, driverName, plate, fare, distance, address } = data;
-    const recipientPhone = this.formatPhone(phone);
+    const {
+      phone,
+      name,
+      email,
+      tripCode,
+      driverName,
+      driverPhone,
+      vehicle,
+      plate,
+      fare,
+      commission,
+      netEarnings,
+      distance,
+      address,
+      destination,
+      pickupLat,
+      pickupLng,
+      riderName,
+      riderPhone,
+      planName,
+      planPrice,
+      ridesTotal,
+      scheduleSlot,
+      status,
+      reason
+    } = data;
 
+    const recipientPhone = this.formatPhone(phone);
     if (!recipientPhone) {
       console.warn('[CVISUAL WA] Skipping triggerEvent: No phone number provided for', eventType);
-      return { skipped: true, reason: 'missing_phone' };
+      return { skipped: true, reason: 'missing_phone', eventType };
     }
+
+    const fmtMoney = (v) => `${Math.round(Number(v || 0)).toLocaleString('fr-FR')} HTG`;
+    const buildMapUrl = () => {
+      if (Number.isFinite(Number(pickupLat)) && Number.isFinite(Number(pickupLng)) && (Number(pickupLat) !== 0 || Number(pickupLng) !== 0)) {
+        return `https://maps.google.com/?q=${Number(pickupLat)},${Number(pickupLng)}`;
+      }
+      if (address) {
+        return `https://maps.google.com/?q=${encodeURIComponent(address + ', Haiti')}`;
+      }
+      return '';
+    };
 
     let message = '';
     let kind = 'welcome';
@@ -236,33 +272,101 @@ class CvisualWhatsAppClient {
 
     switch (eventType) {
       case 'welcome':
+      case 'welcome_rider':
         kind = 'welcome';
-        message = `{Bonjou|Bonswa} ${name || 'Chè Kliyan'}! Byenveni sou KOURI, platfòm transpò rapid e an sekirite nan Ayiti. Kont ou an kreye avèk siksè. Kòmande premye kous ou kounye a sou kouri.ht!`;
+        message = `{Bonjour|Bonsoir} *${name || 'Cher client'}*,\n\nBienvenue sur *KOURI +*, votre plateforme de transport rapide et sécurisée en Haïti.\n\nVotre compte passager a été créé avec succès. Commandez votre première course dès maintenant sur *kouri.ht* !`;
+        break;
+
+      case 'welcome_driver':
+        kind = 'welcome';
+        if (status === 'approved' || status === 'offline' || status === 'online') {
+          message = `{Bonjour|Bonsoir} *${name || 'Cher chauffeur'}*,\n\nVotre compte chauffeur *KOURI +* vient d'être créé et *activé* par l'administration.\n• Identifiant : ${email || 'Votre adresse e-mail'}\n• Véhicule : ${vehicle || 'Enregistré'}${plate ? ` (*${plate}*)` : ''}\n\nConnectez-vous sur *kouri.ht/login.html* pour passer en ligne et recevoir vos courses.`;
+        } else {
+          message = `{Bonjour|Bonsoir} *${name || 'Cher chauffeur'}*,\n\nBienvenue sur *KOURI +* ! Votre dossier chauffeur a bien été enregistré${vehicle ? ` (${vehicle}${plate ? ` • ${plate}` : ''})` : ''}.\n\nVotre compte est actuellement *en attente de validation* par l'administration. Vous recevrez un message WhatsApp dès que vos documents seront approuvés.`;
+        }
+        break;
+
+      case 'driver_approved':
+        kind = 'welcome';
+        message = `*KOURI + — Compte Chauffeur Approuvé*\n\nFélicitations *${name || 'Cher chauffeur'}* ! Votre dossier et vos documents ont été validés par l'administration KOURI +.\n\nVous pouvez désormais vous connecter sur votre espace chauffeur et passer *En ligne* pour accepter des courses.`;
+        break;
+
+      case 'driver_rejected':
+        kind = 'manual_direct';
+        message = `*KOURI + — Mise à jour requise sur votre dossier*\n\nBonjour *${name || 'Cher chauffeur'}*, l'administration n'a pas encore pu valider votre dossier chauffeur.\n• Motif : *${reason || 'Documents illisibles ou incomplets'}*\n\nVeuillez vous connecter sur la page *Mes Documents* pour téléverser de nouvelles photos.`;
+        break;
+
+      case 'subscription_created':
+        kind = 'receipt';
+        message = status === 'active'
+          ? `*KOURI + — Abonnement Activé*\n\nBonjour *${name || 'Cher client'}*, votre forfait *${planName || 'Pass KOURI +'}* (${fmtMoney(planPrice)}) est désormais actif !\n• Courses incluses : ${Number(ridesTotal) >= 900 ? 'Illimitées' : (ridesTotal || 20)}\n• Créneau : ${scheduleSlot || '07:30 - 18:00'}${driverName ? `\n• Chauffeur dédié : *${driverName}*${plate ? ` (${plate})` : ''}${driverPhone ? ` • ${driverPhone}` : ''}` : '\n• Un chauffeur dédié vous sera assigné sous peu.'}\n\nBon trajet avec KOURI + !`
+          : `*KOURI + — Demande d'Abonnement Enregistrée*\n\nBonjour *${name || 'Cher client'}*, votre demande pour le forfait *${planName || 'Pass KOURI +'}* (${fmtMoney(planPrice)}) est enregistrée.\nElle sera activée dès la validation de votre paiement par un point de vente ou l'administration.`;
+        break;
+
+      case 'subscription_activated':
+        kind = 'receipt';
+        message = `*KOURI + — Abonnement Activé*\n\nBonjour *${name || 'Cher client'}*, votre abonnement *${planName || 'Pass KOURI +'}* vient d'être validé et activé.\nVous pouvez commander vos courses couvertes par le forfait dès maintenant sur *kouri.ht* !`;
+        break;
+
+      case 'subscription_driver_assigned':
+        kind = 'receipt';
+        message = `*KOURI + — Chauffeur Dédié Assigné*\n\nBonjour *${name || 'Cher client'}*, un chauffeur dédié vient d'être assigné à votre abonnement *${planName || 'KOURI +'}* :\n• Chauffeur : *${driverName || 'Chauffeur KOURI'}*\n• Téléphone : ${driverPhone || 'Voir dans l\'application'}\n• Véhicule : ${vehicle || 'Véhicule KOURI'}${plate ? ` (Plaque : *${plate}*)` : ''}\n• Créneau : ${scheduleSlot || '07:30 - 18:00'}`;
+        break;
+
+      case 'driver_subscriber_assigned':
+        kind = 'receipt';
+        message = `*KOURI + — Nouvel Abonné Dédié Assigné*\n\nBonjour *${driverName || 'Chauffeur'}*, l'administration vous a assigné un passager abonné :\n• Passager : *${riderName || 'Client KOURI'}*\n• Téléphone : ${riderPhone || 'Non renseigné'}\n• Forfait : ${planName || 'Abonnement KOURI +'}\n• Créneau : ${scheduleSlot || '07:30 - 18:00'}\n\nConsultez l'onglet *Mes Abonnés* dans votre espace chauffeur.`;
         break;
 
       case 'ride_requested':
         kind = 'otp';
-        message = `🚗 KOURI — Kous ou an anrejistre!\nKòd sekirite ou pou bay chofè a se: *${tripCode || '------'}*.\nDepa: ${address || 'Pozisyon ou'}.\nN ap chèche chofè ki pi pre a pou ou kounye a.`;
+        message = `*KOURI + — Demande de Course Enregistrée*\n\nVotre code de sécurité à 6 chiffres à communiquer au chauffeur est : *${tripCode || '------'}*.\n• Départ : ${address || 'Votre position actuelle'}${destination ? `\n• Arrivée : ${destination}` : ''}${fare ? `\n• Tarif estimé : *${fmtMoney(fare)}*` : ''}\n\nNous recherchons le chauffeur disponible le plus proche pour vous.`;
         break;
 
       case 'driver_assigned':
         kind = 'receipt';
-        message = `✅ KOURI — Chofè Asiyen!\nChofè *${driverName || 'Mackenzy Pierre'}* (Machin Plak: *${plate || 'AA-12345'}*) ap vini pran w.\nSonje prezante kòd PIN ou *${tripCode}* anvan ou monte.`;
+        message = `*KOURI + — Chauffeur en Route*\n\n*${driverName || 'Votre chauffeur KOURI'}* a accepté votre course !\n• Véhicule : ${vehicle || 'Véhicule KOURI'}${plate ? ` (Plaque : *${plate}*)` : ''}${driverPhone ? `\n• Téléphone : ${driverPhone}` : ''}\n• Code PIN de sécurité : *${tripCode || '------'}*\n\nPrésentez ce code au chauffeur lors de votre montée à bord.`;
         break;
+
+      case 'driver_ride_accepted': {
+        kind = 'receipt';
+        const mapUrl = buildMapUrl();
+        message = `*KOURI + — Course Acceptée (Prise en Charge)*\n\nVous avez accepté une course :\n• Passager : *${riderName || 'Passager KOURI'}*\n• Téléphone : ${riderPhone || 'Voir dans l\'app'}\n• Point de départ : *${address || 'Voir sur la carte'}*${destination ? `\n• Destination : ${destination}` : ''}${fare ? `\n• Tarif estimé : *${fmtMoney(fare)}*` : ''}${mapUrl ? `\n• Itinéraire GPS : ${mapUrl}` : ''}\n\nDirigez-vous vers le passager et confirmez votre arrivée sur l'application.`;
+        break;
+      }
 
       case 'driver_arrived':
         kind = 'receipt';
-        message = `📍 KOURI — Chofè ou a rive sou plas!\n*${driverName || 'Chofè ou a'}* rive kote ou ye a. Tanpri rantre nan machin nan epi pataje kòd PIN sekirite w la.`;
+        message = `*KOURI + — Votre Chauffeur est Arrivé*\n\n*${driverName || 'Votre chauffeur KOURI'}*${plate ? ` (${plate})` : ''} vous attend au point de prise en charge.\nVeuillez monter à bord et lui communiquer votre code PIN *${tripCode || ''}* pour démarrer la course.`;
+        break;
+
+      case 'ride_started':
+        kind = 'receipt';
+        message = `*KOURI + — Course Démarrée*\n\nVotre code PIN a été validé. Votre trajet${destination ? ` vers *${destination}*` : ''} est maintenant en cours.\nBon voyage avec KOURI + !`;
         break;
 
       case 'ride_completed':
         kind = 'receipt';
-        message = `🏁 KOURI — Kous Fini avèk Siksè!\nMontan total: *${fare || '0'} HTG* (${distance || '0'} km).\nMèsi paske w vwayaje ak KOURI! Ki jan kous ou a te pase? Evalye chofè w sou kouri.ht.`;
+        message = `*KOURI + — Course Terminée*\n\nMerci d'avoir voyagé avec KOURI + !\n• Montant total : *${fmtMoney(fare)}*${distance ? ` (${distance} km)` : ''}${destination ? `\n• Destination : ${destination}` : ''}\n\nDonnez une note à votre chauffeur directement depuis votre espace KOURI +.`;
+        break;
+
+      case 'driver_ride_completed': {
+        kind = 'receipt';
+        const gross = Number(fare || 0);
+        const comm = Math.round(gross * 0.15);
+        const net = Number(netEarnings || (gross - comm));
+        message = `*KOURI + — Course Finalisée (Reçu Chauffeur)*\n\nBravo *${driverName || 'Chauffeur'}* ! La course est terminée.\n• Tarif total : ${fmtMoney(gross)}\n• Commission KOURI (15%) : -${fmtMoney(comm)}\n• *Votre gain net : ${fmtMoney(net)}*\n\nVous êtes prêt pour la course suivante.`;
+        break;
+      }
+
+      case 'sos_alert':
+        kind = 'otp';
+        message = `*ALERTE SOS — KOURI +*\n\nSignalement d'urgence reçu :\n• Utilisateur : *${name || 'Inconnu'}*\n• Téléphone : ${recipientPhone}\n• Position : ${address || 'Voir le panneau Admin KOURI'}\n\nVeuillez intervenir immédiatement depuis *kouri.ht/pages/admin/support.html*.`;
         break;
 
       default:
         kind = 'manual_direct';
-        message = data.message || `Notifikasyon KOURI pou ou.`;
+        message = data.message || `Notification KOURI + pour votre compte.`;
     }
 
     try {
@@ -273,10 +377,10 @@ class CvisualWhatsAppClient {
         kind,
         mode
       });
-      return { success: true, result };
+      return { success: true, eventType, to: recipientPhone, messagePreview: message, result };
     } catch (err) {
       console.error(`[CVISUAL WA] Error triggering ${eventType}:`, err.message);
-      return { success: false, error: err.message, code: err.code };
+      return { success: false, eventType, to: recipientPhone, messagePreview: message, error: err.message, code: err.code };
     }
   }
 }

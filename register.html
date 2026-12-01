@@ -699,9 +699,6 @@
         btn.disabled = true;
         btn.innerHTML = `<span class="skeleton-text" style="width:90px; height:18px;"></span>`;
         await window.authService.signUp(email, password, { full_name, phone, role: 'rider' });
-        if (window.whatsappClient && phone) {
-          window.whatsappClient.notifyWelcome({ phone, full_name });
-        }
       } catch (err) {
         showToast('error', 'Erreur d\'inscription', err.message || 'Veuillez vérifier vos informations.');
         btn.disabled = false;
@@ -746,9 +743,6 @@
           vehicle,
           documents: drvDocs
         });
-        if (window.whatsappClient && phone) {
-          window.whatsappClient.notifyWelcome({ phone, full_name });
-        }
       } catch (err) {
         showToast('error', 'Erreur d\'inscription', err.message || 'Impossible de soumettre votre dossier.');
         btn.disabled = false;

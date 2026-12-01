@@ -194,6 +194,7 @@
   <script src="/assets/js/components/logo.js"></script>
   <script src="/assets/js/components/payment-modal.js"></script>
   <script src="/assets/js/auth.js"></script>
+  <script src="/assets/js/whatsapp-client.js"></script>
   <script src="/assets/js/navbar.js"></script>
 
   <script>
@@ -531,6 +532,13 @@
 
       const { error } = await window.db.from('kouriplus_subscriptions').insert(payload);
       if (error) throw error;
+
+      if (window.whatsappClient) {
+        window.whatsappClient.notifySubscriptionCreated(payload);
+        if (driver?.phone) {
+          window.whatsappClient.notifySubscriptionDriverAssigned(payload);
+        }
+      }
     }
 
     document.getElementById('btn-confirm-subscribe')?.addEventListener('click', async () => {

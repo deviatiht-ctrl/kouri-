@@ -418,6 +418,7 @@
   <script src="/assets/js/components/bottom-sheet.js"></script>
   <script src="/assets/js/components/payment-modal.js"></script>
   <script src="/assets/js/auth.js"></script>
+  <script src="/assets/js/whatsapp-client.js"></script>
   <script src="/assets/js/navbar.js"></script>
   <script src="/assets/js/offline/db.js"></script>
   <script src="/assets/js/offline/outbox.js"></script>
@@ -745,31 +746,55 @@
     // Accept Ride
     document.getElementById('btn-accept-ride')?.addEventListener('click', async () => {
       if (countdownInterval) clearInterval(countdownInterval);
+      const ride = activeRideData || {};
+      const enrouteName = document.getElementById('enroute-rider-name');
+      if (enrouteName) enrouteName.textContent = ride.rider_name || 'Passager KOURI';
+      const callBtn = document.querySelector('#driver-enroute-panel a[href^="tel:"]');
+      if (callBtn && ride.rider_phone) callBtn.href = `tel:${ride.rider_phone}`;
+      const addrBox = document.querySelector('#driver-enroute-panel .card > div:last-child');
+      if (addrBox && ride.pickup_address) addrBox.textContent = `Adresse : ${ride.pickup_address}`;
+      const destBox = document.querySelector('#driver-progress-panel .card > div:last-child');
+      if (destBox && ride.destination_address) destBox.textContent = ride.destination_address;
+
       showDriverPanel('driver-enroute-panel', 'half');
       showToast('success', 'Course Acceptée !', 'Dirigez-vous vers le point de prise en charge.');
 
-      let driverName = 'Chauffeur KOURI';
-      let driverPhone = '';
-      try {
-        const s = await window.authService?.getCurrentUser();
-        if (s?.profile?.full_name) driverName = s.profile.full_name;
-        if (s?.profile?.phone) driverPhone = s.profile.phone;
-      } catch (e) {}
+      let driverObj = currentDriverRecord ? { ...currentDriverRecord } : null;
+      if (!driverObj) {
+        try {
+          const resDrv = await window.authService?.getCurrentDriver();
+          driverObj = resDrv?.driver || resDrv?.user || {};
+        } catch (e) { driverObj = {}; }
+      }
+      const driverName = driverObj?.full_name || 'Chauffeur KOURI';
+      const driverPhone = driverObj?.phone || '';
+      const vehicleInfo = driverObj?.vehicle_make
+        ? `${driverObj.vehicle_make} ${driverObj.vehicle_model || ''}${driverObj.vehicle_plate ? ` (${driverObj.vehicle_plate})` : ''}`.trim()
+        : 'KOURI +';
 
-      if (window.db && activeRideId) {
+      if (window.db && activeRideId && !String(activeRideId).startsWith('sim_ride_')) {
         try {
           await window.db.from('rides').update({
             status: 'accepted',
+            driver_id: driverObj?.id || null,
             driver_name: driverName,
             driver_phone: driverPhone,
-            vehicle_info: 'KOURI +'
+            vehicle_info: vehicleInfo
           }).eq('id', activeRideId);
         } catch(e) {}
       }
 
-      // Route from driver to passenger pickup
-      const pickup = [-72.2926, 18.5796];
-      const dest = [-72.2858, 18.5144];
+      if (window.whatsappClient) {
+        window.whatsappClient.notifyRideAccepted(ride, driverObj);
+      }
+
+      // Route from driver/pickup to destination
+      const pickup = (Number.isFinite(Number(ride.pickup_lng)) && Number.isFinite(Number(ride.pickup_lat)))
+        ? [Number(ride.pickup_lng), Number(ride.pickup_lat)]
+        : [-72.2926, 18.5796];
+      const dest = (Number.isFinite(Number(ride.destination_lng)) && Number.isFinite(Number(ride.destination_lat)))
+        ? [Number(ride.destination_lng), Number(ride.destination_lat)]
+        : [-72.2858, 18.5144];
       kmap.setPickupPoint(pickup[1], pickup[0]);
       kmap.setDestinationPoint(dest[1], dest[0]);
 
@@ -793,10 +818,13 @@
       showDriverPanel('driver-verify-panel', 'half');
       showToast('info', 'Passager Notifié', 'Demandez le code de sécurité à 6 chiffres au passager.');
 
-      if (window.db && activeRideId) {
+      if (window.db && activeRideId && !String(activeRideId).startsWith('sim_ride_')) {
         try {
           await window.db.from('rides').update({ status: 'arrived' }).eq('id', activeRideId);
         } catch(e) {}
+      }
+      if (window.whatsappClient && activeRideData) {
+        window.whatsappClient.notifyDriverArrived(activeRideData, currentDriverRecord || {});
       }
       await window.outbox.queueTransition(activeRideId || 'trip_active_1', 'arrived');
     });
@@ -810,10 +838,13 @@
         showToast('success', 'Code Validé !', 'La course démarre. L\'itinéraire s\'affiche sur la carte.');
         showDriverPanel('driver-progress-panel', 'half');
 
-        if (window.db && activeRideId) {
+        if (window.db && activeRideId && !String(activeRideId).startsWith('sim_ride_')) {
           try {
             await window.db.from('rides').update({ status: 'in_progress' }).eq('id', activeRideId);
           } catch(e) {}
+        }
+        if (window.whatsappClient && activeRideData) {
+          window.whatsappClient.notifyRideStarted(activeRideData);
         }
         await window.outbox.queueTransition(activeRideId || 'trip_active_1', 'in_progress', { started_at: new Date().toISOString() });
         startOfflineGPSTracking();
@@ -839,7 +870,20 @@
     document.getElementById('btn-driver-complete')?.addEventListener('click', async () => {
       if (gpsWatchId) clearInterval(gpsWatchId);
 
-      if (window.db && activeRideId) {
+      const finalFare = Number(activeRideData?.fare || 650);
+      const comm = Math.round(finalFare * 0.15 * 100) / 100;
+      const net = Math.round((finalFare - comm) * 100) / 100;
+      const sumTotalEl = document.querySelector('#driver-summary-panel [data-money-htg]');
+      if (sumTotalEl) sumTotalEl.textContent = `${finalFare.toLocaleString('fr-FR')} HTG`;
+      const sumRows = document.querySelectorAll('#driver-summary-panel .card > div');
+      if (sumRows.length >= 2) {
+        const commSpan = sumRows[0].querySelector('span:last-child');
+        const netSpan = sumRows[1].querySelector('span:last-child');
+        if (commSpan) commSpan.textContent = `-${comm.toLocaleString('fr-FR')} HTG`;
+        if (netSpan) netSpan.textContent = `${net.toLocaleString('fr-FR')} HTG`;
+      }
+
+      if (window.db && activeRideId && !String(activeRideId).startsWith('sim_ride_')) {
         try {
           await window.db.from('rides').update({
             status: 'completed'
@@ -847,10 +891,14 @@
         } catch(e) {}
       }
 
+      if (window.whatsappClient && activeRideData) {
+        window.whatsappClient.notifyRideCompleted(activeRideData, currentDriverRecord || {});
+      }
+
       await window.outbox.queueTransition(activeRideId || 'trip_active_1', 'completed', {
-        fare: activeRideData?.fare || 650,
-        actual_distance_km: 8.4,
-        actual_duration_min: 22
+        fare: finalFare,
+        actual_distance_km: activeRideData?.distance_km || 8.4,
+        actual_duration_min: activeRideData?.duration_min || 22
       });
 
       showDriverPanel('driver-summary-panel', 'half');

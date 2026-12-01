@@ -1789,10 +1789,13 @@
 
         if (window.whatsappClient) {
           window.whatsappClient.notifyRideRequested({
+            id: activeRideId,
             rider_phone: userPhone,
             rider_name: userFullName,
             trip_code: otpCode,
-            pickup_address: pickupAddress
+            pickup_address: pickupAddress,
+            destination_address: destAddress,
+            fare: Number(fare)
           });
         }
       } catch (e) {

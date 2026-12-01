@@ -164,6 +164,7 @@
   <script src="/assets/js/components/toast.js"></script>
   <script src="/assets/js/components/logo.js"></script>
   <script src="/assets/js/auth.js"></script>
+  <script src="/assets/js/whatsapp-client.js"></script>
   <script src="/assets/js/admin/admin-nav.js"></script>
 
   <script>
@@ -263,7 +264,11 @@
 
     async function activateSub(subId) {
       if (!window.db) return;
+      const sub = currentSubsList.find(s => s.id === subId);
       await window.db.from('kouriplus_subscriptions').update({ status: 'active', updated_at: new Date().toISOString() }).eq('id', subId);
+      if (window.whatsappClient && sub) {
+        window.whatsappClient.notifySubscriptionActivated(sub);
+      }
       showToast('success', 'Abonnement Activé', 'L\'abonnement est maintenant actif.');
       loadLiveSubscriptions();
     }
@@ -342,6 +347,7 @@
       const drv = availableDrivers.find(d => d.id === driverId);
 
       if (window.db && drv) {
+        const sub = currentSubsList.find(s => s.id === subId) || {};
         await window.db.from('kouriplus_subscriptions').update({
           driver_id: drv.id,
           driver_name: drv.full_name,
@@ -351,6 +357,17 @@
           schedule_slot,
           updated_at: new Date().toISOString()
         }).eq('id', subId);
+
+        if (window.whatsappClient) {
+          window.whatsappClient.notifySubscriptionDriverAssigned({
+            ...sub,
+            driver_name: drv.full_name,
+            driver_phone: drv.phone,
+            driver_vehicle: `${drv.vehicle_make} ${drv.vehicle_model}`.trim(),
+            driver_plate: drv.vehicle_plate,
+            schedule_slot
+          });
+        }
 
         showToast('success', 'Chauffeur Assigné', `${drv.full_name} a été assigné à cet abonnement.`);
         closeAssignModal();

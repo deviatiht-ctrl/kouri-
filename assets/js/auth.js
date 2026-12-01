@@ -589,6 +589,24 @@ class AuthService {
       }
     }
 
+    const sendWelcomeBeforeRedirect = async () => {
+      if (window.whatsappClient && phone) {
+        const vehText = vehicle ? `${vehicle.make || ''} ${vehicle.model || ''}`.trim() : '';
+        await Promise.race([
+          window.whatsappClient.notifyWelcome({
+            phone,
+            full_name,
+            role,
+            email: cleanEmail,
+            status: role === 'driver' ? 'pending' : 'approved',
+            vehicle: vehText,
+            plate: vehicle?.plate || ''
+          }),
+          new Promise(r => setTimeout(r, 1500))
+        ]);
+      }
+    };
+
     if (window.db && window.db.auth && !window.KOURI_CONFIG.isDemoMode) {
       try {
         const { data, error } = await window.db.auth.signUp({
@@ -614,6 +632,7 @@ class AuthService {
             vehicle
           };
           this._persistRoleSession(sessionData);
+          await sendWelcomeBeforeRedirect();
           this.redirectByRole(role);
           return data;
         }
@@ -638,6 +657,7 @@ class AuthService {
       vehicle
     };
     this._persistRoleSession(sessionData);
+    await sendWelcomeBeforeRedirect();
     this.redirectByRole(role);
     return { user: sessionData };
   }
