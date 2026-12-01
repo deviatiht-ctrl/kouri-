@@ -46,13 +46,14 @@
               <input type="file" id="driver-avatar-input" accept="image/*" style="display:none;">
             </label>
           </div>
-          <div style="flex:1;">
-            <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
-              <span class="badge badge-success">Chauffeur Vérifié</span>
-              <span class="badge badge-primary"><i data-lucide="star" style="width:12px; height:12px; fill:#FFF;"></i> 4.92</span>
+          <div style="flex:1; min-width:220px;">
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
+              <span class="badge badge-warning" id="driver-verif-badge">Chargement...</span>
+              <span class="badge badge-primary" id="driver-rating-badge"><i data-lucide="star" style="width:12px; height:12px; fill:#FFF;"></i> 5.0</span>
             </div>
-            <h2 style="font-size:1.5rem; margin-bottom:2px;">Mackenzy Pierre</h2>
-            <div style="color:var(--text-muted); font-size:0.875rem;">+509 4811-2233 • chauffeur@kouri.ht</div>
+            <h2 style="font-size:1.5rem; margin-bottom:2px;" id="driver-full-name">Chargement...</h2>
+            <div style="color:var(--text-muted); font-size:0.875rem;" id="driver-contact-line">--</div>
+            <div style="color:var(--text-muted); font-size:0.8rem; margin-top:4px;" id="driver-nif-line"></div>
           </div>
         </div>
       </div>
@@ -61,24 +62,28 @@
       <div class="card" style="margin-bottom:20px;">
         <div class="card-header">
           <h3 style="font-size:1.15rem;">Véhicule Enregistré</h3>
-          <span class="badge badge-accent">Kouri Classic</span>
+          <span class="badge badge-accent" id="driver-veh-cat">Standard</span>
         </div>
-        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:14px; font-size:0.875rem;">
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:14px; font-size:0.875rem;">
           <div>
             <div style="color:var(--text-muted); font-size:0.75rem; text-transform:uppercase;">Marque & Modèle</div>
-            <div style="font-weight:700;">Toyota Corolla</div>
+            <div style="font-weight:700;" id="driver-veh-make-model">--</div>
           </div>
           <div>
             <div style="color:var(--text-muted); font-size:0.75rem; text-transform:uppercase;">Année de Fabrication</div>
-            <div style="font-weight:700;">2018</div>
+            <div style="font-weight:700;" id="driver-veh-year">--</div>
           </div>
           <div>
             <div style="color:var(--text-muted); font-size:0.75rem; text-transform:uppercase;">Couleur</div>
-            <div style="font-weight:700;">Noir Métallisé</div>
+            <div style="font-weight:700;" id="driver-veh-color">--</div>
           </div>
           <div>
             <div style="color:var(--text-muted); font-size:0.75rem; text-transform:uppercase;">Plaque d'Immatriculation</div>
-            <div style="font-weight:800; font-family:var(--font-heading);">AA-12345</div>
+            <div style="font-weight:800; font-family:var(--font-heading);" id="driver-veh-plate">--</div>
+          </div>
+          <div>
+            <div style="color:var(--text-muted); font-size:0.75rem; text-transform:uppercase;">N° Permis / Licence</div>
+            <div style="font-weight:700;" id="driver-license-num">--</div>
           </div>
         </div>
       </div>
@@ -102,7 +107,7 @@
               </div>
             </div>
             <div style="display:flex; align-items:center; gap:8px;">
-              <span class="badge badge-success">2 Actifs</span>
+              <span class="badge badge-primary" id="hub-subs-badge">0 Actif</span>
               <i data-lucide="chevron-right" style="width:16px; height:16px; color:var(--text-muted);"></i>
             </div>
           </a>
@@ -115,11 +120,11 @@
               </div>
               <div>
                 <div style="font-weight:700; font-size:0.95rem;">Avis & Évaluations</div>
-                <div style="font-size:0.75rem; color:var(--text-muted);">Note 4.92 ★ • 348 avis de passagers</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);" id="hub-rating-desc">Note moyenne des passagers</div>
               </div>
             </div>
             <div style="display:flex; align-items:center; gap:8px;">
-              <span class="badge badge-warning">4.92 ★</span>
+              <span class="badge badge-warning" id="hub-rating-badge">5.0 ★</span>
               <i data-lucide="chevron-right" style="width:16px; height:16px; color:var(--text-muted);"></i>
             </div>
           </a>
@@ -132,7 +137,7 @@
               </div>
               <div>
                 <div style="font-weight:700; font-size:0.95rem;">Historique des Courses</div>
-                <div style="font-size:0.75rem; color:var(--text-muted);">Tous vos trajets, distances et reçus</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);" id="hub-trips-desc">Tous vos trajets, distances et reçus</div>
               </div>
             </div>
             <i data-lucide="chevron-right" style="width:16px; height:16px; color:var(--text-muted);"></i>
@@ -150,7 +155,7 @@
               </div>
             </div>
             <div style="display:flex; align-items:center; gap:8px;">
-              <span class="badge badge-success">12,400 G</span>
+              <span class="badge badge-success" id="hub-balance-badge">0 G</span>
               <i data-lucide="chevron-right" style="width:16px; height:16px; color:var(--text-muted);"></i>
             </div>
           </a>
@@ -167,7 +172,7 @@
               </div>
             </div>
             <div style="display:flex; align-items:center; gap:8px;">
-              <span class="badge badge-success">Approuvé</span>
+              <span class="badge badge-warning" id="hub-docs-badge">--</span>
               <i data-lucide="chevron-right" style="width:16px; height:16px; color:var(--text-muted);"></i>
             </div>
           </a>
@@ -215,18 +220,122 @@
   <script src="/assets/js/navbar.js"></script>
 
   <script>
+    let currentAccountUser = null;
+    let currentDriverRecord = null;
+
     document.getElementById('driver-lang').value = window.i18n.getLang();
-    document.getElementById('driver-avatar-input')?.addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = (re) => {
-          document.getElementById('driver-avatar-img').src = re.target.result;
-          showToast('success', 'Photo Modifiée', 'Votre photo de profil a été mise à jour.');
-        };
-        reader.readAsDataURL(file);
+
+    async function loadDriverAccount() {
+      try {
+        const { user, driver } = await window.authService.getCurrentDriver();
+        if (!user) {
+          window.location.href = '/login.html?redirect=' + encodeURIComponent(window.location.pathname);
+          return;
+        }
+        currentAccountUser = user;
+        currentDriverRecord = driver;
+
+        const fullName = driver?.full_name || user.full_name || 'Chauffeur KOURI';
+        const phone = driver?.phone || user.phone || 'Non renseigné';
+        const email = driver?.email || user.email || '';
+        const avatar = driver?.avatar_url || user.avatar_url || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=160';
+        const nif = driver?.nif_cin || user.nif_cin || '';
+        const addr = driver?.address || user.address || '';
+
+        document.getElementById('driver-avatar-img').src = avatar;
+        document.getElementById('driver-full-name').textContent = fullName;
+        document.getElementById('driver-contact-line').textContent = email ? `${phone} • ${email}` : phone;
+        document.getElementById('driver-nif-line').textContent =
+          [nif ? `NIF/CIN : ${nif}` : '', addr ? addr : ''].filter(Boolean).join(' • ');
+
+        const ver = driver
+          ? (driver.verification_status || (driver.status === 'pending' ? 'pending' : (driver.status === 'rejected' ? 'rejected' : 'approved')))
+          : 'pending';
+
+        const verBadge = document.getElementById('driver-verif-badge');
+        const docsBadge = document.getElementById('hub-docs-badge');
+        if (ver === 'approved') {
+          verBadge.className = 'badge badge-success';
+          verBadge.textContent = 'Chauffeur Vérifié';
+          docsBadge.className = 'badge badge-success';
+          docsBadge.textContent = 'Approuvé';
+        } else if (ver === 'rejected') {
+          verBadge.className = 'badge badge-danger';
+          verBadge.textContent = 'Dossier Rejeté';
+          docsBadge.className = 'badge badge-danger';
+          docsBadge.textContent = 'Correction requise';
+        } else {
+          verBadge.className = 'badge badge-warning';
+          verBadge.textContent = 'En attente de validation';
+          docsBadge.className = 'badge badge-warning';
+          docsBadge.textContent = 'En attente';
+        }
+
+        const ratingVal = Number(driver?.rating ?? 5.0).toFixed(driver?.rating && Number(driver.rating) % 1 !== 0 ? 2 : 1);
+        const totalRides = Number(driver?.total_rides || 0);
+        document.getElementById('driver-rating-badge').innerHTML = `<i data-lucide="star" style="width:12px; height:12px; fill:#FFF;"></i> ${ratingVal}`;
+        document.getElementById('hub-rating-badge').textContent = `${ratingVal} ★`;
+        document.getElementById('hub-rating-desc').textContent = `Note moyenne • ${totalRides} course${totalRides > 1 ? 's' : ''}`;
+        document.getElementById('hub-trips-desc').textContent = `${totalRides} trajet${totalRides > 1 ? 's' : ''} enregistré${totalRides > 1 ? 's' : ''}`;
+
+        if (driver) {
+          document.getElementById('driver-veh-cat').textContent = `Kouri ${(driver.category || 'Standard').charAt(0).toUpperCase() + (driver.category || 'standard').slice(1)}`;
+          document.getElementById('driver-veh-make-model').textContent = `${driver.vehicle_make || '-'} ${driver.vehicle_model || ''}`.trim();
+          document.getElementById('driver-veh-year').textContent = driver.vehicle_year || 'Non renseignée';
+          document.getElementById('driver-veh-color').textContent = driver.vehicle_color || 'Standard';
+          document.getElementById('driver-veh-plate').textContent = driver.vehicle_plate || 'En attente';
+          document.getElementById('driver-license-num').textContent = driver.license_number || 'Non renseigné';
+        }
+
+        if (window.db && (driver?.id || user.id)) {
+          const drvId = driver?.id || user.id;
+          let netBalance = 0;
+          try {
+            const { data: ridesData } = await window.db
+              .from('rides')
+              .select('fare, estimated_fare, status')
+              .eq('driver_id', drvId)
+              .eq('status', 'completed');
+            if (ridesData && ridesData.length > 0) {
+              netBalance = Math.round(ridesData.reduce((sum, r) => sum + (Number(r.fare ?? r.estimated_fare ?? 0) * 0.85), 0));
+            }
+          } catch (e) {}
+          document.getElementById('hub-balance-badge').textContent = `${netBalance.toLocaleString('fr-FR')} G`;
+
+          try {
+            const { data: subsData } = await window.db
+              .from('kouriplus_subscriptions')
+              .select('id')
+              .eq('driver_id', drvId)
+              .eq('status', 'active');
+            const subCount = subsData?.length || 0;
+            document.getElementById('hub-subs-badge').textContent = `${subCount} Actif${subCount > 1 ? 's' : ''}`;
+          } catch (e) {}
+        }
+
+        if (window.lucide) window.lucide.createIcons();
+      } catch (err) {
+        console.warn('Driver account load notice:', err);
+      }
+    }
+
+    document.getElementById('driver-avatar-input')?.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const dataUrl = await window.compressImageFile(file, 400, 0.8);
+        document.getElementById('driver-avatar-img').src = dataUrl;
+        if (window.db && currentDriverRecord?.id) {
+          await window.db.from('kouriplus_drivers').update({ avatar_url: dataUrl, updated_at: new Date().toISOString() }).eq('id', currentDriverRecord.id);
+        }
+        await window.authService.updateProfile({ avatar_url: dataUrl });
+        showToast('success', 'Photo Modifiée', 'Votre photo de profil a été enregistrée.');
+      } catch (err) {
+        showToast('error', 'Erreur', err.message || 'Impossible de mettre à jour la photo.');
       }
     });
+
+    document.addEventListener('DOMContentLoaded', loadDriverAccount);
   </script>
 </body>
 </html>

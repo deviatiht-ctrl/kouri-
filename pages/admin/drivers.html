@@ -26,6 +26,69 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    .admin-doc-upload {
+      border: 1.5px dashed var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .admin-doc-upload:hover {
+      border-color: var(--accent);
+    }
+    .admin-doc-upload.uploaded {
+      border-style: solid;
+      border-color: var(--success);
+      background: rgba(5, 150, 105, 0.05);
+    }
+    .admin-doc-thumb {
+      width: 48px;
+      height: 36px;
+      border-radius: 6px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .dossier-doc-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+    }
+    .dossier-doc-img-box {
+      height: 120px;
+      background: var(--surface-alt);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: zoom-in;
+      overflow: hidden;
+      position: relative;
+    }
+    .dossier-doc-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .dossier-doc-label {
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+  </style>
 </head>
 <body>
 
@@ -40,7 +103,7 @@
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:12px;">
           <div>
             <h2 style="font-size:1.5rem; margin-bottom:4px;">Chauffeurs Partenaires KOURI</h2>
-            <p style="font-size:0.875rem; color:var(--text-muted);">Ajoutez de nouveaux chauffeurs, vérifiez les candidatures et gérez le statut de la flotte.</p>
+            <p style="font-size:0.875rem; color:var(--text-muted);">Créez des comptes chauffeurs complets, analysez les documents (CIN/NIF, Permis, Plaque, Véhicule/Moto) et validez les dossiers.</p>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <button type="button" class="btn btn-primary btn-sm btn-pill" id="btn-open-add-driver">
@@ -58,12 +121,12 @@
           <table class="data-table">
             <thead>
               <tr>
-                <th>Chauffeur</th>
-                <th>Téléphone</th>
+                <th>Chauffeur & NIF/CIN</th>
+                <th>Téléphone / Email</th>
                 <th>Véhicule & Plaque</th>
-                <th>Catégorie</th>
+                <th>Documents</th>
                 <th>Note</th>
-                <th>Statut</th>
+                <th>Validation</th>
                 <th>Actions</th>
               </tr>
             </thead>
@@ -81,17 +144,19 @@
     </main>
   </div>
 
-  <!-- Modal: Ajouter un Chauffeur -->
-  <div id="modal-add-driver" style="display:none; position:fixed; inset:0; z-index:999; background:rgba(11,15,26,0.55); backdrop-filter:blur(6px); align-items:center; justify-content:center; padding:16px; overflow-y:auto;">
-    <div class="card" style="max-width:540px; width:100%; padding:24px; border-radius:var(--radius-xl); box-shadow:var(--shadow-float); max-height:92vh; overflow-y:auto;">
+  <!-- ====================================================================== -->
+  <!-- MODAL 1: AJOUTER UN CHAUFFEUR COMPLET (Identité + Mot de passe + Docs) -->
+  <!-- ====================================================================== -->
+  <div id="modal-add-driver" style="display:none; position:fixed; inset:0; z-index:999; background:rgba(11,15,26,0.58); backdrop-filter:blur(6px); align-items:center; justify-content:center; padding:16px; overflow-y:auto;">
+    <div class="card" style="max-width:680px; width:100%; padding:24px; border-radius:var(--radius-xl); box-shadow:var(--shadow-float); max-height:92vh; overflow-y:auto;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; padding-bottom:12px; border-bottom:1px solid var(--border);">
         <div style="display:flex; align-items:center; gap:10px;">
-          <div style="width:36px; height:36px; border-radius:50%; background:rgba(37,99,235,0.1); color:var(--accent); display:flex; align-items:center; justify-content:center;">
+          <div style="width:38px; height:38px; border-radius:50%; background:rgba(37,99,235,0.1); color:var(--accent); display:flex; align-items:center; justify-content:center;">
             <i data-lucide="user-plus" style="width:18px; height:18px;"></i>
           </div>
           <div>
-            <h3 style="font-size:1.15rem; margin:0;">Ajouter un Chauffeur</h3>
-            <small style="color:var(--text-muted);">Créer directement un compte chauffeur et son véhicule</small>
+            <h3 style="font-size:1.15rem; margin:0;">Ajouter un Chauffeur Partenaire</h3>
+            <small style="color:var(--text-muted);">Création complète : compte, mot de passe, identité NIF/CIN, véhicule et documents</small>
           </div>
         </div>
         <button type="button" class="btn btn-ghost btn-sm" id="btn-close-add-driver" style="padding:6px; border-radius:50%;">
@@ -100,6 +165,20 @@
       </div>
 
       <form id="form-add-driver">
+        <!-- Section 1: Compte & Identité -->
+        <div style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:var(--accent); margin-bottom:10px;">
+          1. Compte, Identité & Mot de passe
+        </div>
+
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px; padding:10px; background:var(--surface-alt); border-radius:var(--radius-md); border:1px solid var(--border);">
+          <img id="add-drv-avatar-prev" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100" style="width:46px; height:46px; border-radius:50%; object-fit:cover; border:1px solid var(--border);" alt="Avatar">
+          <div style="flex:1; font-size:0.82rem;"><strong>Photo de profil du chauffeur</strong><div style="color:var(--text-muted); font-size:0.74rem;">Portrait clair (JPEG / PNG)</div></div>
+          <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+            <i data-lucide="camera"></i> Choisir
+            <input type="file" id="add-drv-avatar" accept="image/*" style="display:none;">
+          </label>
+        </div>
+
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
           <div class="form-group">
             <label class="form-label" for="add-drv-name">Nom complet *</label>
@@ -113,58 +192,211 @@
 
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
           <div class="form-group">
-            <label class="form-label" for="add-drv-email">Adresse e-mail *</label>
-            <input type="email" id="add-drv-email" class="form-input" placeholder="chauffeur@kouri.ht" required>
+            <label class="form-label" for="add-drv-nif">Numéro NIF / CIN *</label>
+            <input type="text" id="add-drv-nif" class="form-input" placeholder="Ex : 003-456-789-0" required>
           </div>
           <div class="form-group">
-            <label class="form-label" for="add-drv-category">Catégorie</label>
-            <select id="add-drv-category" class="form-select">
-              <option value="standard">Kouri Classic (Standard)</option>
-              <option value="comfort">Kouri Confort</option>
-              <option value="moto">Moto Kouri</option>
-              <option value="van">Kouri Van</option>
-            </select>
+            <label class="form-label" for="add-drv-address">Adresse / Commune</label>
+            <input type="text" id="add-drv-address" class="form-input" placeholder="Ex : Delmas 33, Port-au-Prince">
           </div>
         </div>
 
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
           <div class="form-group">
-            <label class="form-label" for="add-drv-make">Marque du véhicule *</label>
-            <input type="text" id="add-drv-make" class="form-input" placeholder="Ex : Toyota" required>
+            <label class="form-label" for="add-drv-email">Adresse e-mail (Identifiant) *</label>
+            <input type="email" id="add-drv-email" class="form-input" placeholder="chauffeur@kouri.ht" required>
           </div>
           <div class="form-group">
-            <label class="form-label" for="add-drv-model">Modèle *</label>
-            <input type="text" id="add-drv-model" class="form-input" placeholder="Ex : Corolla" required>
+            <label class="form-label" for="add-drv-password">Mot de passe du compte *</label>
+            <div style="position:relative;">
+              <input type="password" id="add-drv-password" class="form-input" placeholder="Minimum 8 caractères" minlength="8" required style="padding-right:40px;">
+              <button type="button" id="btn-toggle-add-pwd" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; color:var(--text-muted);" title="Afficher / Masquer">
+                <i data-lucide="eye" style="width:16px; height:16px;"></i>
+              </button>
+            </div>
           </div>
         </div>
 
-        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:12px;">
+        <!-- Section 2: Véhicule / Moto -->
+        <div style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:var(--accent); margin:14px 0 10px;">
+          2. Informations Véhicule / Moto & Permis
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px;">
           <div class="form-group">
-            <label class="form-label" for="add-drv-plate">Plaque *</label>
-            <input type="text" id="add-drv-plate" class="form-input" placeholder="AA-12345" required>
+            <label class="form-label" for="add-drv-category">Catégorie</label>
+            <select id="add-drv-category" class="form-select">
+              <option value="standard">Kouri Classic</option>
+              <option value="comfort">Kouri Confort</option>
+              <option value="moto">Moto Kouri</option>
+              <option value="van">Kouri Van</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="add-drv-make">Marque *</label>
+            <input type="text" id="add-drv-make" class="form-input" placeholder="Toyota / Haojue" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="add-drv-model">Modèle *</label>
+            <input type="text" id="add-drv-model" class="form-input" placeholder="Corolla / HJ125" required>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label class="form-label" for="add-drv-year">Année</label>
+            <input type="number" id="add-drv-year" class="form-input" value="2020" min="1995" max="2027">
           </div>
           <div class="form-group">
             <label class="form-label" for="add-drv-color">Couleur</label>
             <input type="text" id="add-drv-color" class="form-input" placeholder="Noir">
           </div>
           <div class="form-group">
-            <label class="form-label" for="add-drv-status">Statut initial</label>
-            <select id="add-drv-status" class="form-select">
-              <option value="online">Actif (En ligne)</option>
-              <option value="offline">Approuvé (Hors ligne)</option>
-              <option value="pending">En attente</option>
-            </select>
+            <label class="form-label" for="add-drv-plate">N° Plaque *</label>
+            <input type="text" id="add-drv-plate" class="form-input" placeholder="AA-12345" required>
           </div>
+          <div class="form-group">
+            <label class="form-label" for="add-drv-license">N° Permis</label>
+            <input type="text" id="add-drv-license" class="form-input" placeholder="DL-901234">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="add-drv-status">Statut de validation initial</label>
+          <select id="add-drv-status" class="form-select">
+            <option value="pending">En attente d'analyse (Non activé)</option>
+            <option value="offline">Validé & Approuvé (Hors ligne)</option>
+            <option value="online">Validé & Actif (En ligne)</option>
+          </select>
+        </div>
+
+        <!-- Section 3: Documents & Photos -->
+        <div style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:var(--accent); margin:14px 0 10px;">
+          3. Documents & Photos du Dossier
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:16px;">
+          <label class="admin-doc-upload" id="adm-card-id">
+            <div style="min-width:0;">
+              <div style="font-weight:700; font-size:0.8rem;">Photo CIN / NIF</div>
+              <div style="font-size:0.72rem; color:var(--text-muted);" id="adm-st-id">Téléverser...</div>
+            </div>
+            <img id="adm-prev-id" class="admin-doc-thumb" style="display:none;" alt="CIN">
+            <input type="file" id="add-drv-doc-id" accept="image/*" style="display:none;">
+          </label>
+
+          <label class="admin-doc-upload" id="adm-card-lic">
+            <div style="min-width:0;">
+              <div style="font-weight:700; font-size:0.8rem;">Photo Permis / Licence</div>
+              <div style="font-size:0.72rem; color:var(--text-muted);" id="adm-st-lic">Téléverser...</div>
+            </div>
+            <img id="adm-prev-lic" class="admin-doc-thumb" style="display:none;" alt="Permis">
+            <input type="file" id="add-drv-doc-license" accept="image/*" style="display:none;">
+          </label>
+
+          <label class="admin-doc-upload" id="adm-card-veh">
+            <div style="min-width:0;">
+              <div style="font-weight:700; font-size:0.8rem;">Photo Véhicule / Moto</div>
+              <div style="font-size:0.72rem; color:var(--text-muted);" id="adm-st-veh">Téléverser...</div>
+            </div>
+            <img id="adm-prev-veh" class="admin-doc-thumb" style="display:none;" alt="Véhicule">
+            <input type="file" id="add-drv-doc-vehicle" accept="image/*" style="display:none;">
+          </label>
+
+          <label class="admin-doc-upload" id="adm-card-plt">
+            <div style="min-width:0;">
+              <div style="font-weight:700; font-size:0.8rem;">Photo de la Plaque</div>
+              <div style="font-size:0.72rem; color:var(--text-muted);" id="adm-st-plt">Téléverser...</div>
+            </div>
+            <img id="adm-prev-plt" class="admin-doc-thumb" style="display:none;" alt="Plaque">
+            <input type="file" id="add-drv-doc-plate" accept="image/*" style="display:none;">
+          </label>
+
+          <label class="admin-doc-upload" id="adm-card-reg" style="grid-column: span 2;">
+            <div style="min-width:0;">
+              <div style="font-weight:700; font-size:0.8rem;">Carte Rose / Assurance (Optionnel)</div>
+              <div style="font-size:0.72rem; color:var(--text-muted);" id="adm-st-reg">Téléverser...</div>
+            </div>
+            <img id="adm-prev-reg" class="admin-doc-thumb" style="display:none;" alt="Carte Rose">
+            <input type="file" id="add-drv-doc-reg" accept="image/*" style="display:none;">
+          </label>
         </div>
 
         <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
           <button type="button" class="btn btn-outline btn-md" id="btn-cancel-add-driver">Annuler</button>
           <button type="submit" class="btn btn-primary btn-md" id="btn-submit-add-driver">
-            <i data-lucide="check"></i> Enregistrer le Chauffeur
+            <i data-lucide="check"></i> Créer le Compte Chauffeur
           </button>
         </div>
       </form>
     </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL 2: ANALYSE & VALIDATION DU DOSSIER CHAUFFEUR                     -->
+  <!-- ====================================================================== -->
+  <div id="modal-driver-dossier" style="display:none; position:fixed; inset:0; z-index:999; background:rgba(11,15,26,0.6); backdrop-filter:blur(6px); align-items:center; justify-content:center; padding:16px; overflow-y:auto;">
+    <div class="card" style="max-width:740px; width:100%; padding:24px; border-radius:var(--radius-xl); box-shadow:var(--shadow-float); max-height:92vh; overflow-y:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--border);">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <img id="dos-avatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100" style="width:48px; height:48px; border-radius:50%; object-fit:cover; border:2px solid var(--border);" alt="Chauffeur">
+          <div>
+            <h3 style="font-size:1.2rem; margin:0;" id="dos-name">Chauffeur KOURI</h3>
+            <div style="font-size:0.8rem; color:var(--text-muted);" id="dos-contact">-</div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="badge badge-warning" id="dos-status-badge">En attente</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-close-dossier" style="padding:6px; border-radius:50%;">
+            <i data-lucide="x" style="width:18px; height:18px;"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Identity & Vehicle Details Grid -->
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:12px; padding:14px; background:var(--surface-alt); border-radius:var(--radius-md); border:1px solid var(--border); margin-bottom:18px; font-size:0.85rem;">
+        <div>
+          <div style="font-size:0.7rem; text-transform:uppercase; color:var(--text-muted);">NIF / CIN</div>
+          <div style="font-weight:700;" id="dos-nif">-</div>
+        </div>
+        <div>
+          <div style="font-size:0.7rem; text-transform:uppercase; color:var(--text-muted);">Adresse</div>
+          <div style="font-weight:700;" id="dos-address">-</div>
+        </div>
+        <div>
+          <div style="font-size:0.7rem; text-transform:uppercase; color:var(--text-muted);">Véhicule / Moto</div>
+          <div style="font-weight:700;" id="dos-vehicle">-</div>
+        </div>
+        <div>
+          <div style="font-size:0.7rem; text-transform:uppercase; color:var(--text-muted);">Plaque & Permis</div>
+          <div style="font-weight:700;" id="dos-plate-lic">-</div>
+        </div>
+      </div>
+
+      <!-- 5 Document Gallery -->
+      <h4 style="font-size:0.95rem; margin-bottom:10px;">Analyse des Pièces & Photos (Cliquez pour agrandir)</h4>
+      <div id="dos-docs-gallery" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:12px; margin-bottom:18px;"></div>
+
+      <!-- Admin Decision Box -->
+      <div class="form-group">
+        <label class="form-label" for="dossier-admin-notes">Notes d'analyse Admin / Motif en cas de refus</label>
+        <textarea id="dossier-admin-notes" class="form-input" rows="2" placeholder="Ex : Documents vérifiés conformes, ou Photo du permis illisible..."></textarea>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end; padding-top:12px; border-top:1px solid var(--border);">
+        <button type="button" class="btn btn-danger btn-sm" id="btn-dos-reject">
+          <i data-lucide="x-circle"></i> Rejeter / Demander correction
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-dos-approve">
+          <i data-lucide="check-circle"></i> Valider & Approuver le Compte
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Image Zoom Lightbox -->
+  <div id="doc-lightbox" style="display:none; position:fixed; inset:0; z-index:1100; background:rgba(11,15,26,0.88); align-items:center; justify-content:center; padding:20px; cursor:zoom-out;" onclick="this.style.display='none'">
+    <img id="doc-lightbox-img" src="" style="max-width:95vw; max-height:90vh; border-radius:12px; box-shadow:0 20px 60px rgba(0,0,0,0.5);" alt="Document">
   </div>
 
   <script src="/assets/js/supabase.js"></script>
@@ -176,6 +408,15 @@
 
   <script>
     let currentDrivers = [];
+    let selectedDossierDriverId = null;
+    let addAvatarData = null;
+    const addDocs = {
+      id_photo: null,
+      license_photo: null,
+      vehicle_photo: null,
+      plate_photo: null,
+      registration_photo: null
+    };
 
     async function loadLiveDrivers() {
       const tbody = document.getElementById('drivers-tbody');
@@ -190,7 +431,7 @@
           currentDrivers = data || [];
           document.getElementById('count-all').textContent = currentDrivers.length;
           document.getElementById('count-online').textContent = currentDrivers.filter(d => d.status === 'online').length;
-          document.getElementById('count-pending').textContent = currentDrivers.filter(d => d.status === 'pending').length;
+          document.getElementById('count-pending').textContent = currentDrivers.filter(d => d.verification_status === 'pending' || d.status === 'pending').length;
           renderDrivers(currentDrivers);
         }
       } catch (err) {
@@ -206,52 +447,67 @@
       }
 
       tbody.innerHTML = drivers.map(d => {
+        const verStatus = d.verification_status || (d.status === 'pending' ? 'pending' : (d.status === 'rejected' ? 'rejected' : 'approved'));
         const isOnline = d.status === 'online';
-        const isPending = d.status === 'pending';
-        const isSuspended = d.status === 'suspended' || d.status === 'rejected';
+        const isPending = verStatus === 'pending' || d.status === 'pending';
+        const isRejected = verStatus === 'rejected' || d.status === 'rejected';
+        const isSuspended = d.status === 'suspended';
         const defaultAvatar = `https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80`;
+
+        const docCount = [d.doc_id_photo, d.doc_license_photo, d.doc_vehicle_photo, d.doc_plate_photo].filter(Boolean).length;
 
         let statusBadgeClass = 'badge-accent';
         let statusLabel = 'Approuvé';
         if (isOnline) {
           statusBadgeClass = 'badge-success';
-          statusLabel = 'En Ligne';
+          statusLabel = 'Validé (En ligne)';
         } else if (isPending) {
           statusBadgeClass = 'badge-warning';
           statusLabel = 'En attente';
+        } else if (isRejected) {
+          statusBadgeClass = 'badge-danger';
+          statusLabel = 'Rejeté';
         } else if (isSuspended) {
           statusBadgeClass = 'badge-danger';
           statusLabel = 'Suspendu';
         }
 
-        const actionBtn = isPending
-          ? `<button type="button" class="btn btn-primary btn-sm" onclick="approveDriver('${d.id}')">Approuver</button>`
+        const quickActionBtn = isPending
+          ? `<button type="button" class="btn btn-primary btn-sm" onclick="approveDriver('${d.id}')">Valider</button>`
           : `<button type="button" class="btn ${!isSuspended ? 'btn-danger' : 'btn-primary'} btn-sm" onclick="toggleDriverStatus('${d.id}', '${d.status}')">${!isSuspended ? 'Suspendre' : 'Réactiver'}</button>`;
 
         return `
           <tr>
             <td data-label="Chauffeur">
               <div style="display:flex; align-items:center; gap:10px;">
-                <img src="${d.avatar_url || defaultAvatar}" style="width:36px; height:36px; border-radius:50%; object-fit:cover; border:1px solid var(--border);" alt="Avatar">
+                <img src="${d.avatar_url || defaultAvatar}" style="width:38px; height:38px; border-radius:50%; object-fit:cover; border:1px solid var(--border);" alt="Avatar">
                 <div>
                   <div style="font-weight:700;">${d.full_name}</div>
-                  <div style="font-size:0.75rem; color:var(--text-muted);">${(d.status || 'offline').toUpperCase()}</div>
+                  <div style="font-size:0.74rem; color:var(--text-muted);">NIF/CIN : ${d.nif_cin || 'Non renseigné'}</div>
                 </div>
               </div>
             </td>
-            <td data-label="Téléphone"><strong>${d.phone}</strong></td>
-            <td data-label="Véhicule">${d.vehicle_make || '-'} ${d.vehicle_model || ''} (<code>${d.vehicle_plate || '-'}</code>)</td>
-            <td data-label="Catégorie"><span class="badge badge-primary">${(d.category || 'standard').toUpperCase()}</span></td>
+            <td data-label="Contact">
+              <div><strong>${d.phone}</strong></div>
+              <div style="font-size:0.74rem; color:var(--text-muted);">${d.email || '-'}</div>
+            </td>
+            <td data-label="Véhicule">
+              <div>${d.vehicle_make || '-'} ${d.vehicle_model || ''} (<code>${d.vehicle_plate || '-'}</code>)</div>
+              <div style="font-size:0.72rem; color:var(--text-muted);">${(d.category || 'standard').toUpperCase()} • Permis : ${d.license_number || '-'}</div>
+            </td>
+            <td data-label="Documents">
+              <span class="badge ${docCount >= 4 ? 'badge-success' : 'badge-warning'}">${docCount} / 4 pièces</span>
+            </td>
             <td data-label="Note"><strong><i data-lucide="star" style="width:14px; height:14px; color:#D97706; fill:#D97706; vertical-align:-2px; margin-right:4px;"></i>${d.rating || '5.00'}</strong></td>
-            <td data-label="Statut">
+            <td data-label="Validation">
               <span class="badge ${statusBadgeClass}">${statusLabel}</span>
             </td>
             <td data-label="Actions">
               <div style="display:flex; gap:6px;">
-                <button type="button" class="btn btn-outline btn-sm" onclick="showToast('info', 'Dossier', 'Dossier de ${d.full_name.replace(/'/g, "\\'")} vérifié.')">
-                  Dossier
+                <button type="button" class="btn btn-outline btn-sm" onclick="openDriverDossier('${d.id}')">
+                  <i data-lucide="folder-search" style="width:14px; height:14px;"></i> Dossier
                 </button>
-                ${actionBtn}
+                ${quickActionBtn}
               </div>
             </td>
           </tr>
@@ -262,17 +518,25 @@
     }
 
     async function approveDriver(driverId) {
-      if (window.db) {
-        await window.db.from('kouriplus_drivers').update({ status: 'online' }).eq('id', driverId);
-        showToast('success', 'Chauffeur Approuvé', 'Le chauffeur est maintenant actif et en ligne.');
-        loadLiveDrivers();
-      }
+      if (!window.db) return;
+      await window.db.from('kouriplus_drivers').update({
+        status: 'offline',
+        verification_status: 'approved',
+        rejection_reason: null,
+        verified_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      }).eq('id', driverId);
+      showToast('success', 'Chauffeur Validé', 'Le compte chauffeur est approuvé et peut maintenant se connecter et passer en ligne.');
+      loadLiveDrivers();
     }
 
     async function toggleDriverStatus(driverId, currentStatus) {
-      const nextStatus = currentStatus === 'suspended' ? 'online' : 'suspended';
+      const nextStatus = currentStatus === 'suspended' ? 'offline' : 'suspended';
       if (window.db) {
-        await window.db.from('kouriplus_drivers').update({ status: nextStatus }).eq('id', driverId);
+        await window.db.from('kouriplus_drivers').update({
+          status: nextStatus,
+          updated_at: new Date().toISOString()
+        }).eq('id', driverId);
         showToast('info', 'Statut Mis à Jour', `Statut du chauffeur modifié en : ${nextStatus}`);
         loadLiveDrivers();
       }
@@ -285,13 +549,117 @@
       if (type === 'online') {
         renderDrivers(currentDrivers.filter(d => d.status === 'online'));
       } else if (type === 'pending') {
-        renderDrivers(currentDrivers.filter(d => d.status === 'pending'));
+        renderDrivers(currentDrivers.filter(d => d.verification_status === 'pending' || d.status === 'pending'));
       } else {
         renderDrivers(currentDrivers);
       }
     }
 
-    // Add Driver Modal Logic
+    // -------------------------------------------------------------
+    // Dossier Analysis Modal
+    // -------------------------------------------------------------
+    function openDriverDossier(driverId) {
+      const d = currentDrivers.find(x => x.id === driverId);
+      if (!d) return;
+      selectedDossierDriverId = driverId;
+
+      document.getElementById('dos-avatar').src = d.avatar_url || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100';
+      document.getElementById('dos-name').textContent = d.full_name;
+      document.getElementById('dos-contact').textContent = `${d.phone} • ${d.email || 'Pas d\'email'}`;
+      document.getElementById('dos-nif').textContent = d.nif_cin || 'Non renseigné';
+      document.getElementById('dos-address').textContent = d.address || 'Non renseignée';
+      document.getElementById('dos-vehicle').textContent = `${d.vehicle_make || '-'} ${d.vehicle_model || ''} ${d.vehicle_year || ''} (${d.vehicle_color || '-'})`;
+      document.getElementById('dos-plate-lic').textContent = `${d.vehicle_plate || '-'} • Permis: ${d.license_number || '-'}`;
+      document.getElementById('dossier-admin-notes').value = d.admin_notes || d.rejection_reason || '';
+
+      const ver = d.verification_status || (d.status === 'pending' ? 'pending' : 'approved');
+      const badge = document.getElementById('dos-status-badge');
+      if (ver === 'approved') {
+        badge.className = 'badge badge-success';
+        badge.textContent = 'Approuvé';
+      } else if (ver === 'rejected') {
+        badge.className = 'badge badge-danger';
+        badge.textContent = 'Rejeté';
+      } else {
+        badge.className = 'badge badge-warning';
+        badge.textContent = 'En attente d\'analyse';
+      }
+
+      const docItems = [
+        { label: 'CIN / NIF', url: d.doc_id_photo },
+        { label: 'Permis / Licence', url: d.doc_license_photo },
+        { label: 'Véhicule / Moto', url: d.doc_vehicle_photo },
+        { label: 'Plaque', url: d.doc_plate_photo },
+        { label: 'Carte Rose / Assurance', url: d.doc_registration_photo }
+      ];
+
+      document.getElementById('dos-docs-gallery').innerHTML = docItems.map(item => `
+        <div class="dossier-doc-card">
+          <div class="dossier-doc-img-box" ${item.url ? `onclick="openDocLightbox('${item.url}')"` : ''}>
+            ${item.url
+              ? `<img src="${item.url}" alt="${item.label}">`
+              : `<div style="text-align:center; color:var(--text-muted); font-size:0.75rem;"><i data-lucide="image-off" style="width:20px; height:20px; margin-bottom:4px;"></i><div>Non fourni</div></div>`}
+          </div>
+          <div class="dossier-doc-label">
+            <span>${item.label}</span>
+            <span class="badge ${item.url ? 'badge-success' : 'badge-warning'}" style="font-size:10px;">${item.url ? 'Reçu' : 'Manquant'}</span>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('modal-driver-dossier').style.display = 'flex';
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function openDocLightbox(src) {
+      document.getElementById('doc-lightbox-img').src = src;
+      document.getElementById('doc-lightbox').style.display = 'flex';
+    }
+
+    document.getElementById('btn-close-dossier')?.addEventListener('click', () => {
+      document.getElementById('modal-driver-dossier').style.display = 'none';
+    });
+
+    document.getElementById('btn-dos-approve')?.addEventListener('click', async () => {
+      if (!selectedDossierDriverId || !window.db) return;
+      const notes = document.getElementById('dossier-admin-notes').value.trim();
+      await window.db.from('kouriplus_drivers').update({
+        status: 'offline',
+        verification_status: 'approved',
+        admin_notes: notes || 'Documents conformes et vérifiés.',
+        rejection_reason: null,
+        verified_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      }).eq('id', selectedDossierDriverId);
+
+      showToast('success', 'Compte Validé !', 'Le chauffeur a été approuvé et activé.');
+      document.getElementById('modal-driver-dossier').style.display = 'none';
+      loadLiveDrivers();
+    });
+
+    document.getElementById('btn-dos-reject')?.addEventListener('click', async () => {
+      if (!selectedDossierDriverId || !window.db) return;
+      const reason = document.getElementById('dossier-admin-notes').value.trim();
+      if (!reason) {
+        showToast('error', 'Motif requis', 'Veuillez indiquer la raison du rejet dans les notes d\'analyse.');
+        return;
+      }
+      await window.db.from('kouriplus_drivers').update({
+        status: 'rejected',
+        verification_status: 'rejected',
+        rejection_reason: reason,
+        admin_notes: reason,
+        updated_at: new Date().toISOString()
+      }).eq('id', selectedDossierDriverId);
+
+      showToast('warning', 'Dossier Rejeté', 'Le chauffeur verra le motif dans son espace pour corriger ses pièces.');
+      document.getElementById('modal-driver-dossier').style.display = 'none';
+      loadLiveDrivers();
+    });
+
+    // -------------------------------------------------------------
+    // Add Driver Modal Logic (Full Account + Password + Docs)
+    // -------------------------------------------------------------
     const addModal = document.getElementById('modal-add-driver');
     const openAddModal = () => {
       addModal.style.display = 'flex';
@@ -308,25 +676,82 @@
       if (e.target === addModal) closeAddModal();
     });
 
+    document.getElementById('btn-toggle-add-pwd')?.addEventListener('click', () => {
+      const inp = document.getElementById('add-drv-password');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    });
+
+    document.getElementById('add-drv-avatar')?.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      addAvatarData = await window.compressImageFile(file, 400, 0.8);
+      document.getElementById('add-drv-avatar-prev').src = addAvatarData;
+    });
+
+    function bindAdminDocInput(inputId, key, cardId, stId, prevId) {
+      document.getElementById(inputId)?.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const dataUrl = await window.compressImageFile(file, 900, 0.76);
+        addDocs[key] = dataUrl;
+        document.getElementById(cardId)?.classList.add('uploaded');
+        const st = document.getElementById(stId);
+        if (st) { st.textContent = 'Prêt (' + file.name + ')'; st.style.color = 'var(--success)'; }
+        const pv = document.getElementById(prevId);
+        if (pv) { pv.src = dataUrl; pv.style.display = 'block'; }
+      });
+    }
+
+    bindAdminDocInput('add-drv-doc-id', 'id_photo', 'adm-card-id', 'adm-st-id', 'adm-prev-id');
+    bindAdminDocInput('add-drv-doc-license', 'license_photo', 'adm-card-lic', 'adm-st-lic', 'adm-prev-lic');
+    bindAdminDocInput('add-drv-doc-vehicle', 'vehicle_photo', 'adm-card-veh', 'adm-st-veh', 'adm-prev-veh');
+    bindAdminDocInput('add-drv-doc-plate', 'plate_photo', 'adm-card-plt', 'adm-st-plt', 'adm-prev-plt');
+    bindAdminDocInput('add-drv-doc-reg', 'registration_photo', 'adm-card-reg', 'adm-st-reg', 'adm-prev-reg');
+
     document.getElementById('form-add-driver')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const fullName = document.getElementById('add-drv-name').value.trim();
       const phone = document.getElementById('add-drv-phone').value.trim();
+      const nifCin = document.getElementById('add-drv-nif').value.trim();
+      const address = document.getElementById('add-drv-address').value.trim();
       const email = document.getElementById('add-drv-email').value.trim().toLowerCase();
+      const password = document.getElementById('add-drv-password').value;
       const category = document.getElementById('add-drv-category').value;
       const make = document.getElementById('add-drv-make').value.trim();
       const model = document.getElementById('add-drv-model').value.trim();
-      const plate = document.getElementById('add-drv-plate').value.trim().toUpperCase();
+      const year = parseInt(document.getElementById('add-drv-year').value || '2020', 10);
       const color = document.getElementById('add-drv-color').value.trim() || 'Standard';
+      const plate = document.getElementById('add-drv-plate').value.trim().toUpperCase();
+      const licenseNum = document.getElementById('add-drv-license').value.trim().toUpperCase();
       const status = document.getElementById('add-drv-status').value;
+      const verificationStatus = (status === 'online' || status === 'offline') ? 'approved' : 'pending';
 
       const btn = document.getElementById('btn-submit-add-driver');
       const origHtml = btn.innerHTML;
       btn.disabled = true;
-      btn.textContent = 'Enregistrement...';
+      btn.textContent = 'Création en cours...';
 
       try {
+        const passwordHash = await window.authService.hashPassword(password);
         let userId = null;
+
+        // Create Supabase Auth user with isolated non-persisting client (never touches Admin session!)
+        if (window.supabase && window.KOURI_CONFIG && !window.KOURI_CONFIG.isDemoMode) {
+          try {
+            const isoClient = window.supabase.createClient(window.KOURI_CONFIG.supabaseUrl, window.KOURI_CONFIG.supabaseKey, {
+              auth: { persistSession: false, autoRefreshToken: false }
+            });
+            const { data: authData } = await isoClient.auth.signUp({
+              email,
+              password,
+              options: { data: { full_name: fullName, phone, role: 'driver' } }
+            });
+            if (authData?.user?.id) userId = authData.user.id;
+          } catch (authNotice) {
+            console.warn('Isolated Auth signup notice:', authNotice);
+          }
+        }
+
         if (window.db) {
           const { data: profData, error: profErr } = await window.db
             .from('kouriplus_profiles')
@@ -336,26 +761,43 @@
               phone,
               role: 'driver',
               language: 'fr',
-              currency: 'HTG'
+              currency: 'HTG',
+              password_hash: passwordHash,
+              nif_cin: nifCin,
+              address: address || null,
+              avatar_url: addAvatarData || null
             }, { onConflict: 'email' })
             .select()
             .maybeSingle();
 
           if (profErr) throw profErr;
-          userId = profData?.id || null;
+          if (!userId && profData?.id) userId = profData.id;
 
           const { error: drvErr } = await window.db
             .from('kouriplus_drivers')
             .insert({
               user_id: userId,
+              email,
               full_name: fullName,
               phone,
+              nif_cin: nifCin,
+              address: address || null,
+              avatar_url: addAvatarData || null,
               vehicle_make: make,
               vehicle_model: model,
+              vehicle_year: year,
               vehicle_plate: plate,
               vehicle_color: color,
               category,
+              license_number: licenseNum || null,
+              doc_id_photo: addDocs.id_photo,
+              doc_license_photo: addDocs.license_photo,
+              doc_vehicle_photo: addDocs.vehicle_photo,
+              doc_plate_photo: addDocs.plate_photo,
+              doc_registration_photo: addDocs.registration_photo,
               status,
+              verification_status: verificationStatus,
+              verified_at: verificationStatus === 'approved' ? new Date().toISOString() : null,
               rating: 5.0,
               total_rides: 0
             });
@@ -363,9 +805,24 @@
           if (drvErr) throw drvErr;
         }
 
-        showToast('success', 'Chauffeur Ajouté', `${fullName} a été enregistré avec succès dans la flotte.`);
+        showToast('success', 'Compte Chauffeur Créé', `${fullName} a été ajouté avec ses identifiants et son dossier.`);
         closeAddModal();
         document.getElementById('form-add-driver').reset();
+        addAvatarData = null;
+        Object.keys(addDocs).forEach(k => { addDocs[k] = null; });
+        const defPrev = document.getElementById('add-drv-avatar-prev');
+        if (defPrev) defPrev.src = 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100';
+        ['adm-card-id', 'adm-card-lic', 'adm-card-veh', 'adm-card-plt', 'adm-card-reg'].forEach(cid => {
+          document.getElementById(cid)?.classList.remove('uploaded');
+        });
+        ['adm-st-id', 'adm-st-lic', 'adm-st-veh', 'adm-st-plt', 'adm-st-reg'].forEach(sid => {
+          const el = document.getElementById(sid);
+          if (el) { el.textContent = 'Téléverser...'; el.style.color = 'var(--text-muted)'; }
+        });
+        ['adm-prev-id', 'adm-prev-lic', 'adm-prev-veh', 'adm-prev-plt', 'adm-prev-reg'].forEach(pid => {
+          const img = document.getElementById(pid);
+          if (img) { img.src = ''; img.style.display = 'none'; }
+        });
         loadLiveDrivers();
       } catch (err) {
         showToast('error', 'Erreur', err.message || 'Impossible d\'ajouter le chauffeur.');

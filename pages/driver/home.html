@@ -61,6 +61,11 @@
       gap: 10px;
       box-shadow: var(--shadow-md);
     }
+    @media (min-width: 769px) {
+      #driver-sheet {
+        padding-top: 84px !important;
+      }
+    }
     @media (max-width: 768px) {
       .navbar-desktop-wrapper {
         top: 8px;
@@ -150,7 +155,7 @@
           <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
             <a href="/pages/driver/earnings.html" class="btn btn-outline btn-sm btn-pill" title="Revenus & Portefeuille" style="padding:4px 8px; font-size:0.75rem; font-weight:700;">
               <i data-lucide="wallet" style="width:13px; height:13px; color:var(--accent);"></i>
-              <span id="driver-header-bal">2,450 G</span>
+              <span id="driver-header-bal">0 G</span>
             </a>
             <a href="/pages/driver/account.html" class="btn btn-ghost btn-sm" style="width:30px; height:30px; min-width:30px; padding:0; border-radius:50%; border:1px solid var(--border); display:flex; align-items:center; justify-content:center;" title="Profil">
               <i data-lucide="user" style="width:14px; height:14px;"></i>
@@ -165,12 +170,41 @@
         <div id="driver-idle-panel">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
             <div>
-              <div style="font-weight:800; font-size:1.18rem;" id="driver-greeting">Bonjour, Mackenzy</div>
-              <div style="font-size:0.82rem; color:var(--text-muted);">Toyota Corolla (AA-12345) • Classique</div>
+              <div style="font-weight:800; font-size:1.18rem;" id="driver-greeting">Bonjour...</div>
+              <div style="font-size:0.82rem; color:var(--text-muted);" id="driver-vehicle-subtitle">Chargement du véhicule...</div>
             </div>
             <div style="text-align:right;">
               <div style="font-size:0.72rem; color:var(--text-muted);" data-i18n="today_earnings">Revenus du jour</div>
-              <div style="font-weight:800; font-size:1.15rem; color:var(--success);" data-money-htg="2450">2 450 HTG</div>
+              <div style="font-weight:800; font-size:1.15rem; color:var(--success);" id="driver-today-earnings" data-money-htg="0">0 HTG</div>
+            </div>
+          </div>
+
+          <!-- Driver Account Validation Gate (Shown when pending or rejected by Admin) -->
+          <div id="driver-verification-gate" style="display:none; padding:14px; border-radius:var(--radius-lg); border:1.5px solid rgba(217,119,6,0.35); background:rgba(245,158,11,0.08); margin-bottom:12px;">
+            <div style="display:flex; align-items:flex-start; gap:10px; margin-bottom:10px;">
+              <i id="gate-icon" data-lucide="shield-alert" style="width:22px; height:22px; color:#D97706; flex-shrink:0; margin-top:2px;"></i>
+              <div>
+                <div style="font-weight:800; font-size:0.95rem; color:#92400E;" id="gate-title">Compte en attente de validation</div>
+                <div style="font-size:0.78rem; color:#78350F; line-height:1.4; margin-top:2px;" id="gate-desc">
+                  Votre dossier et vos documents sont en cours d'analyse par l'administration KOURI. Vous ne pouvez pas encore passer en ligne.
+                </div>
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; font-size:0.72rem; margin-bottom:12px; color:#78350F;">
+              <div style="display:flex; align-items:center; gap:5px;"><i data-lucide="check-circle" style="width:13px; height:13px; color:var(--success);"></i> Compte créé</div>
+              <div style="display:flex; align-items:center; gap:5px;"><i data-lucide="check-circle" style="width:13px; height:13px; color:var(--success);"></i> Documents transmis</div>
+              <div style="display:flex; align-items:center; gap:5px;" id="gate-step-review"><i data-lucide="clock" style="width:13px; height:13px; color:#D97706;"></i> Analyse Admin</div>
+              <div style="display:flex; align-items:center; gap:5px;"><i data-lucide="lock" style="width:13px; height:13px; color:var(--text-muted);"></i> Activation</div>
+            </div>
+
+            <div style="display:flex; gap:8px;">
+              <a href="/pages/driver/documents.html" class="btn btn-outline btn-sm" style="flex:1; background:#FFFFFF;">
+                <i data-lucide="file-text" style="width:14px; height:14px;"></i> Mes Documents
+              </a>
+              <button type="button" id="btn-refresh-driver-status" class="btn btn-primary btn-sm" style="flex:1;">
+                <i data-lucide="refresh-cw" style="width:14px; height:14px;"></i> Actualiser
+              </button>
             </div>
           </div>
 
@@ -193,7 +227,7 @@
                 <i data-lucide="users" style="width:16px; height:16px;"></i>
               </div>
               <div style="font-weight:700; font-size:0.78rem;">Abonnés</div>
-              <div style="font-size:0.68rem; color:var(--success); font-weight:600;">2 actifs</div>
+              <div style="font-size:0.68rem; color:var(--success); font-weight:600;" id="home-sub-count">0 actif</div>
             </a>
 
             <a href="/pages/driver/ratings.html" class="card" style="padding:10px 6px; text-align:center; text-decoration:none; color:var(--ink); border-radius:var(--radius-md); transition:transform 0.15s ease;" title="Avis & Évaluations">
@@ -201,7 +235,7 @@
                 <i data-lucide="star" style="width:16px; height:16px;"></i>
               </div>
               <div style="font-weight:700; font-size:0.78rem;">Avis</div>
-              <div style="font-size:0.68rem; color:var(--warning); font-weight:600;">4.92 ★</div>
+              <div style="font-size:0.68rem; color:var(--warning); font-weight:600;" id="home-rating-val">5.0 ★</div>
             </a>
 
             <a href="/pages/driver/earnings.html" class="card" style="padding:10px 6px; text-align:center; text-decoration:none; color:var(--ink); border-radius:var(--radius-md); transition:transform 0.15s ease;" title="Revenus & Retraits">
@@ -209,7 +243,7 @@
                 <i data-lucide="trending-up" style="width:16px; height:16px;"></i>
               </div>
               <div style="font-weight:700; font-size:0.78rem;">Revenus</div>
-              <div style="font-size:0.68rem; color:var(--text-muted); font-weight:600;">12,400 G</div>
+              <div style="font-size:0.68rem; color:var(--text-muted); font-weight:600;" id="home-bal-val">0 G</div>
             </a>
           </div>
 
@@ -404,9 +438,153 @@
     window.driverSheet = sheet;
 
     let isOnline = false;
+    let isDriverVerified = true;
+    let currentDriverRecord = null;
     let countdownInterval = null;
     let gpsWatchId = null;
     let recordedPoints = 0;
+
+    async function loadDriverVerificationState() {
+      try {
+        const { user, driver: drv } = await window.authService?.getCurrentDriver();
+        if (!user) {
+          window.location.href = '/login.html?redirect=' + encodeURIComponent(window.location.pathname);
+          return;
+        }
+
+        const greetEl = document.getElementById('driver-greeting');
+        const vehSub = document.getElementById('driver-vehicle-subtitle');
+        const displayName = (drv?.full_name || user.full_name || 'Chauffeur').split(' ')[0];
+        if (greetEl) {
+          greetEl.textContent = `Bonjour, ${displayName}`;
+        }
+        if (vehSub && !drv) {
+          vehSub.textContent = 'Véhicule en cours de configuration';
+        }
+
+        if (!window.db) return;
+
+        const gate = document.getElementById('driver-verification-gate');
+        const simBtn = document.getElementById('btn-simulate-ride');
+        const btnOnlineEl = document.getElementById('btn-toggle-online');
+        const statusLbl = document.getElementById('driver-status-label');
+        const headerBalEl = document.getElementById('driver-header-bal');
+        const todayEarnEl = document.getElementById('driver-today-earnings');
+        const homeSubEl = document.getElementById('home-sub-count');
+        const homeRatingEl = document.getElementById('home-rating-val');
+        const homeBalEl = document.getElementById('home-bal-val');
+
+        if (drv) {
+          currentDriverRecord = drv;
+          if (greetEl) greetEl.textContent = `Bonjour, ${(drv.full_name || 'Chauffeur').split(' ')[0]}`;
+          if (vehSub) vehSub.textContent = `${drv.vehicle_make || ''} ${drv.vehicle_model || ''} (${drv.vehicle_plate || ''}) • ${(drv.category || 'Standard').toUpperCase()}`;
+
+          const ratingNum = Number(drv.rating ?? 5.0);
+          if (homeRatingEl) homeRatingEl.textContent = `${ratingNum.toFixed(ratingNum % 1 !== 0 ? 2 : 1)} ★`;
+
+          const verStatus = drv.verification_status || (drv.status === 'pending' ? 'pending' : (drv.status === 'rejected' ? 'rejected' : 'approved'));
+          if (verStatus === 'pending' || drv.status === 'pending') {
+            isDriverVerified = false;
+            if (gate) {
+              gate.style.display = 'block';
+              gate.style.borderColor = 'rgba(217,119,6,0.35)';
+              gate.style.background = 'rgba(245,158,11,0.08)';
+              document.getElementById('gate-title').textContent = 'Compte en attente de validation';
+              document.getElementById('gate-title').style.color = '#92400E';
+              document.getElementById('gate-desc').textContent = 'Vos documents sont en cours d\'analyse par l\'administration KOURI. Vous pourrez passer en ligne dès validation.';
+            }
+            if (btnOnlineEl) {
+              btnOnlineEl.disabled = true;
+              btnOnlineEl.style.opacity = '0.55';
+            }
+            if (simBtn) simBtn.style.display = 'none';
+            if (statusLbl) statusLbl.textContent = 'En attente de validation';
+          } else if (verStatus === 'rejected' || drv.status === 'rejected') {
+            isDriverVerified = false;
+            if (gate) {
+              gate.style.display = 'block';
+              gate.style.borderColor = 'rgba(220,38,38,0.35)';
+              gate.style.background = 'rgba(220,38,38,0.06)';
+              document.getElementById('gate-title').textContent = 'Dossier refusé — Correction requise';
+              document.getElementById('gate-title').style.color = '#B91C1C';
+              document.getElementById('gate-desc').textContent = drv.rejection_reason || 'Certains documents doivent être mis à jour. Veuillez consulter la page Mes Documents.';
+            }
+            if (btnOnlineEl) {
+              btnOnlineEl.disabled = true;
+              btnOnlineEl.style.opacity = '0.55';
+            }
+            if (simBtn) simBtn.style.display = 'none';
+            if (statusLbl) statusLbl.textContent = 'Validation requise';
+          } else {
+            isDriverVerified = true;
+            if (gate) gate.style.display = 'none';
+            if (btnOnlineEl) {
+              btnOnlineEl.disabled = false;
+              btnOnlineEl.style.opacity = '1';
+            }
+            if (simBtn) simBtn.style.display = 'flex';
+          }
+        }
+
+        // Compute real earnings and active subscriber count for THIS driver
+        const drvId = drv?.id || user.id;
+        let todayNet = 0;
+        let totalNet = 0;
+        if (drvId) {
+          try {
+            const { data: ridesData } = await window.db
+              .from('rides')
+              .select('fare, estimated_fare, created_at')
+              .eq('driver_id', drvId)
+              .eq('status', 'completed');
+            const now = new Date();
+            const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+            (ridesData || []).forEach(r => {
+              const gross = Number(r.fare ?? r.estimated_fare ?? 0);
+              const net = gross * 0.85;
+              totalNet += net;
+              if (new Date(r.created_at || Date.now()).getTime() >= startOfToday) {
+                todayNet += net;
+              }
+            });
+          } catch (e) {}
+
+          try {
+            const { data: subsData } = await window.db
+              .from('kouriplus_subscriptions')
+              .select('id')
+              .eq('driver_id', drvId)
+              .eq('status', 'active');
+            const subCount = subsData?.length || 0;
+            if (homeSubEl) homeSubEl.textContent = `${subCount} actif${subCount > 1 ? 's' : ''}`;
+          } catch (e) {}
+        }
+
+        const todayRounded = Math.round(todayNet);
+        const totalRounded = Math.round(totalNet);
+        if (headerBalEl) headerBalEl.textContent = `${totalRounded.toLocaleString('fr-FR')} G`;
+        if (homeBalEl) homeBalEl.textContent = `${totalRounded.toLocaleString('fr-FR')} G`;
+        if (todayEarnEl) {
+          todayEarnEl.textContent = `${todayRounded.toLocaleString('fr-FR')} HTG`;
+          todayEarnEl.setAttribute('data-money-htg', String(todayRounded));
+        }
+
+        if (window.lucide) window.lucide.createIcons();
+      } catch (err) {
+        console.warn('Driver verification check notice:', err);
+      }
+    }
+
+    document.getElementById('btn-refresh-driver-status')?.addEventListener('click', async () => {
+      await loadDriverVerificationState();
+      if (isDriverVerified) {
+        showToast('success', 'Compte Validé !', 'Votre compte est désormais actif. Vous pouvez passer en ligne.');
+      } else {
+        showToast('info', 'Statut actualisé', 'Votre dossier est toujours en cours d\'examen par l\'administration.');
+      }
+    });
+
+    loadDriverVerificationState();
 
     const EXPECTED_TRIP_CODE = '582914';
 
@@ -478,6 +656,10 @@
     const statusLabel = document.getElementById('driver-status-label');
 
     btnOnline?.addEventListener('click', () => {
+      if (!isDriverVerified) {
+        showToast('warning', 'Validation requise', 'Votre compte chauffeur n\'est pas encore validé par l\'administration KOURI.');
+        return;
+      }
       isOnline = !isOnline;
       if (isOnline) {
         statusDot.classList.add('online');

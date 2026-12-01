@@ -15,8 +15,6 @@
   <meta name="theme-color" content="#0B0F1A">
   <link rel="manifest" href="/manifest.json">
 
-  
-  
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800" rel="stylesheet">
@@ -39,139 +37,16 @@
       <div style="margin-bottom: 24px;">
         <div class="badge badge-primary" style="margin-bottom: 8px;">Vérification Légale</div>
         <h1 style="font-size: clamp(1.75rem, 3.5vw, 2.5rem);">Documents Chauffeur & Véhicule</h1>
-        <p>Téléversez les documents obligatoires pour recevoir des courses et abonnements sans interruption.</p>
+        <p>Téléversez vos pièces justificatives pour l'analyse et la validation par l'administration KOURI.</p>
       </div>
 
-      <!-- Overall Driver Status Banner -->
-      <div class="card" style="padding:16px; margin-bottom:24px; background:var(--success-subtle); border-color:rgba(5,150,105,0.25); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
-        <div style="display:flex; align-items:center; gap:10px;">
-          <i data-lucide="check-circle" style="width:24px; height:24px; color:var(--success);"></i>
-          <div>
-            <div style="font-weight:700; color:var(--success);">Compte Chauffeur Vérifié & Approuvé</div>
-            <div style="font-size:0.8rem; color:var(--text-muted);">Tous vos documents officiels ont été validés par l'administration KOURI.</div>
-          </div>
-        </div>
-        <span class="badge badge-success">Approuvé</span>
+      <!-- Dynamic Overall Driver Status Banner -->
+      <div id="driver-doc-status-banner" class="card" style="padding:16px; margin-bottom:24px; background:var(--surface-alt); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+        <div style="color:var(--text-muted); font-size:0.85rem;">Chargement de votre dossier...</div>
       </div>
 
-      <!-- Documents Upload List -->
-      <div style="display:flex; flex-direction:column; gap:16px;">
-        
-        <!-- Document 1: Permis de Conduire -->
-        <div class="card">
-          <div class="card-header">
-            <div style="display:flex; align-items:center; gap:10px;">
-              <i data-lucide="file-check" style="width:20px; height:20px; color:var(--success);"></i>
-              <div>
-                <div style="font-weight:700;">Permis de Conduire Valide</div>
-                <div style="font-size:0.75rem; color:var(--text-muted);">Expire le : 12 Janvier 2028</div>
-              </div>
-            </div>
-            <span class="badge badge-success">Approuvé</span>
-          </div>
-          <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:12px;">
-            Remarque administration : Document parfaitement lisible, catégorie B conforme.
-          </div>
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <a href="#" style="font-size:0.8rem; color:var(--accent);">Consulter le document</a>
-            <label class="btn btn-outline btn-sm" style="cursor:pointer;">
-              <i data-lucide="upload"></i> Mettre à jour
-              <input type="file" style="display:none;" onchange="showToast('success', 'Fichier Envoyé', 'Le nouveau document est en attente de vérification.')">
-            </label>
-          </div>
-        </div>
-
-        <!-- Document 2: National ID (CIN / NIF) -->
-        <div class="card">
-          <div class="card-header">
-            <div style="display:flex; align-items:center; gap:10px;">
-              <i data-lucide="id-card" style="width:20px; height:20px; color:var(--success);"></i>
-              <div>
-                <div style="font-weight:700;">Carte d'Identification Nationale (CIN) / NIF</div>
-                <div style="font-size:0.75rem; color:var(--text-muted);">ONI Haïti #01-99-99-1990-05-00123</div>
-              </div>
-            </div>
-            <span class="badge badge-success">Approuvé</span>
-          </div>
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <a href="#" style="font-size:0.8rem; color:var(--accent);">Consulter le document</a>
-            <label class="btn btn-outline btn-sm" style="cursor:pointer;">
-              <i data-lucide="upload"></i> Mettre à jour
-              <input type="file" style="display:none;" onchange="showToast('success', 'Fichier Envoyé', 'Votre document d\'identité a été mis à jour.')">
-            </label>
-          </div>
-        </div>
-
-        <!-- Document 3: Enregistrement Véhicule / Carte Rose -->
-        <div class="card">
-          <div class="card-header">
-            <div style="display:flex; align-items:center; gap:10px;">
-              <i data-lucide="file-text" style="width:20px; height:20px; color:var(--success);"></i>
-              <div>
-                <div style="font-weight:700;">Certificat d'Immatriculation (Carte Rose)</div>
-                <div style="font-size:0.75rem; color:var(--text-muted);">Toyota Corolla 2018 • Plaque : AA-12345</div>
-              </div>
-            </div>
-            <span class="badge badge-success">Approuvé</span>
-          </div>
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <a href="#" style="font-size:0.8rem; color:var(--accent);">Consulter le document</a>
-            <label class="btn btn-outline btn-sm" style="cursor:pointer;">
-              <i data-lucide="upload"></i> Mettre à jour
-              <input type="file" style="display:none;">
-            </label>
-          </div>
-        </div>
-
-        <!-- Document 4: Police d'Assurance (OAVCT) -->
-        <div class="card">
-          <div class="card-header">
-            <div style="display:flex; align-items:center; gap:10px;">
-              <i data-lucide="shield" style="width:20px; height:20px; color:var(--warning);"></i>
-              <div>
-                <div style="font-weight:700;">Police d'Assurance Véhicule (OAVCT)</div>
-                <div style="font-size:0.75rem; color:var(--warning);">Expire dans 18 jours (2 Décembre 2026)</div>
-              </div>
-            </div>
-            <span class="badge badge-warning">Renouvellement Requis</span>
-          </div>
-          <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:12px;">
-            Remarque administration : Veuillez téléverser votre nouvelle police avant expiration pour conserver votre statut actif.
-          </div>
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <a href="#" style="font-size:0.8rem; color:var(--accent);">Consulter le document</a>
-            <label class="btn btn-accent btn-sm" style="cursor:pointer;">
-              <i data-lucide="upload"></i> Téléverser nouvelle police
-              <input type="file" style="display:none;" onchange="showToast('success', 'Nouvelle Police Envoyée', 'L\'équipe KOURI examine votre nouvelle attestation d\'assurance.')">
-            </label>
-          </div>
-        </div>
-
-        <!-- Document 5: Photos du Véhicule -->
-        <div class="card">
-          <div class="card-header">
-            <div style="display:flex; align-items:center; gap:10px;">
-              <i data-lucide="camera" style="width:20px; height:20px; color:var(--success);"></i>
-              <div>
-                <div style="font-weight:700;">Photos du Véhicule (Face avant, Arrière, Intérieur)</div>
-                <div style="font-size:0.75rem; color:var(--text-muted);">4 photos enregistrées</div>
-              </div>
-            </div>
-            <span class="badge badge-success">Approuvé</span>
-          </div>
-          <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:8px; margin-bottom:12px;">
-            <img src="https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=140" style="width:100%; height:64px; object-fit:cover; border-radius:var(--radius-sm);" alt="Véhicule 1">
-            <img src="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=140" style="width:100%; height:64px; object-fit:cover; border-radius:var(--radius-sm);" alt="Véhicule 2">
-            <img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=140" style="width:100%; height:64px; object-fit:cover; border-radius:var(--radius-sm);" alt="Véhicule 3">
-            <img src="https://images.unsplash.com/photo-1583121274602-3e2820c69888?w=140" style="width:100%; height:64px; object-fit:cover; border-radius:var(--radius-sm);" alt="Véhicule 4">
-          </div>
-          <label class="btn btn-outline btn-sm btn-block" style="cursor:pointer;">
-            <i data-lucide="plus"></i> Ajouter ou remplacer des photos
-            <input type="file" multiple style="display:none;" onchange="showToast('info', 'Photos Téléversées', 'Vos nouvelles photos ont été enregistrées.')">
-          </label>
-        </div>
-
-      </div>
+      <!-- Dynamic Documents List -->
+      <div id="driver-docs-list" style="display:flex; flex-direction:column; gap:16px;"></div>
 
     </div>
   </main>
@@ -184,5 +59,142 @@
   <script src="/assets/js/components/logo.js"></script>
   <script src="/assets/js/auth.js"></script>
   <script src="/assets/js/navbar.js"></script>
+
+  <script>
+    let activeDriverRecord = null;
+
+    const DOC_DEFS = [
+      { key: 'doc_id_photo', title: "Pièce d'Identité (CIN / NIF)", icon: 'id-card', required: true },
+      { key: 'doc_license_photo', title: 'Permis de Conduire (Licence)', icon: 'file-check', required: true },
+      { key: 'doc_vehicle_photo', title: 'Photo du Véhicule ou de la Moto', icon: 'car', required: true },
+      { key: 'doc_plate_photo', title: "Photo de la Plaque d'Immatriculation", icon: 'hash', required: true },
+      { key: 'doc_registration_photo', title: 'Carte Rose / Assurance (OAVCT)', icon: 'shield', required: false }
+    ];
+
+    async function loadDriverDocuments() {
+      const banner = document.getElementById('driver-doc-status-banner');
+      const list = document.getElementById('driver-docs-list');
+
+      try {
+        const { user, driver } = await window.authService.getCurrentDriver();
+        if (!user) {
+          window.location.href = '/login.html?redirect=' + encodeURIComponent(window.location.pathname);
+          return;
+        }
+        activeDriverRecord = driver;
+
+        const ver = activeDriverRecord
+          ? (activeDriverRecord.verification_status || (activeDriverRecord.status === 'pending' ? 'pending' : (activeDriverRecord.status === 'rejected' ? 'rejected' : 'approved')))
+          : 'pending';
+
+        const driverIdentityLine = activeDriverRecord
+          ? `${activeDriverRecord.full_name || user.full_name || 'Chauffeur'} • ${activeDriverRecord.vehicle_plate || ''}`
+          : (user.full_name || user.email);
+
+        if (ver === 'pending') {
+          banner.style.background = 'rgba(245,158,11,0.08)';
+          banner.style.borderColor = 'rgba(217,119,6,0.3)';
+          banner.innerHTML = `
+            <div style="display:flex; align-items:center; gap:10px;">
+              <i data-lucide="clock" style="width:24px; height:24px; color:#D97706;"></i>
+              <div>
+                <div style="font-weight:700; color:#92400E;">Dossier en attente d'analyse par l'Admin</div>
+                <div style="font-size:0.8rem; color:#78350F;">${driverIdentityLine} — Vos documents ont été transmis. L'administration validera votre compte après vérification.</div>
+              </div>
+            </div>
+            <span class="badge badge-warning">En attente</span>
+          `;
+        } else if (ver === 'rejected') {
+          banner.style.background = 'rgba(220,38,38,0.06)';
+          banner.style.borderColor = 'rgba(220,38,38,0.3)';
+          banner.innerHTML = `
+            <div style="display:flex; align-items:center; gap:10px;">
+              <i data-lucide="alert-triangle" style="width:24px; height:24px; color:var(--danger);"></i>
+              <div>
+                <div style="font-weight:700; color:var(--danger);">Correction requise par l'Admin</div>
+                <div style="font-size:0.8rem; color:#7F1D1D;">Motif : ${activeDriverRecord?.rejection_reason || 'Veuillez téléverser de nouvelles photos lisibles.'}</div>
+              </div>
+            </div>
+            <span class="badge badge-danger">Rejeté</span>
+          `;
+        } else {
+          banner.style.background = 'var(--success-subtle)';
+          banner.style.borderColor = 'rgba(5,150,105,0.25)';
+          banner.innerHTML = `
+            <div style="display:flex; align-items:center; gap:10px;">
+              <i data-lucide="check-circle" style="width:24px; height:24px; color:var(--success);"></i>
+              <div>
+                <div style="font-weight:700; color:var(--success);">Compte Chauffeur Vérifié & Approuvé</div>
+                <div style="font-size:0.8rem; color:var(--text-muted);">${activeDriverRecord?.admin_notes || 'Tous vos documents officiels ont été validés par l\'administration KOURI.'}</div>
+              </div>
+            </div>
+            <span class="badge badge-success">Approuvé</span>
+          `;
+        }
+
+        list.innerHTML = DOC_DEFS.map(doc => {
+          const url = activeDriverRecord ? activeDriverRecord[doc.key] : null;
+          const badgeClass = ver === 'approved' ? 'badge-success' : (url ? 'badge-primary' : 'badge-warning');
+          const badgeText = ver === 'approved' ? 'Approuvé' : (url ? 'Transmis' : (doc.required ? 'Requis' : 'Optionnel'));
+
+          return `
+            <div class="card">
+              <div class="card-header">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <i data-lucide="${doc.icon}" style="width:20px; height:20px; color:${url ? 'var(--accent)' : 'var(--text-muted)'};"></i>
+                  <div>
+                    <div style="font-weight:700;">${doc.title}</div>
+                    <div style="font-size:0.75rem; color:var(--text-muted);">${url ? 'Document enregistré dans votre dossier' : 'Aucun fichier téléversé pour le moment'}</div>
+                  </div>
+                </div>
+                <span class="badge ${badgeClass}">${badgeText}</span>
+              </div>
+              ${url ? `<div style="margin-bottom:12px;"><img src="${url}" style="max-height:140px; border-radius:var(--radius-md); border:1px solid var(--border); object-fit:cover;" alt="${doc.title}"></div>` : ''}
+              <div style="display:flex; justify-content:flex-end;">
+                <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+                  <i data-lucide="upload"></i> ${url ? 'Remplacer le fichier' : 'Téléverser une photo'}
+                  <input type="file" accept="image/*" style="display:none;" onchange="handleDriverDocUpload('${doc.key}', this)">
+                </label>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        if (window.lucide) window.lucide.createIcons();
+      } catch (err) {
+        console.error('Documents load error:', err);
+      }
+    }
+
+    async function handleDriverDocUpload(columnKey, inputEl) {
+      const file = inputEl.files?.[0];
+      if (!file) return;
+      try {
+        const dataUrl = await window.compressImageFile(file, 900, 0.76);
+        if (window.db && activeDriverRecord?.id) {
+          const updatePayload = {
+            [columnKey]: dataUrl,
+            updated_at: new Date().toISOString()
+          };
+          if (activeDriverRecord.verification_status === 'rejected') {
+            updatePayload.verification_status = 'pending';
+            updatePayload.status = 'pending';
+          }
+          const { error } = await window.db.from('kouriplus_drivers').update(updatePayload).eq('id', activeDriverRecord.id);
+          if (error) throw error;
+          showToast('success', 'Document Transmis', 'Votre document a été mis à jour pour analyse par l\'administration.');
+          await loadDriverDocuments();
+        } else {
+          showToast('info', 'Aperçu enregistré', 'Connectez-vous avec votre compte chauffeur pour enregistrer dans la base.');
+        }
+      } catch (err) {
+        showToast('error', 'Erreur', err.message || 'Impossible de téléverser le document.');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadDriverDocuments();
+    });
+  </script>
 </body>
 </html>

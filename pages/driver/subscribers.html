@@ -42,85 +42,10 @@
         <p>Ces passagers bénéficient de vos services récurrents assignés par l'administration ou choisis directement.</p>
       </div>
 
-      <div style="display:flex; flex-direction:column; gap:16px;">
-        
-        <!-- Assigned Subscriber 1 -->
-        <div class="card" style="border: 1.5px solid var(--ink);">
-          <div class="card-header">
-            <div style="display:flex; align-items:center; gap:12px;">
-              <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100" style="width:48px; height:48px; border-radius:50%; object-fit:cover;" alt="Passager">
-              <div>
-                <div style="font-weight:700; font-size:1.05rem;">Jean-Baptiste Delva</div>
-                <div style="font-size:0.8rem; color:var(--text-muted);">Abonnement Trajet Travail (20 courses/mois)</div>
-              </div>
-            </div>
-            <span class="badge badge-success">Actif</span>
-          </div>
-
-          <div style="background:var(--surface-alt); padding:12px; border-radius:var(--radius-md); margin-bottom:14px; font-size:0.85rem;">
-            <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px; font-weight:700; color:var(--accent);">
-              <i data-lucide="clock" style="width:14px; height:14px;"></i> Horaires Matin & Soir : 07:45 & 17:00 (Lun - Ven)
-            </div>
-            <div style="margin-bottom:4px;">
-              <strong>Point de départ :</strong> Delmas 75, Rue Clercine
-            </div>
-            <div>
-              <strong>Destination :</strong> Place Saint-Pierre, Pétion-Ville
-            </div>
-          </div>
-
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <div style="font-size:0.8rem; color:var(--text-muted);">
-              Courses effectuées ce mois : 6 / 20 • Paiement garanti par KOURI
-            </div>
-            <div style="display:flex; gap:8px;">
-              <a href="tel:+50937123456" class="btn btn-outline btn-sm">
-                <i data-lucide="phone"></i> Appeler
-              </a>
-              <button type="button" class="btn btn-primary btn-sm" onclick="showToast('info', 'Notification Envoyée', 'Le passager a été prévenu que vous êtes en route.')">
-                <i data-lucide="navigation"></i> Démarrer le trajet
-              </button>
-            </div>
-          </div>
+      <div id="driver-subscribers-list" style="display:flex; flex-direction:column; gap:16px;">
+        <div class="card" style="padding:28px; text-align:center; color:var(--text-muted); font-size:0.9rem;">
+          Chargement de vos abonnés assignés...
         </div>
-
-        <!-- Assigned Subscriber 2 -->
-        <div class="card">
-          <div class="card-header">
-            <div style="display:flex; align-items:center; gap:12px;">
-              <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100" style="width:48px; height:48px; border-radius:50%; object-fit:cover;" alt="Passager">
-              <div>
-                <div style="font-weight:700; font-size:1.05rem;">Valérie Lamothe</div>
-                <div style="font-size:0.8rem; color:var(--text-muted);">Pack Scolaire & Famille (Hebdomadaire)</div>
-              </div>
-            </div>
-            <span class="badge badge-primary">Actif</span>
-          </div>
-
-          <div style="background:var(--surface-alt); padding:12px; border-radius:var(--radius-md); margin-bottom:14px; font-size:0.85rem;">
-            <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px; font-weight:700; color:var(--ink);">
-              <i data-lucide="clock" style="width:14px; height:14px;"></i> Horaires : 07:15 & 13:30 (Dépose & Ramassage scolaire)
-            </div>
-            <div style="margin-bottom:4px;">
-              <strong>Trajet :</strong> Pétion-Ville (Morne Calvaire) → Institution Sainte-Rose de Lima
-            </div>
-          </div>
-
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <div style="font-size:0.8rem; color:var(--text-muted);">
-              Courses effectuées cette semaine : 4 / 10
-            </div>
-            <div style="display:flex; gap:8px;">
-              <a href="tel:+50938001122" class="btn btn-outline btn-sm">
-                <i data-lucide="phone"></i> Appeler
-              </a>
-              <button type="button" class="btn btn-primary btn-sm" onclick="showToast('info', 'Notification Envoyée', 'Le passager a été notifié de votre arrivée imminente.')">
-                <i data-lucide="navigation"></i> Démarrer le trajet
-              </button>
-            </div>
-          </div>
-        </div>
-
       </div>
 
     </div>
@@ -134,5 +59,77 @@
   <script src="/assets/js/components/logo.js"></script>
   <script src="/assets/js/auth.js"></script>
   <script src="/assets/js/navbar.js"></script>
+
+  <script>
+    async function loadDriverSubscribers() {
+      const container = document.getElementById('driver-subscribers-list');
+      try {
+        const { user, driver } = await window.authService.getCurrentDriver();
+        if (!user) {
+          window.location.href = '/login.html?redirect=' + encodeURIComponent(window.location.pathname);
+          return;
+        }
+
+        let subs = [];
+        const drvId = driver?.id || user.id;
+        if (window.db && drvId) {
+          try {
+            const { data } = await window.db
+              .from('kouriplus_subscriptions')
+              .select('*')
+              .eq('driver_id', drvId)
+              .order('created_at', { ascending: false });
+            subs = data || [];
+          } catch (e) {}
+        }
+
+        if (subs.length === 0) {
+          container.innerHTML = `
+            <div class="card" style="padding:36px 20px; text-align:center;">
+              <i data-lucide="users" style="width:36px; height:36px; color:var(--text-muted); margin-bottom:10px;"></i>
+              <div style="font-weight:700; font-size:1.05rem; margin-bottom:6px;">Aucun abonné dédié assigné à votre compte</div>
+              <div style="font-size:0.875rem; color:var(--text-muted); max-width:440px; margin:0 auto;">
+                Dès que l'administration vous assignera des abonnements récurrents, leurs horaires et coordonnées s'afficheront ici.
+              </div>
+            </div>
+          `;
+        } else {
+          container.innerHTML = subs.map(s => {
+            const remaining = Math.max(0, Number(s.rides_total || 0) - Number(s.rides_used || 0));
+            return `
+            <div class="card" style="border: 1.5px solid var(--border);">
+              <div class="card-header">
+                <div style="display:flex; align-items:center; gap:12px;">
+                  <div style="width:48px; height:48px; border-radius:50%; background:var(--surface-alt); display:flex; align-items:center; justify-content:center; font-weight:800; color:var(--ink);">
+                    ${(s.rider_name || s.rider_email || 'C').charAt(0).toUpperCase()}
+                  </div>
+                  <div>
+                    <div style="font-weight:700; font-size:1.05rem;">${s.rider_name || s.rider_email || 'Client Abonné'}</div>
+                    <div style="font-size:0.8rem; color:var(--text-muted);">${s.plan_name || 'Abonnement KOURI'}</div>
+                  </div>
+                </div>
+                <span class="badge ${s.status === 'active' ? 'badge-success' : 'badge-warning'}">${s.status === 'active' ? 'Actif' : (s.status || 'En attente')}</span>
+              </div>
+              <div style="background:var(--surface-alt); padding:12px; border-radius:var(--radius-md); margin-bottom:14px; font-size:0.85rem;">
+                <div><strong>Créneau horaire :</strong> ${s.schedule_slot || 'Horaires flexibles'}</div>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <div style="font-size:0.8rem; color:var(--text-muted);">
+                  Courses restantes : ${remaining} / ${s.rides_total || '--'} • Paiement géré par KOURI
+                </div>
+                ${s.rider_phone ? `<a href="tel:${s.rider_phone}" class="btn btn-outline btn-sm"><i data-lucide="phone"></i> Appeler</a>` : ''}
+              </div>
+            </div>
+          `;
+          }).join('');
+        }
+        if (window.lucide) window.lucide.createIcons();
+      } catch (err) {
+        console.warn('Driver subscribers load notice:', err);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadDriverSubscribers);
+  </script>
 </body>
 </html>

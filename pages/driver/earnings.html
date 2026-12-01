@@ -54,19 +54,19 @@
       <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:16px; margin-bottom:28px;">
         <div class="card">
           <div style="font-size:0.8rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px;">Aujourd'hui</div>
-          <div style="font-size:1.8rem; font-weight:800; font-family:var(--font-heading); color:var(--ink);" data-money-htg="2450">2,450 HTG</div>
-          <div style="font-size:0.775rem; color:var(--success); font-weight:600; margin-top:4px;">5 courses terminées</div>
+          <div style="font-size:1.8rem; font-weight:800; font-family:var(--font-heading); color:var(--ink);" id="earn-today-amt" data-money-htg="0">0 HTG</div>
+          <div style="font-size:0.775rem; color:var(--success); font-weight:600; margin-top:4px;" id="earn-today-count">0 course terminée</div>
         </div>
 
         <div class="card">
           <div style="font-size:0.8rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px;">Cette Semaine</div>
-          <div style="font-size:1.8rem; font-weight:800; font-family:var(--font-heading); color:var(--ink);" data-money-htg="18600">18,600 HTG</div>
-          <div style="font-size:0.775rem; color:var(--text-muted); margin-top:4px;">32 courses terminées</div>
+          <div style="font-size:1.8rem; font-weight:800; font-family:var(--font-heading); color:var(--ink);" id="earn-week-amt" data-money-htg="0">0 HTG</div>
+          <div style="font-size:0.775rem; color:var(--text-muted); margin-top:4px;" id="earn-week-count">0 course terminée</div>
         </div>
 
         <div class="card">
           <div style="font-size:0.8rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px;">Solde Disponible</div>
-          <div style="font-size:1.8rem; font-weight:800; font-family:var(--font-heading); color:var(--success);" data-money-htg="12400">12,400 HTG</div>
+          <div style="font-size:1.8rem; font-weight:800; font-family:var(--font-heading); color:var(--success);" id="earn-avail-amt" data-money-htg="0">0 HTG</div>
           <div style="font-size:0.775rem; color:var(--text-muted); margin-top:4px;">Disponible pour virement</div>
         </div>
 
@@ -81,7 +81,7 @@
       <div class="card" style="margin-bottom:28px;">
         <div class="card-header">
           <h3 style="font-size:1.2rem;">Évolution des Revenus (7 derniers jours)</h3>
-          <span class="badge badge-primary">Semaine en cours</span>
+          <span class="badge badge-primary" id="earn-driver-badge">Semaine en cours</span>
         </div>
         <div style="height:280px; position:relative;">
           <canvas id="earningsChart"></canvas>
@@ -100,15 +100,15 @@
           <div class="form-group">
             <label class="form-label">Mode de retrait</label>
             <select class="form-select" id="payout-method">
-              <option value="moncash">MonCash (+509 4811-2233)</option>
-              <option value="natcash">NatCash (+509 4811-2233)</option>
+              <option value="moncash" id="opt-moncash">MonCash</option>
+              <option value="natcash" id="opt-natcash">NatCash</option>
               <option value="bank">Virement Bancaire (Sogebank / Unibank)</option>
             </select>
           </div>
 
           <div class="form-group">
-            <label class="form-label">Montant à retirer (Max 12,400 HTG)</label>
-            <input type="number" class="form-input" id="payout-amount" placeholder="Ex: 5000" min="500" max="12400" required>
+            <label class="form-label" id="payout-max-label">Montant à retirer (Disponible : 0 HTG)</label>
+            <input type="number" class="form-input" id="payout-amount" placeholder="Ex: 5000" min="500" max="0" required>
           </div>
 
           <button type="submit" id="btn-submit-payout" class="btn btn-primary btn-block btn-lg">
@@ -120,27 +120,9 @@
       <!-- Recent Trips Breakdown -->
       <div>
         <h3 style="font-size:1.25rem; margin-bottom:16px;">Détails des Dernières Courses</h3>
-        <div style="display:flex; flex-direction:column; gap:12px;">
-          <div class="card" style="padding:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
-            <div>
-              <div style="font-weight:700; font-size:0.95rem;">Aéroport Mais Gâté → Pétion-Ville</div>
-              <div style="font-size:0.8rem; color:var(--text-muted);">14 Nov 2026, 14:15 • 8.4 km • Jean-Baptiste D.</div>
-            </div>
-            <div style="text-align:right;">
-              <div style="font-weight:800; font-size:1.15rem; color:var(--success);" data-money-htg="552.5">552.50 HTG</div>
-              <div style="font-size:0.75rem; color:var(--text-muted);">Total course: 650 HTG (Commission: 97.50 HTG)</div>
-            </div>
-          </div>
-
-          <div class="card" style="padding:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
-            <div>
-              <div style="font-weight:700; font-size:0.95rem;">Delmas 33 → Tabarre 27</div>
-              <div style="font-size:0.8rem; color:var(--text-muted);">14 Nov 2026, 11:20 • 4.1 km • Marie C.</div>
-            </div>
-            <div style="text-align:right;">
-              <div style="font-weight:800; font-size:1.15rem; color:var(--success);" data-money-htg="425">425.00 HTG</div>
-              <div style="font-size:0.75rem; color:var(--text-muted);">Total course: 500 HTG (Commission: 75.00 HTG)</div>
-            </div>
+        <div id="earn-trips-list" style="display:flex; flex-direction:column; gap:12px;">
+          <div class="card" style="padding:20px; text-align:center; color:var(--text-muted); font-size:0.9rem;">
+            Chargement de vos revenus...
           </div>
         </div>
       </div>
@@ -158,40 +140,153 @@
   <script src="/assets/js/navbar.js"></script>
 
   <script>
-    // Initialize Chart.js
-    const ctx = document.getElementById('earningsChart').getContext('2d');
-    new Chart(ctx, {
-      type: 'bar',
-      data: {
-        labels: ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'],
-        datasets: [{
-          label: 'Revenus (HTG)',
-          data: [1800, 2600, 3100, 2900, 3800, 4200, 2450],
-          backgroundColor: '#0B0F1A',
-          borderRadius: 8,
-          hoverBackgroundColor: '#2563EB'
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { display: false }
+    let earningsChartInstance = null;
+    let availableBalanceHtg = 0;
+
+    function renderEarningsChart(dayValues) {
+      const ctx = document.getElementById('earningsChart').getContext('2d');
+      if (earningsChartInstance) earningsChartInstance.destroy();
+      earningsChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['J-6', 'J-5', 'J-4', 'J-3', 'J-2', 'Hier', "Aujourd'hui"],
+          datasets: [{
+            label: 'Revenus (HTG)',
+            data: dayValues,
+            backgroundColor: '#0B0F1A',
+            borderRadius: 8,
+            hoverBackgroundColor: '#2563EB'
+          }]
         },
-        scales: {
-          y: {
-            beginAtZero: true,
-            grid: { color: '#F1F5F9' }
-          },
-          x: {
-            grid: { display: false }
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, grid: { color: '#F1F5F9' } },
+            x: { grid: { display: false } }
           }
         }
+      });
+    }
+
+    async function loadDriverEarnings() {
+      const listEl = document.getElementById('earn-trips-list');
+      try {
+        const { user, driver } = await window.authService.getCurrentDriver();
+        if (!user) {
+          window.location.href = '/login.html?redirect=' + encodeURIComponent(window.location.pathname);
+          return;
+        }
+
+        const badge = document.getElementById('earn-driver-badge');
+        if (badge) badge.textContent = driver?.full_name || user.full_name || 'Mon Compte';
+
+        const phone = driver?.phone || user.phone || '';
+        if (phone) {
+          document.getElementById('opt-moncash').textContent = `MonCash (${phone})`;
+          document.getElementById('opt-natcash').textContent = `NatCash (${phone})`;
+        }
+
+        const drvId = driver?.id || user.id;
+        let completedRides = [];
+        if (window.db && drvId) {
+          const { data } = await window.db
+            .from('rides')
+            .select('*')
+            .eq('driver_id', drvId)
+            .eq('status', 'completed')
+            .order('created_at', { ascending: false })
+            .limit(50);
+          completedRides = data || [];
+        }
+
+        const now = new Date();
+        const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        const sevenDaysAgo = startOfToday - (6 * 86400000);
+        const dailyBuckets = [0, 0, 0, 0, 0, 0, 0];
+
+        let todayAmt = 0, todayCount = 0;
+        let weekAmt = 0, weekCount = 0;
+        let totalAmt = 0;
+
+        completedRides.forEach(r => {
+          const gross = Number(r.fare ?? r.estimated_fare ?? 0);
+          const net = gross * 0.85;
+          totalAmt += net;
+          const ts = new Date(r.created_at || Date.now()).getTime();
+          if (ts >= startOfToday) {
+            todayAmt += net;
+            todayCount += 1;
+          }
+          if (ts >= sevenDaysAgo) {
+            weekAmt += net;
+            weekCount += 1;
+            const dayIdx = Math.min(6, Math.max(0, Math.floor((ts - sevenDaysAgo) / 86400000)));
+            dailyBuckets[dayIdx] += Math.round(net);
+          }
+        });
+
+        availableBalanceHtg = Math.round(totalAmt);
+        const fmt = (n) => Math.round(n).toLocaleString('fr-FR') + ' HTG';
+
+        document.getElementById('earn-today-amt').textContent = fmt(todayAmt);
+        document.getElementById('earn-today-amt').setAttribute('data-money-htg', String(Math.round(todayAmt)));
+        document.getElementById('earn-today-count').textContent = `${todayCount} course${todayCount > 1 ? 's' : ''} terminée${todayCount > 1 ? 's' : ''}`;
+
+        document.getElementById('earn-week-amt').textContent = fmt(weekAmt);
+        document.getElementById('earn-week-amt').setAttribute('data-money-htg', String(Math.round(weekAmt)));
+        document.getElementById('earn-week-count').textContent = `${weekCount} course${weekCount > 1 ? 's' : ''} terminée${weekCount > 1 ? 's' : ''}`;
+
+        document.getElementById('earn-avail-amt').textContent = fmt(availableBalanceHtg);
+        document.getElementById('earn-avail-amt').setAttribute('data-money-htg', String(availableBalanceHtg));
+
+        document.getElementById('payout-max-label').textContent = `Montant à retirer (Disponible : ${fmt(availableBalanceHtg)})`;
+        document.getElementById('payout-amount').max = String(availableBalanceHtg);
+
+        renderEarningsChart(dailyBuckets);
+
+        if (completedRides.length === 0) {
+          listEl.innerHTML = `
+            <div class="card" style="padding:28px; text-align:center;">
+              <i data-lucide="wallet" style="width:32px; height:32px; color:var(--text-muted); margin-bottom:8px;"></i>
+              <div style="font-weight:700; margin-bottom:4px;">Aucune course terminée pour le moment</div>
+              <div style="font-size:0.85rem; color:var(--text-muted);">Vos revenus apparaîtront ici automatiquement dès votre première course effectuée.</div>
+            </div>
+          `;
+        } else {
+          listEl.innerHTML = completedRides.slice(0, 15).map(r => {
+            const gross = Number(r.fare ?? r.estimated_fare ?? 0);
+            const net = (gross * 0.85).toFixed(2);
+            const comm = (gross * 0.15).toFixed(2);
+            const dt = new Date(r.created_at).toLocaleString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+            return `
+              <div class="card" style="padding:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                <div>
+                  <div style="font-weight:700; font-size:0.95rem;">${r.pickup_address || 'Départ'} → ${r.destination_address || 'Arrivée'}</div>
+                  <div style="font-size:0.8rem; color:var(--text-muted);">${dt} • ${r.distance_km || '0'} km</div>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-weight:800; font-size:1.15rem; color:var(--success);">${net} HTG</div>
+                  <div style="font-size:0.75rem; color:var(--text-muted);">Total course: ${gross} HTG (Commission: ${comm} HTG)</div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+        if (window.lucide) window.lucide.createIcons();
+      } catch (err) {
+        console.warn('Earnings load error:', err);
+        renderEarningsChart([0, 0, 0, 0, 0, 0, 0]);
       }
-    });
+    }
 
     const payoutBox = document.getElementById('payout-box');
     document.getElementById('btn-request-payout')?.addEventListener('click', () => {
+      if (availableBalanceHtg < 500) {
+        showToast('info', 'Solde insuffisant', 'Un minimum de 500 HTG est requis pour demander un virement.');
+        return;
+      }
       payoutBox.style.display = 'block';
       payoutBox.scrollIntoView({ behavior: 'smooth' });
     });
@@ -201,7 +296,11 @@
 
     document.getElementById('payout-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
-      const amount = document.getElementById('payout-amount').value;
+      const amount = Number(document.getElementById('payout-amount').value || 0);
+      if (amount > availableBalanceHtg || amount < 500) {
+        showToast('error', 'Montant invalide', 'Veuillez saisir un montant compris entre 500 HTG et votre solde disponible.');
+        return;
+      }
       const btn = document.getElementById('btn-submit-payout');
       btn.disabled = true;
       btn.innerHTML = `<span class="skeleton-text" style="width:80px; height:18px;"></span>`;
@@ -212,8 +311,10 @@
         btn.disabled = false;
         btn.innerHTML = `<i data-lucide="send"></i> Confirmer la demande de retrait`;
         if (window.lucide) window.lucide.createIcons();
-      }, 1200);
+      }, 900);
     });
+
+    document.addEventListener('DOMContentLoaded', loadDriverEarnings);
   </script>
 </body>
 </html>

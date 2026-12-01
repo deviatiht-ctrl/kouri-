@@ -57,12 +57,88 @@
     .role-option-card.active svg {
       color: var(--ink);
     }
-    .driver-extra-box {
+
+    /* Multi-step Wizard Stepper */
+    .wizard-stepper {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 22px;
+      padding: 10px;
       background: var(--surface-alt, #F8FAFC);
-      border: 1.5px solid var(--border, #E2E8F0);
       border-radius: var(--radius-lg, 14px);
-      padding: 16px;
-      margin-bottom: 18px;
+      border: 1px solid var(--border);
+    }
+    .wizard-step-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .wizard-step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+    }
+    .wizard-step-pill.active .wizard-step-num {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FFFFFF;
+    }
+    .wizard-step-pill.active {
+      color: var(--ink);
+      font-weight: 700;
+    }
+    .wizard-step-pill.done .wizard-step-num {
+      background: var(--success, #059669);
+      border-color: var(--success, #059669);
+      color: #FFFFFF;
+    }
+
+    /* Document Upload Dropzones */
+    .doc-upload-card {
+      border: 1.5px dashed var(--border);
+      border-radius: var(--radius-md, 12px);
+      padding: 12px;
+      background: var(--surface-alt, #F8FAFC);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .doc-upload-card:hover {
+      border-color: var(--accent);
+      background: rgba(37, 99, 235, 0.03);
+    }
+    .doc-upload-card.uploaded {
+      border-style: solid;
+      border-color: var(--success, #059669);
+      background: rgba(5, 150, 105, 0.04);
+    }
+    .doc-thumb-preview {
+      width: 52px;
+      height: 40px;
+      border-radius: 6px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      flex-shrink: 0;
     }
   </style>
 </head>
@@ -71,115 +147,329 @@
   <div id="kouri-navbar"></div>
 
   <main style="flex:1; display:flex; align-items:center; justify-content:center; padding: clamp(84px, 12vw, 120px) 16px 40px 16px;">
-    <div style="width:100%; max-width:500px;">
+    <div style="width:100%; max-width:540px;">
       
-      <div style="text-align:left; margin-bottom: 24px;">
-        <div data-kouri-logo data-logo-height="36" style="margin-bottom: 16px;">
+      <div style="text-align:left; margin-bottom: 20px;">
+        <div data-kouri-logo data-logo-height="36" style="margin-bottom: 14px;">
           <img src="/assets/logo-circle.png" alt="KOURI +" style="height:36px; width:36px; border-radius:50%; object-fit:contain; background:#FFFFFF; border:1px solid rgba(11,15,26,0.1);">
         </div>
-        <h1 style="font-size: 2rem; margin-bottom: 8px;">Créer un compte</h1>
-        <p style="font-size: 0.95rem;">Choisissez votre profil pour commencer avec KOURI en 1 minute.</p>
+        <h1 style="font-size: 2rem; margin-bottom: 6px;">Créer un compte</h1>
+        <p style="font-size: 0.95rem;">Choisissez votre profil pour commencer avec KOURI.</p>
       </div>
 
       <div class="card" style="box-shadow: var(--shadow-md);">
-        <form id="register-form">
-          <!-- Role Selector -->
-          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom: 20px;">
-            <label style="cursor:pointer;">
-              <input type="radio" name="role" value="rider" checked style="display:none;" id="role-rider">
-              <div id="box-role-rider" class="role-option-card active">
-                <i data-lucide="user"></i>
-                <div style="font-weight:700; font-size:0.9rem;">Passager</div>
-                <div style="font-size:0.75rem; color:var(--text-muted);">Je veux commander</div>
-              </div>
-            </label>
-            <label style="cursor:pointer;">
-              <input type="radio" name="role" value="driver" style="display:none;" id="role-driver">
-              <div id="box-role-driver" class="role-option-card">
-                <i data-lucide="car"></i>
-                <div style="font-weight:700; font-size:0.9rem;">Chauffeur</div>
-                <div style="font-size:0.75rem; color:var(--text-muted);">Je veux conduire</div>
-              </div>
-            </label>
-          </div>
+        <!-- Role Selector -->
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom: 20px;">
+          <label style="cursor:pointer;">
+            <input type="radio" name="role" value="rider" checked style="display:none;" id="role-rider">
+            <div id="box-role-rider" class="role-option-card active">
+              <i data-lucide="user"></i>
+              <div style="font-weight:700; font-size:0.9rem;">Passager</div>
+              <div style="font-size:0.75rem; color:var(--text-muted);">Je veux commander</div>
+            </div>
+          </label>
+          <label style="cursor:pointer;">
+            <input type="radio" name="role" value="driver" style="display:none;" id="role-driver">
+            <div id="box-role-driver" class="role-option-card">
+              <i data-lucide="car"></i>
+              <div style="font-weight:700; font-size:0.9rem;">Chauffeur</div>
+              <div style="font-size:0.75rem; color:var(--text-muted);">Je veux conduire</div>
+            </div>
+          </label>
+        </div>
 
+        <!-- ============================================================ -->
+        <!-- A. RIDER SIMPLE REGISTRATION FORM                            -->
+        <!-- ============================================================ -->
+        <form id="register-rider-form">
           <div class="form-group">
-            <label class="form-label" for="reg-name">Nom et Prénom complets</label>
+            <label class="form-label" for="rider-name">Nom et Prénom complets</label>
             <div class="input-with-icon">
               <i data-lucide="user" class="input-icon"></i>
-              <input type="text" id="reg-name" class="form-input" placeholder="Ex : Jean-Baptiste Delva" required>
+              <input type="text" id="rider-name" class="form-input" placeholder="Ex : Jean-Baptiste Delva" required>
             </div>
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="reg-phone">Numéro de téléphone (Digicel / Natcom)</label>
+            <label class="form-label" for="rider-phone">Numéro de téléphone (Digicel / Natcom)</label>
             <div class="input-with-icon">
               <i data-lucide="phone" class="input-icon"></i>
-              <input type="tel" id="reg-phone" class="form-input" placeholder="+509 3712-3456" required>
+              <input type="tel" id="rider-phone" class="form-input" placeholder="+509 3712-3456" required>
             </div>
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="reg-email">Adresse e-mail</label>
+            <label class="form-label" for="rider-email">Adresse e-mail</label>
             <div class="input-with-icon">
               <i data-lucide="mail" class="input-icon"></i>
-              <input type="email" id="reg-email" class="form-input" placeholder="vous@exemple.ht" required>
+              <input type="email" id="rider-email" class="form-input" placeholder="vous@exemple.ht" required>
             </div>
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="reg-password">Créer un mot de passe sécurisé</label>
+            <label class="form-label" for="rider-password">Créer un mot de passe sécurisé</label>
             <div class="input-with-icon">
               <i data-lucide="lock" class="input-icon"></i>
-              <input type="password" id="reg-password" class="form-input" placeholder="Minimum 8 caractères" minlength="8" required>
+              <input type="password" id="rider-password" class="form-input" placeholder="Minimum 8 caractères" minlength="8" required>
             </div>
           </div>
 
-          <!-- Driver Vehicle Information (Shown when Chauffeur is selected) -->
-          <div id="driver-extra-fields" class="driver-extra-box" style="display:none;">
-            <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
-              <i data-lucide="car" style="width:18px; height:18px; color:var(--accent);"></i>
-              <h3 style="font-size:0.95rem; margin:0;">Informations du Véhicule</h3>
-            </div>
-
-            <div class="form-group" style="margin-bottom:12px;">
-              <label class="form-label" for="reg-vehicle-category">Catégorie de service</label>
-              <select id="reg-vehicle-category" class="form-select">
-                <option value="standard">Kouri Classic (Berline / Compacte)</option>
-                <option value="comfort">Kouri Confort (SUV / Climatisé)</option>
-                <option value="moto">Moto Kouri (2 roues)</option>
-                <option value="van">Kouri Van (Minibus / Groupe)</option>
-              </select>
-            </div>
-
-            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
-              <div class="form-group" style="margin-bottom:10px;">
-                <label class="form-label" for="reg-vehicle-make">Marque</label>
-                <input type="text" id="reg-vehicle-make" class="form-input" placeholder="Ex : Toyota">
-              </div>
-              <div class="form-group" style="margin-bottom:10px;">
-                <label class="form-label" for="reg-vehicle-model">Modèle</label>
-                <input type="text" id="reg-vehicle-model" class="form-input" placeholder="Ex : Corolla">
-              </div>
-            </div>
-
-            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; align-items:end;">
-              <div class="form-group" style="margin-bottom:0;">
-                <label class="form-label" for="reg-vehicle-plate">N° Plaque</label>
-                <input type="text" id="reg-vehicle-plate" class="form-input" placeholder="Ex : AA-12345">
-              </div>
-              <div class="form-group" style="margin-bottom:0;">
-                <label class="form-label" for="reg-vehicle-color">Couleur</label>
-                <input type="text" id="reg-vehicle-color" class="form-input" placeholder="Ex : Noir">
-              </div>
-            </div>
-          </div>
-
-          <button type="submit" id="btn-submit-reg" class="btn btn-primary btn-block btn-lg" style="margin-top: 12px;">
+          <button type="submit" id="btn-submit-rider" class="btn btn-primary btn-block btn-lg" style="margin-top: 12px;">
             <i data-lucide="user-plus"></i>
-            <span id="btn-submit-reg-label">S'inscrire sur KOURI</span>
+            <span>S'inscrire sur KOURI</span>
           </button>
         </form>
+
+        <!-- ============================================================ -->
+        <!-- B. DRIVER 4-STEP REGISTRATION WIZARD                         -->
+        <!-- ============================================================ -->
+        <div id="driver-wizard-container" style="display:none;">
+          <!-- Step Indicator -->
+          <div class="wizard-stepper">
+            <div class="wizard-step-pill active" id="wiz-ind-1" data-step="1">
+              <span class="wizard-step-num">1</span>
+              <span>Identité</span>
+            </div>
+            <div class="wizard-step-pill" id="wiz-ind-2" data-step="2">
+              <span class="wizard-step-num">2</span>
+              <span>Véhicule</span>
+            </div>
+            <div class="wizard-step-pill" id="wiz-ind-3" data-step="3">
+              <span class="wizard-step-num">3</span>
+              <span>Documents</span>
+            </div>
+            <div class="wizard-step-pill" id="wiz-ind-4" data-step="4">
+              <span class="wizard-step-num">4</span>
+              <span>Validation</span>
+            </div>
+          </div>
+
+          <form id="register-driver-form" novalidate>
+            <!-- STEP 1: COMPTE & IDENTITÉ -->
+            <div id="driver-step-1" class="driver-wiz-panel">
+              <h3 style="font-size:1.05rem; margin-bottom:12px;">Étape 1 : Identité & Identifiants de Connexion</h3>
+
+              <!-- Avatar preview + upload -->
+              <div style="display:flex; align-items:center; gap:14px; margin-bottom:14px; padding:10px 12px; background:var(--surface-alt); border-radius:var(--radius-md); border:1px solid var(--border);">
+                <img id="drv-avatar-preview" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100" style="width:52px; height:52px; border-radius:50%; object-fit:cover; border:2px solid var(--border);" alt="Profil">
+                <div style="flex:1;">
+                  <div style="font-weight:700; font-size:0.85rem;">Photo de Profil Chauffeur</div>
+                  <div style="font-size:0.75rem; color:var(--text-muted);">Visage clair sans lunettes de soleil</div>
+                </div>
+                <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+                  <i data-lucide="camera"></i> Choisir
+                  <input type="file" id="drv-avatar-file" accept="image/*" style="display:none;">
+                </label>
+              </div>
+
+              <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                <div class="form-group">
+                  <label class="form-label" for="drv-name">Nom complet *</label>
+                  <input type="text" id="drv-name" class="form-input" placeholder="Ex : Mackenzy Pierre" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="drv-phone">Téléphone *</label>
+                  <input type="tel" id="drv-phone" class="form-input" placeholder="+509 4811-2233" required>
+                </div>
+              </div>
+
+              <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                <div class="form-group">
+                  <label class="form-label" for="drv-nif">Numéro NIF / CIN *</label>
+                  <input type="text" id="drv-nif" class="form-input" placeholder="Ex : 003-456-789-0" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="drv-address">Adresse / Commune *</label>
+                  <input type="text" id="drv-address" class="form-input" placeholder="Ex : Delmas 33, Port-au-Prince" required>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="drv-email">Adresse e-mail *</label>
+                <input type="email" id="drv-email" class="form-input" placeholder="chauffeur@exemple.ht" required>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="drv-password">Mot de passe du compte (min. 8 caractères) *</label>
+                <input type="password" id="drv-password" class="form-input" placeholder="Créez votre mot de passe" minlength="8" required>
+              </div>
+
+              <button type="button" class="btn btn-primary btn-block btn-lg" onclick="goToDriverStep(2)">
+                <span>Suivant : Infos Véhicule</span>
+                <i data-lucide="arrow-right"></i>
+              </button>
+            </div>
+
+            <!-- STEP 2: VÉHICULE / MOTO -->
+            <div id="driver-step-2" class="driver-wiz-panel" style="display:none;">
+              <h3 style="font-size:1.05rem; margin-bottom:12px;">Étape 2 : Informations du Véhicule ou Moto</h3>
+
+              <div class="form-group">
+                <label class="form-label" for="drv-category">Catégorie de service *</label>
+                <select id="drv-category" class="form-select">
+                  <option value="standard">Kouri Classic (Berline / Compacte)</option>
+                  <option value="comfort">Kouri Confort (SUV / Climatisé)</option>
+                  <option value="moto">Moto Kouri (2 roues)</option>
+                  <option value="van">Kouri Van (Minibus / Groupe)</option>
+                </select>
+              </div>
+
+              <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                <div class="form-group">
+                  <label class="form-label" for="drv-make">Marque *</label>
+                  <input type="text" id="drv-make" class="form-input" placeholder="Ex : Toyota ou Haojue" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="drv-model">Modèle *</label>
+                  <input type="text" id="drv-model" class="form-input" placeholder="Ex : Corolla ou HJ125" required>
+                </div>
+              </div>
+
+              <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                <div class="form-group">
+                  <label class="form-label" for="drv-year">Année *</label>
+                  <input type="number" id="drv-year" class="form-input" placeholder="Ex : 2019" min="1995" max="2027" value="2019" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="drv-color">Couleur *</label>
+                  <input type="text" id="drv-color" class="form-input" placeholder="Ex : Noir" required>
+                </div>
+              </div>
+
+              <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                <div class="form-group">
+                  <label class="form-label" for="drv-plate">N° Plaque *</label>
+                  <input type="text" id="drv-plate" class="form-input" placeholder="Ex : AA-12345" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="drv-license-num">N° Permis de conduire *</label>
+                  <input type="text" id="drv-license-num" class="form-input" placeholder="Ex : DL-901234" required>
+                </div>
+              </div>
+
+              <div style="display:flex; gap:10px; margin-top:8px;">
+                <button type="button" class="btn btn-outline btn-md" onclick="goToDriverStep(1)">
+                  <i data-lucide="arrow-left"></i> Précédent
+                </button>
+                <button type="button" class="btn btn-primary btn-md" style="flex:1;" onclick="goToDriverStep(3)">
+                  <span>Suivant : Documents</span>
+                  <i data-lucide="arrow-right"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- STEP 3: DOCUMENTS & PHOTOS -->
+            <div id="driver-step-3" class="driver-wiz-panel" style="display:none;">
+              <h3 style="font-size:1.05rem; margin-bottom:4px;">Étape 3 : Documents & Photos à Analyser</h3>
+              <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:14px;">
+                Téléversez des photos nettes. L'administration vérifiera chaque pièce avant l'activation.
+              </p>
+
+              <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:16px;">
+                <!-- 1. CIN / NIF Photo -->
+                <label class="doc-upload-card" id="card-doc-id">
+                  <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                    <i data-lucide="id-card" style="width:20px; height:20px; color:var(--accent); flex-shrink:0;"></i>
+                    <div>
+                      <div style="font-weight:700; font-size:0.85rem;">Photo Pièce d'Identité (CIN / NIF) *</div>
+                      <div style="font-size:0.74rem; color:var(--text-muted);" id="status-doc-id">Cliquez pour téléverser</div>
+                    </div>
+                  </div>
+                  <img id="prev-doc-id" class="doc-thumb-preview" style="display:none;" alt="CIN">
+                  <input type="file" id="reg-doc-id" accept="image/*" style="display:none;">
+                </label>
+
+                <!-- 2. License Photo -->
+                <label class="doc-upload-card" id="card-doc-license">
+                  <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                    <i data-lucide="file-check" style="width:20px; height:20px; color:var(--accent); flex-shrink:0;"></i>
+                    <div>
+                      <div style="font-weight:700; font-size:0.85rem;">Photo du Permis de Conduire (Licence) *</div>
+                      <div style="font-size:0.74rem; color:var(--text-muted);" id="status-doc-license">Cliquez pour téléverser</div>
+                    </div>
+                  </div>
+                  <img id="prev-doc-license" class="doc-thumb-preview" style="display:none;" alt="Permis">
+                  <input type="file" id="reg-doc-license" accept="image/*" style="display:none;">
+                </label>
+
+                <!-- 3. Vehicle / Moto Photo -->
+                <label class="doc-upload-card" id="card-doc-vehicle">
+                  <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                    <i data-lucide="car" style="width:20px; height:20px; color:var(--accent); flex-shrink:0;"></i>
+                    <div>
+                      <div style="font-weight:700; font-size:0.85rem;">Photo du Véhicule ou de la Moto *</div>
+                      <div style="font-size:0.74rem; color:var(--text-muted);" id="status-doc-vehicle">Cliquez pour téléverser</div>
+                    </div>
+                  </div>
+                  <img id="prev-doc-vehicle" class="doc-thumb-preview" style="display:none;" alt="Véhicule">
+                  <input type="file" id="reg-doc-vehicle" accept="image/*" style="display:none;">
+                </label>
+
+                <!-- 4. Plate Photo -->
+                <label class="doc-upload-card" id="card-doc-plate">
+                  <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                    <i data-lucide="hash" style="width:20px; height:20px; color:var(--accent); flex-shrink:0;"></i>
+                    <div>
+                      <div style="font-weight:700; font-size:0.85rem;">Photo de la Plaque d'Immatriculation *</div>
+                      <div style="font-size:0.74rem; color:var(--text-muted);" id="status-doc-plate">Cliquez pour téléverser</div>
+                    </div>
+                  </div>
+                  <img id="prev-doc-plate" class="doc-thumb-preview" style="display:none;" alt="Plaque">
+                  <input type="file" id="reg-doc-plate" accept="image/*" style="display:none;">
+                </label>
+
+                <!-- 5. Carte Rose / Assurance (Optional) -->
+                <label class="doc-upload-card" id="card-doc-reg">
+                  <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                    <i data-lucide="shield" style="width:20px; height:20px; color:var(--text-muted); flex-shrink:0;"></i>
+                    <div>
+                      <div style="font-weight:700; font-size:0.85rem;">Carte Rose / Assurance (Optionnel)</div>
+                      <div style="font-size:0.74rem; color:var(--text-muted);" id="status-doc-reg">Cliquez pour ajouter</div>
+                    </div>
+                  </div>
+                  <img id="prev-doc-reg" class="doc-thumb-preview" style="display:none;" alt="Assurance">
+                  <input type="file" id="reg-doc-reg" accept="image/*" style="display:none;">
+                </label>
+              </div>
+
+              <div style="display:flex; gap:10px;">
+                <button type="button" class="btn btn-outline btn-md" onclick="goToDriverStep(2)">
+                  <i data-lucide="arrow-left"></i> Précédent
+                </button>
+                <button type="button" class="btn btn-primary btn-md" style="flex:1;" onclick="goToDriverStep(4)">
+                  <span>Suivant : Récapitulatif</span>
+                  <i data-lucide="arrow-right"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- STEP 4: VALIDATION SUMMARY -->
+            <div id="driver-step-4" class="driver-wiz-panel" style="display:none;">
+              <h3 style="font-size:1.05rem; margin-bottom:10px;">Étape 4 : Vérification & Validation Admin</h3>
+
+              <div style="padding:12px 14px; background:rgba(217,119,6,0.08); border:1px solid rgba(217,119,6,0.28); border-radius:var(--radius-md); margin-bottom:14px; display:flex; gap:10px; align-items:flex-start;">
+                <i data-lucide="shield-alert" style="width:20px; height:20px; color:#D97706; flex-shrink:0; margin-top:2px;"></i>
+                <div style="font-size:0.8rem; color:#92400E; line-height:1.4;">
+                  <strong>Processus de validation :</strong> Votre compte est créé immédiatement afin de vous permettre de vous connecter et suivre votre dossier. L'accès pour prendre des courses sera activé dès que l'administrateur KOURI aura analysé et validé vos documents.
+                </div>
+              </div>
+
+              <div id="drv-summary-box" style="background:var(--surface-alt); border:1px solid var(--border); border-radius:var(--radius-md); padding:14px; margin-bottom:16px; font-size:0.85rem;">
+                <!-- Dynamically filled -->
+              </div>
+
+              <div style="display:flex; gap:10px;">
+                <button type="button" class="btn btn-outline btn-md" onclick="goToDriverStep(3)">
+                  <i data-lucide="arrow-left"></i> Précédent
+                </button>
+                <button type="submit" id="btn-submit-driver" class="btn btn-primary btn-md" style="flex:1;">
+                  <i data-lucide="check-circle"></i>
+                  <span>Soumettre mon dossier Chauffeur</span>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
 
         <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); text-align:center; font-size:0.9rem;">
           <span style="color:var(--text-muted);">Vous avez déjà un compte ?</span>
@@ -212,35 +502,177 @@
     const roleDriver = document.getElementById('role-driver');
     const boxRider = document.getElementById('box-role-rider');
     const boxDriver = document.getElementById('box-role-driver');
-    const driverExtraFields = document.getElementById('driver-extra-fields');
-    const submitLabel = document.getElementById('btn-submit-reg-label');
+    const riderForm = document.getElementById('register-rider-form');
+    const driverWizard = document.getElementById('driver-wizard-container');
 
-    const vMake = document.getElementById('reg-vehicle-make');
-    const vModel = document.getElementById('reg-vehicle-model');
-    const vPlate = document.getElementById('reg-vehicle-plate');
+    let currentDriverStep = 1;
+    let drvAvatarData = null;
+    const drvDocs = {
+      id_photo: null,
+      license_photo: null,
+      vehicle_photo: null,
+      plate_photo: null,
+      registration_photo: null
+    };
 
     function selectRole(selected) {
       if (selected === 'driver') {
         roleDriver.checked = true;
         boxDriver.classList.add('active');
         boxRider.classList.remove('active');
-        driverExtraFields.style.display = 'block';
-        if (vMake) vMake.required = true;
-        if (vModel) vModel.required = true;
-        if (vPlate) vPlate.required = true;
-        if (submitLabel) submitLabel.textContent = "Créer mon compte Chauffeur";
+        riderForm.style.display = 'none';
+        driverWizard.style.display = 'block';
+        goToDriverStep(currentDriverStep, { skipValidation: true });
       } else {
         roleRider.checked = true;
         boxRider.classList.add('active');
         boxDriver.classList.remove('active');
-        driverExtraFields.style.display = 'none';
-        if (vMake) vMake.required = false;
-        if (vModel) vModel.required = false;
-        if (vPlate) vPlate.required = false;
-        if (submitLabel) submitLabel.textContent = "S'inscrire sur KOURI";
+        driverWizard.style.display = 'none';
+        riderForm.style.display = 'block';
       }
       if (window.lucide) window.lucide.createIcons();
     }
+
+    function validateDriverStep(step) {
+      if (step === 1) {
+        const name = document.getElementById('drv-name').value.trim();
+        const phone = document.getElementById('drv-phone').value.trim();
+        const nif = document.getElementById('drv-nif').value.trim();
+        const addr = document.getElementById('drv-address').value.trim();
+        const email = document.getElementById('drv-email').value.trim();
+        const pass = document.getElementById('drv-password').value;
+        if (!name || !phone || !nif || !addr || !email) {
+          showToast('error', 'Champs requis', 'Veuillez remplir votre nom, téléphone, NIF/CIN, adresse et e-mail.');
+          return false;
+        }
+        if (!pass || pass.length < 8) {
+          showToast('error', 'Mot de passe requis', 'Le mot de passe doit contenir au moins 8 caractères.');
+          return false;
+        }
+      } else if (step === 2) {
+        const make = document.getElementById('drv-make').value.trim();
+        const model = document.getElementById('drv-model').value.trim();
+        const plate = document.getElementById('drv-plate').value.trim();
+        const lic = document.getElementById('drv-license-num').value.trim();
+        if (!make || !model || !plate || !lic) {
+          showToast('error', 'Véhicule incomplet', 'Veuillez indiquer la marque, le modèle, la plaque et votre numéro de permis.');
+          return false;
+        }
+      } else if (step === 3) {
+        if (!drvDocs.id_photo || !drvDocs.license_photo || !drvDocs.vehicle_photo || !drvDocs.plate_photo) {
+          showToast('error', 'Documents obligatoires', 'Veuillez téléverser les 4 photos obligatoires (CIN/NIF, Permis, Véhicule/Moto et Plaque).');
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function renderDriverSummary() {
+      const box = document.getElementById('drv-summary-box');
+      if (!box) return;
+      const name = document.getElementById('drv-name').value.trim();
+      const phone = document.getElementById('drv-phone').value.trim();
+      const email = document.getElementById('drv-email').value.trim();
+      const nif = document.getElementById('drv-nif').value.trim();
+      const addr = document.getElementById('drv-address').value.trim();
+      const make = document.getElementById('drv-make').value.trim();
+      const model = document.getElementById('drv-model').value.trim();
+      const year = document.getElementById('drv-year').value.trim();
+      const plate = document.getElementById('drv-plate').value.trim().toUpperCase();
+      const lic = document.getElementById('drv-license-num').value.trim();
+
+      const thumbs = [
+        { label: 'CIN/NIF', src: drvDocs.id_photo },
+        { label: 'Permis', src: drvDocs.license_photo },
+        { label: 'Véhicule', src: drvDocs.vehicle_photo },
+        { label: 'Plaque', src: drvDocs.plate_photo }
+      ].filter(t => t.src);
+
+      box.innerHTML = `
+        <div style="margin-bottom:8px;"><strong>Chauffeur :</strong> ${name} (${phone})</div>
+        <div style="margin-bottom:8px;"><strong>Email :</strong> ${email} • <strong>NIF/CIN :</strong> ${nif}</div>
+        <div style="margin-bottom:8px;"><strong>Adresse :</strong> ${addr}</div>
+        <div style="margin-bottom:10px;"><strong>Véhicule :</strong> ${make} ${model} ${year} • Plaque <code>${plate}</code> • Permis ${lic}</div>
+        <div style="font-weight:700; margin-bottom:6px;">Documents joints (${thumbs.length}) :</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          ${thumbs.map(t => `<div style="text-align:center;"><img src="${t.src}" class="doc-thumb-preview"><div style="font-size:0.68rem; color:var(--text-muted);">${t.label}</div></div>`).join('')}
+        </div>
+      `;
+    }
+
+    window.goToDriverStep = function(targetStep, { skipValidation = false } = {}) {
+      if (!skipValidation && targetStep > currentDriverStep) {
+        for (let s = currentDriverStep; s < targetStep; s++) {
+          if (!validateDriverStep(s)) return;
+        }
+      }
+      currentDriverStep = targetStep;
+      document.querySelectorAll('.driver-wiz-panel').forEach(p => p.style.display = 'none');
+      const panel = document.getElementById(`driver-step-${targetStep}`);
+      if (panel) panel.style.display = 'block';
+
+      for (let i = 1; i <= 4; i++) {
+        const ind = document.getElementById(`wiz-ind-${i}`);
+        if (!ind) continue;
+        ind.classList.remove('active', 'done');
+        if (i < targetStep) ind.classList.add('done');
+        else if (i === targetStep) ind.classList.add('active');
+      }
+
+      if (targetStep === 4) renderDriverSummary();
+      if (window.lucide) window.lucide.createIcons();
+    };
+
+    // Allow clicking completed/previous step pills
+    document.querySelectorAll('.wizard-step-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        const step = parseInt(pill.getAttribute('data-step'), 10);
+        window.goToDriverStep(step);
+      });
+    });
+
+    // Compress avatar
+    document.getElementById('drv-avatar-file')?.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        drvAvatarData = await window.compressImageFile(file, 400, 0.8);
+        document.getElementById('drv-avatar-preview').src = drvAvatarData;
+      } catch (err) {
+        showToast('error', 'Erreur image', err.message);
+      }
+    });
+
+    // Compress document photos
+    function bindDocUpload(inputId, docKey, cardId, statusId, prevId) {
+      document.getElementById(inputId)?.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const dataUrl = await window.compressImageFile(file, 900, 0.76);
+          drvDocs[docKey] = dataUrl;
+          document.getElementById(cardId)?.classList.add('uploaded');
+          const st = document.getElementById(statusId);
+          if (st) {
+            st.textContent = `Fichier prêt (${file.name})`;
+            st.style.color = 'var(--success)';
+          }
+          const prev = document.getElementById(prevId);
+          if (prev) {
+            prev.src = dataUrl;
+            prev.style.display = 'block';
+          }
+        } catch (err) {
+          showToast('error', 'Erreur document', err.message);
+        }
+      });
+    }
+
+    bindDocUpload('reg-doc-id', 'id_photo', 'card-doc-id', 'status-doc-id', 'prev-doc-id');
+    bindDocUpload('reg-doc-license', 'license_photo', 'card-doc-license', 'status-doc-license', 'prev-doc-license');
+    bindDocUpload('reg-doc-vehicle', 'vehicle_photo', 'card-doc-vehicle', 'status-doc-vehicle', 'prev-doc-vehicle');
+    bindDocUpload('reg-doc-plate', 'plate_photo', 'card-doc-plate', 'status-doc-plate', 'prev-doc-plate');
+    bindDocUpload('reg-doc-reg', 'registration_photo', 'card-doc-reg', 'status-doc-reg', 'prev-doc-reg');
 
     boxRider.addEventListener('click', () => selectRole('rider'));
     boxDriver.addEventListener('click', () => selectRole('driver'));
@@ -254,35 +686,73 @@
 
     if (window.lucide) window.lucide.createIcons();
 
-    document.getElementById('register-form').addEventListener('submit', async (e) => {
+    // Rider submit
+    riderForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const role = document.querySelector('input[name="role"]:checked').value;
-      const full_name = document.getElementById('reg-name').value.trim();
-      const phone = document.getElementById('reg-phone').value.trim();
-      const email = document.getElementById('reg-email').value.trim();
-      const password = document.getElementById('reg-password').value;
-      const btn = document.getElementById('btn-submit-reg');
-
-      const vehicle = role === 'driver' ? {
-        category: document.getElementById('reg-vehicle-category').value,
-        make: document.getElementById('reg-vehicle-make').value.trim(),
-        model: document.getElementById('reg-vehicle-model').value.trim(),
-        plate: document.getElementById('reg-vehicle-plate').value.trim().toUpperCase(),
-        color: document.getElementById('reg-vehicle-color').value.trim() || 'Standard'
-      } : null;
+      const full_name = document.getElementById('rider-name').value.trim();
+      const phone = document.getElementById('rider-phone').value.trim();
+      const email = document.getElementById('rider-email').value.trim();
+      const password = document.getElementById('rider-password').value;
+      const btn = document.getElementById('btn-submit-rider');
 
       try {
         btn.disabled = true;
         btn.innerHTML = `<span class="skeleton-text" style="width:90px; height:18px;"></span>`;
-        await window.authService.signUp(email, password, { full_name, phone, role, vehicle });
-
+        await window.authService.signUp(email, password, { full_name, phone, role: 'rider' });
         if (window.whatsappClient && phone) {
           window.whatsappClient.notifyWelcome({ phone, full_name });
         }
       } catch (err) {
-        showToast('error', 'Erreur d\'inscription', err.message || 'Veuillez vérifier vos informations et réessayer.');
+        showToast('error', 'Erreur d\'inscription', err.message || 'Veuillez vérifier vos informations.');
         btn.disabled = false;
-        btn.innerHTML = `<i data-lucide="user-plus"></i> <span id="btn-submit-reg-label">${role === 'driver' ? 'Créer mon compte Chauffeur' : "S'inscrire sur KOURI"}</span>`;
+        btn.innerHTML = `<i data-lucide="user-plus"></i> <span>S'inscrire sur KOURI</span>`;
+        if (window.lucide) window.lucide.createIcons();
+      }
+    });
+
+    // Driver 4-step submit
+    document.getElementById('register-driver-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!validateDriverStep(1) || !validateDriverStep(2) || !validateDriverStep(3)) return;
+
+      const full_name = document.getElementById('drv-name').value.trim();
+      const phone = document.getElementById('drv-phone').value.trim();
+      const nif_cin = document.getElementById('drv-nif').value.trim();
+      const address = document.getElementById('drv-address').value.trim();
+      const email = document.getElementById('drv-email').value.trim();
+      const password = document.getElementById('drv-password').value;
+
+      const vehicle = {
+        category: document.getElementById('drv-category').value,
+        make: document.getElementById('drv-make').value.trim(),
+        model: document.getElementById('drv-model').value.trim(),
+        year: document.getElementById('drv-year').value.trim(),
+        color: document.getElementById('drv-color').value.trim() || 'Standard',
+        plate: document.getElementById('drv-plate').value.trim().toUpperCase(),
+        license_number: document.getElementById('drv-license-num').value.trim().toUpperCase()
+      };
+
+      const btn = document.getElementById('btn-submit-driver');
+      try {
+        btn.disabled = true;
+        btn.innerHTML = `<span class="skeleton-text" style="width:120px; height:18px;"></span>`;
+        await window.authService.signUp(email, password, {
+          full_name,
+          phone,
+          role: 'driver',
+          nif_cin,
+          address,
+          avatar_url: drvAvatarData,
+          vehicle,
+          documents: drvDocs
+        });
+        if (window.whatsappClient && phone) {
+          window.whatsappClient.notifyWelcome({ phone, full_name });
+        }
+      } catch (err) {
+        showToast('error', 'Erreur d\'inscription', err.message || 'Impossible de soumettre votre dossier.');
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="check-circle"></i> <span>Soumettre mon dossier Chauffeur</span>`;
         if (window.lucide) window.lucide.createIcons();
       }
     });

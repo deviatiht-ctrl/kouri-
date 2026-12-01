@@ -44,37 +44,9 @@
         </div>
       </div>
 
-      <div style="display:flex; flex-direction:column; gap:14px;">
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <div style="font-weight:700; font-size:1.05rem;">Aéroport Mais Gâté → Place Saint-Pierre, Pétion-Ville</div>
-              <div style="font-size:0.8rem; color:var(--text-muted);">14 Novembre 2026, 14:15 • Jean-Baptiste Delva • Kouri Classic</div>
-            </div>
-            <div style="text-align:right;">
-              <div style="font-weight:800; font-size:1.15rem; color:var(--success);" data-money-htg="552.5">552.50 HTG</div>
-              <span class="badge badge-success">Payé (Portefeuille)</span>
-            </div>
-          </div>
-          <div style="font-size:0.8rem; color:var(--text-muted); border-top:1px solid var(--border); padding-top:10px; margin-top:8px;">
-            Distance : 8.4 km • Durée : 22 min • Code PIN Client : 582914
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <div style="font-weight:700; font-size:1.05rem;">Delmas 33 → Boulevard 15 Octobre, Tabarre</div>
-              <div style="font-size:0.8rem; color:var(--text-muted);">14 Novembre 2026, 11:20 • Marie Claire • Kouri Classic</div>
-            </div>
-            <div style="text-align:right;">
-              <div style="font-weight:800; font-size:1.15rem; color:var(--success);" data-money-htg="425">425.00 HTG</div>
-              <span class="badge badge-success">Payé (MonCash)</span>
-            </div>
-          </div>
-          <div style="font-size:0.8rem; color:var(--text-muted); border-top:1px solid var(--border); padding-top:10px; margin-top:8px;">
-            Distance : 4.1 km • Durée : 14 min • Code PIN Client : 104822
-          </div>
+      <div id="driver-trips-list" style="display:flex; flex-direction:column; gap:14px;">
+        <div class="card" style="padding:28px; text-align:center; color:var(--text-muted); font-size:0.9rem;">
+          Chargement de votre historique...
         </div>
       </div>
 
@@ -89,5 +61,74 @@
   <script src="/assets/js/components/logo.js"></script>
   <script src="/assets/js/auth.js"></script>
   <script src="/assets/js/navbar.js"></script>
+
+  <script>
+    async function loadDriverTrips() {
+      const container = document.getElementById('driver-trips-list');
+      try {
+        const { user, driver } = await window.authService.getCurrentDriver();
+        if (!user) {
+          window.location.href = '/login.html?redirect=' + encodeURIComponent(window.location.pathname);
+          return;
+        }
+
+        const drvId = driver?.id || user.id;
+        let rides = [];
+        if (window.db && drvId) {
+          try {
+            const { data } = await window.db
+              .from('rides')
+              .select('*')
+              .eq('driver_id', drvId)
+              .order('created_at', { ascending: false })
+              .limit(50);
+            rides = data || [];
+          } catch (e) {}
+        }
+
+        if (rides.length === 0) {
+          container.innerHTML = `
+            <div class="card" style="padding:36px 20px; text-align:center;">
+              <i data-lucide="clock" style="width:36px; height:36px; color:var(--text-muted); margin-bottom:10px;"></i>
+              <div style="font-weight:700; font-size:1.05rem; margin-bottom:6px;">Aucune course enregistrée pour votre compte</div>
+              <div style="font-size:0.875rem; color:var(--text-muted); max-width:420px; margin:0 auto;">
+                Lorsque vous effectuerez des trajets avec votre véhicule, l'historique détaillé s'affichera ici.
+              </div>
+            </div>
+          `;
+        } else {
+          container.innerHTML = rides.map(r => {
+            const net = (Number(r.fare ?? r.estimated_fare ?? 0) * 0.85).toFixed(2);
+            const dt = new Date(r.created_at).toLocaleString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+            const stBadge = r.status === 'completed'
+              ? '<span class="badge badge-success">Terminée</span>'
+              : (r.status === 'cancelled' ? '<span class="badge badge-danger">Annulée</span>' : `<span class="badge badge-primary">${r.status}</span>`);
+            return `
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div style="font-weight:700; font-size:1.05rem;">${r.pickup_address || 'Point de départ'} → ${r.destination_address || 'Destination'}</div>
+                    <div style="font-size:0.8rem; color:var(--text-muted);">${dt} • ${(r.category_id || 'Standard').toUpperCase()}</div>
+                  </div>
+                  <div style="text-align:right;">
+                    <div style="font-weight:800; font-size:1.15rem; color:var(--success);">${net} HTG</div>
+                    ${stBadge}
+                  </div>
+                </div>
+                <div style="font-size:0.8rem; color:var(--text-muted); border-top:1px solid var(--border); padding-top:10px; margin-top:8px;">
+                  Distance : ${r.distance_km || '0'} km • Durée : ${r.duration_min || '0'} min • Paiement : ${r.payment_method || 'Espèces'}
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+        if (window.lucide) window.lucide.createIcons();
+      } catch (err) {
+        console.warn('Driver trips load notice:', err);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadDriverTrips);
+  </script>
 </body>
 </html>

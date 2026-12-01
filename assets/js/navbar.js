@@ -15,14 +15,28 @@ class NavigationBar {
   }
 
   async init() {
-    // 1. Check cached session first for instant flicker-free render
-    const cached = localStorage.getItem('kouri_auth_session');
+    // 1. Check role-scoped cached session first for instant flicker-free render
+    const sessionKey = window.authService?.getSessionStorageKey ? window.authService.getSessionStorageKey() : 'kouri_auth_session';
+    const spaceRole = window.authService?._getSpaceRole ? window.authService._getSpaceRole() : null;
+    let cached = localStorage.getItem(sessionKey);
+    if (!cached && sessionKey !== 'kouri_auth_session') {
+      const shared = localStorage.getItem('kouri_auth_session');
+      if (shared) {
+        try {
+          const parsedShared = JSON.parse(shared);
+          if (!spaceRole || parsedShared.role === spaceRole) {
+            cached = shared;
+          }
+        } catch (e) {}
+      }
+    }
+
     if (cached) {
       try {
         const parsed = JSON.parse(cached);
         if (parsed.full_name && parsed.full_name.includes('Direktè')) {
           parsed.full_name = parsed.full_name.replace('Direktè', 'Directeur');
-          localStorage.setItem('kouri_auth_session', JSON.stringify(parsed));
+          localStorage.setItem(sessionKey, JSON.stringify(parsed));
         }
         this.currentUser = parsed;
         this.currentProfile = parsed;
@@ -53,21 +67,22 @@ class NavigationBar {
       }
     }
 
-    // 3. Listen to Supabase Auth State changes in real time
+    // 3. Listen to Supabase Auth State changes safely through authService
     if (window.db && window.db.auth) {
       try {
-        window.db.auth.onAuthStateChange(async (event, session) => {
-          if (session?.user) {
-            this.currentUser = session.user;
-            this.currentProfile = session.user.user_metadata || { email: session.user.email };
-            this.isAdmin = (await window.authService?.isAdminEmail(session.user.email)) || false;
-          } else if (event === 'SIGNED_OUT') {
-            this.currentUser = null;
-            this.currentProfile = null;
-            this.isAdmin = false;
-            localStorage.removeItem('kouri_auth_session');
+        window.db.auth.onAuthStateChange(async (event) => {
+          if (event === 'SIGNED_OUT') {
+            if (window.authService) {
+              await this.refresh();
+            } else {
+              this.currentUser = null;
+              this.currentProfile = null;
+              this.isAdmin = false;
+              this.renderAll();
+            }
+            return;
           }
-          this.renderAll();
+          await this.refresh();
         });
       } catch (e) {}
     }
@@ -163,15 +178,15 @@ class NavigationBar {
         </a>
         <a href="/pages/driver/earnings.html" class="drawer-link ${currentPath.includes('/driver/earnings') ? 'active' : ''}">
           <span class="drawer-link-left"><i data-lucide="trending-up"></i> <span>Revenus & Retraits</span></span>
-          <span class="badge badge-success" style="font-size:10px;">12,400 G</span>
+          <i data-lucide="chevron-right" style="width:14px; height:14px; color:var(--text-muted);"></i>
         </a>
         <a href="/pages/driver/subscribers.html" class="drawer-link ${currentPath.includes('/driver/subscribers') ? 'active' : ''}">
           <span class="drawer-link-left"><i data-lucide="users"></i> <span>Abonnés Dédiés</span></span>
-          <span class="badge badge-primary" style="font-size:10px;">2 Actifs</span>
+          <i data-lucide="chevron-right" style="width:14px; height:14px; color:var(--text-muted);"></i>
         </a>
         <a href="/pages/driver/ratings.html" class="drawer-link ${currentPath.includes('/driver/ratings') ? 'active' : ''}">
           <span class="drawer-link-left"><i data-lucide="star"></i> <span>Avis & Évaluations</span></span>
-          <span class="badge badge-accent" style="font-size:10px;">4.92 ★</span>
+          <i data-lucide="chevron-right" style="width:14px; height:14px; color:var(--text-muted);"></i>
         </a>
         <a href="/pages/driver/trips.html" class="drawer-link ${currentPath.includes('/driver/trips') ? 'active' : ''}">
           <span class="drawer-link-left"><i data-lucide="clock"></i> <span>Historique des courses</span></span>
@@ -179,7 +194,7 @@ class NavigationBar {
         </a>
         <a href="/pages/driver/documents.html" class="drawer-link ${currentPath.includes('/driver/documents') ? 'active' : ''}">
           <span class="drawer-link-left"><i data-lucide="file-check"></i> <span>Documents Légaux</span></span>
-          <span class="badge badge-success" style="font-size:10px;">Vérifié</span>
+          <i data-lucide="chevron-right" style="width:14px; height:14px; color:var(--text-muted);"></i>
         </a>
         <a href="/pages/driver/account.html" class="drawer-link ${currentPath.includes('/driver/account') ? 'active' : ''}">
           <span class="drawer-link-left"><i data-lucide="user"></i> <span>Mon Compte & Profil</span></span>
@@ -289,10 +304,9 @@ class NavigationBar {
             <div>
               <div style="font-weight:700; font-size:1rem; color:var(--ink); line-height:1.2;">${displayName}</div>
               <div style="display:flex; align-items:center; gap:6px; margin-top:3px;">
-                <span class="badge ${isDriverPortal ? 'badge-success' : 'badge-primary'}" style="font-size:10px; padding:2px 6px;">
-                  ${isDriverPortal ? 'Chauffeur Vérifié' : 'Passager KOURI'}
+                <span class="badge ${isDriverPortal ? 'badge-accent' : 'badge-primary'}" style="font-size:10px; padding:2px 6px;">
+                  ${isDriverPortal ? 'Espace Chauffeur' : 'Passager KOURI'}
                 </span>
-                ${isDriverPortal ? '<span style="font-size:0.75rem; font-weight:700; color:var(--warning);">4.92 ★</span>' : ''}
               </div>
             </div>
           </div>

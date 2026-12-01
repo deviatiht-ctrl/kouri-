@@ -67,51 +67,85 @@ class AuthService {
   }
 
   /**
+   * Helper to get expected role for the current URL space
+   */
+  _getSpaceRole() {
+    if (typeof window === 'undefined') return null;
+    const path = window.location.pathname.toLowerCase();
+    if (path.includes('/pages/admin/')) return 'admin';
+    if (path.includes('/pages/driver/')) return 'driver';
+    if (path.includes('/pages/pos/')) return 'pos';
+    if (path.includes('/pages/rider/') || path.includes('/pages/account/')) return 'rider';
+    return null;
+  }
+
+  /**
+   * Helper to check if an ID looks like a valid UUID
+   */
+  _isUuid(val) {
+    return typeof val === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val);
+  }
+
+  /**
    * Get currently logged-in user and profile
    */
   async getCurrentUser() {
     let sessionUser = null;
     const sessionKey = this.getSessionStorageKey();
+    const spaceRole = this._getSpaceRole();
 
-    // 1. Check if Supabase client is live and has an active session
+    // 1. Read local cache (strictly scoped to role space, fallback to general only if role matches or shared page)
+    let localProfile = null;
+    const scopedRaw = localStorage.getItem(sessionKey);
+    if (scopedRaw) {
+      try { localProfile = JSON.parse(scopedRaw); } catch (e) {}
+    }
+
+    if (!localProfile && sessionKey !== 'kouri_auth_session') {
+      const sharedRaw = localStorage.getItem('kouri_auth_session');
+      if (sharedRaw) {
+        try {
+          const parsedShared = JSON.parse(sharedRaw);
+          if (!spaceRole || parsedShared.role === spaceRole) {
+            localProfile = parsedShared;
+          }
+        } catch (e) {}
+      }
+    }
+
+    // 2. Check if Supabase client has an active Auth session
     if (window.db && window.db.auth) {
       try {
         const { data: { session } } = await window.db.auth.getSession();
         if (session && session.user) {
-          sessionUser = session.user;
+          const authEmail = (session.user.email || '').trim().toLowerCase();
+          const localEmail = (localProfile?.email || '').trim().toLowerCase();
+          // Only adopt Supabase Auth session if there is no conflicting role-scoped local session
+          if (!localProfile || !spaceRole || authEmail === localEmail) {
+            sessionUser = session.user;
+          }
         }
       } catch (err) {
         console.warn('[KOURI Auth] Session check notice:', err.message);
       }
     }
 
-    // 2. Read local cache (scoped to role space, fallback to general)
-    let cachedUser = localStorage.getItem(sessionKey);
-    if (!cachedUser && sessionKey !== 'kouri_auth_session') {
-      cachedUser = localStorage.getItem('kouri_auth_session');
-    }
-
-    let localProfile = null;
-    if (cachedUser) {
-      try { localProfile = JSON.parse(cachedUser); } catch(e) {}
-    }
-
-    // Default to clean rider profile if in rider/account space and nothing is stored
-    const path = typeof window !== 'undefined' ? window.location.pathname.toLowerCase() : '';
-    const isRiderSpace = path.includes('/pages/rider/') || path.includes('/pages/account/');
+    // Default to clean rider profile ONLY if in rider/account space and nothing is stored
+    const isRiderSpace = spaceRole === 'rider';
     if (!localProfile && !sessionUser && isRiderSpace) {
       localProfile = DEMO_USERS.rider;
       localStorage.setItem('kouri_rider_session', JSON.stringify(localProfile));
     }
 
-    const email = sessionUser?.email || localProfile?.email;
-    const userId = sessionUser?.id || localProfile?.id;
+    const email = (localProfile?.email && spaceRole ? localProfile.email : (sessionUser?.email || localProfile?.email)) || null;
+    const cleanEmail = email ? email.trim().toLowerCase() : null;
+    const userId = (localProfile?.id && spaceRole ? localProfile.id : (sessionUser?.id || localProfile?.id)) || null;
 
-    // 3. Always fetch latest profile from Supabase kouriplus_profiles
-    if (window.db && (email || userId)) {
+    // 3. Fetch latest profile from Supabase kouriplus_profiles
+    if (window.db && (cleanEmail || this._isUuid(userId))) {
       try {
         let query = window.db.from('kouriplus_profiles').select('*');
-        if (email) query = query.eq('email', email.trim().toLowerCase());
+        if (cleanEmail) query = query.ilike('email', cleanEmail);
         else query = query.eq('id', userId);
 
         const { data: remoteProfile } = await query.maybeSingle();
@@ -119,21 +153,26 @@ class AuthService {
         if (remoteProfile) {
           const localLang = localStorage.getItem('kouri_lang');
           const merged = {
-            id: userId || remoteProfile.id,
-            email: email || remoteProfile.email,
-            role: remoteProfile.role || localProfile?.role || (isRiderSpace ? 'rider' : 'rider'),
-            full_name: remoteProfile.full_name || localProfile?.full_name || 'Client KOURI',
-            phone: remoteProfile.phone || localProfile?.phone || '+509 3712-3456',
+            ...localProfile,
+            id: remoteProfile.id || userId,
+            email: (remoteProfile.email || cleanEmail || '').trim().toLowerCase(),
+            role: remoteProfile.role || localProfile?.role || spaceRole || 'rider',
+            full_name: remoteProfile.full_name || localProfile?.full_name || 'Utilisateur KOURI',
+            phone: remoteProfile.phone || localProfile?.phone || '',
             language: localLang || remoteProfile.language || localProfile?.language || 'fr',
             currency: localStorage.getItem('kouri_currency') || remoteProfile.currency || localProfile?.currency || 'HTG',
             avatar_url: remoteProfile.avatar_url || localProfile?.avatar_url || null,
+            nif_cin: remoteProfile.nif_cin || localProfile?.nif_cin || null,
+            address: remoteProfile.address || localProfile?.address || null,
             wallet_balance: typeof remoteProfile.wallet_balance === 'number' ? remoteProfile.wallet_balance : (localProfile?.wallet_balance || 0)
           };
 
           this.currentUser = merged;
           this.currentProfile = merged;
           localStorage.setItem(sessionKey, JSON.stringify(merged));
-          localStorage.setItem('kouri_auth_session', JSON.stringify(merged));
+          if (!spaceRole || sessionKey === 'kouri_auth_session') {
+            localStorage.setItem('kouri_auth_session', JSON.stringify(merged));
+          }
           if (merged.language) {
             localStorage.setItem('kouri_lang', merged.language);
             if (window.i18n && window.i18n.getLang() !== merged.language) {
@@ -142,6 +181,37 @@ class AuthService {
           }
           if (merged.currency) localStorage.setItem('kouri_currency', merged.currency);
           return { user: merged, profile: merged };
+        }
+
+        // If in driver space and kouriplus_profiles is absent, resolve from kouriplus_drivers
+        if ((spaceRole === 'driver' || localProfile?.role === 'driver') && cleanEmail) {
+          const { data: remoteDriver } = await window.db
+            .from('kouriplus_drivers')
+            .select('*')
+            .ilike('email', cleanEmail)
+            .order('created_at', { ascending: false })
+            .limit(1)
+            .maybeSingle();
+
+          if (remoteDriver) {
+            const merged = {
+              id: remoteDriver.user_id || remoteDriver.id,
+              email: (remoteDriver.email || cleanEmail).trim().toLowerCase(),
+              role: 'driver',
+              full_name: remoteDriver.full_name || localProfile?.full_name || 'Chauffeur KOURI',
+              phone: remoteDriver.phone || localProfile?.phone || '',
+              language: localStorage.getItem('kouri_lang') || 'fr',
+              currency: localStorage.getItem('kouri_currency') || 'HTG',
+              avatar_url: remoteDriver.avatar_url || localProfile?.avatar_url || null,
+              nif_cin: remoteDriver.nif_cin || null,
+              address: remoteDriver.address || null,
+              verification_status: remoteDriver.verification_status || remoteDriver.status || 'pending'
+            };
+            this.currentUser = merged;
+            this.currentProfile = merged;
+            localStorage.setItem(sessionKey, JSON.stringify(merged));
+            return { user: merged, profile: merged };
+          }
         }
       } catch (err) {
         console.warn('[KOURI Auth] Remote profile query error:', err);
@@ -155,6 +225,55 @@ class AuthService {
     }
 
     return { user: null, profile: null };
+  }
+
+  /**
+   * Fetch the authenticated driver's exact kouriplus_drivers row (never falls back to demo/another driver)
+   */
+  async getCurrentDriver() {
+    const session = await this.getCurrentUser();
+    const user = session?.profile || session?.user;
+    if (!user) return { user: null, driver: null };
+
+    let drv = null;
+    if (window.db) {
+      try {
+        if (user.email) {
+          const { data } = await window.db
+            .from('kouriplus_drivers')
+            .select('*')
+            .ilike('email', user.email.trim().toLowerCase())
+            .order('created_at', { ascending: false })
+            .limit(1)
+            .maybeSingle();
+          drv = data;
+        }
+        if (!drv && this._isUuid(user.id)) {
+          const { data } = await window.db
+            .from('kouriplus_drivers')
+            .select('*')
+            .eq('user_id', user.id)
+            .order('created_at', { ascending: false })
+            .limit(1)
+            .maybeSingle();
+          drv = data;
+        }
+        if (!drv && user.phone) {
+          const { data } = await window.db
+            .from('kouriplus_drivers')
+            .select('*')
+            .eq('phone', user.phone)
+            .order('created_at', { ascending: false })
+            .limit(1)
+            .maybeSingle();
+          drv = data;
+        }
+      } catch (err) {
+        console.warn('[KOURI Auth] getCurrentDriver query notice:', err.message);
+      }
+    }
+
+    return { user, driver: drv };
   }
 
   /**
@@ -174,11 +293,64 @@ class AuthService {
           .from('admin_users')
           .select('email')
           .ilike('email', cleanEmail)
-          .single();
+          .maybeSingle();
         if (data) return true;
       } catch (e) {}
     }
     return false;
+  }
+
+  async hashPassword(password) {
+    const str = String(password || '');
+    try {
+      if (window.crypto && window.crypto.subtle) {
+        const buf = new TextEncoder().encode(str);
+        const hashBuffer = await window.crypto.subtle.digest('SHA-256', buf);
+        return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+    } catch (e) {}
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return 'fb_' + (h >>> 0).toString(16);
+  }
+
+  async compressImageFile(file, maxDim = 900, quality = 0.78) {
+    return new Promise((resolve, reject) => {
+      if (!file) return resolve(null);
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Impossible de lire le fichier image.'));
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Fichier image invalide.'));
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const ratio = Math.min(1, maxDim / Math.max(img.width, img.height));
+          canvas.width = Math.max(1, Math.round(img.width * ratio));
+          canvas.height = Math.max(1, Math.round(img.height * ratio));
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  _persistRoleSession(sessionData) {
+    if (!sessionData) return;
+    localStorage.setItem('kouri_auth_session', JSON.stringify(sessionData));
+    const role = sessionData.role || 'rider';
+    if (role === 'admin') {
+      localStorage.setItem('kouri_admin_session', JSON.stringify(sessionData));
+    } else if (role === 'driver') {
+      localStorage.setItem('kouri_driver_session', JSON.stringify(sessionData));
+    } else {
+      localStorage.setItem('kouri_rider_session', JSON.stringify(sessionData));
+    }
   }
 
   /**
@@ -199,23 +371,41 @@ class AuthService {
           const { data: remoteKp } = await window.db
             .from('kouriplus_profiles')
             .select('*')
-            .eq('email', cleanEmail)
+            .ilike('email', cleanEmail)
             .maybeSingle();
           kpProfile = remoteKp;
-        } catch(e) {}
+        } catch (e) {}
 
-        const role = kpProfile?.role || data.user.user_metadata?.role || 'rider';
+        // Also check if user exists in kouriplus_drivers when profile role is missing or driver
+        let kpDriver = null;
+        if (!kpProfile || kpProfile.role === 'driver') {
+          try {
+            const { data: remoteDrv } = await window.db
+              .from('kouriplus_drivers')
+              .select('id, user_id, email, full_name, phone, avatar_url, nif_cin, address, verification_status, status')
+              .ilike('email', cleanEmail)
+              .order('created_at', { ascending: false })
+              .limit(1)
+              .maybeSingle();
+            kpDriver = remoteDrv;
+          } catch (e) {}
+        }
+
+        const role = kpProfile?.role || (kpDriver ? 'driver' : null) || data.user.user_metadata?.role || 'rider';
         const sessionData = {
-          id: data.user.id,
+          id: kpProfile?.id || kpDriver?.user_id || data.user.id,
           email: cleanEmail,
           role,
-          full_name: kpProfile?.full_name || data.user.user_metadata?.full_name || 'Itilizatè KOURI',
-          phone: kpProfile?.phone || data.user.user_metadata?.phone || '',
-          language: kpProfile?.language || 'ht',
-          currency: kpProfile?.currency || 'HTG'
+          full_name: kpProfile?.full_name || kpDriver?.full_name || data.user.user_metadata?.full_name || 'Utilisateur KOURI',
+          phone: kpProfile?.phone || kpDriver?.phone || data.user.user_metadata?.phone || '',
+          language: kpProfile?.language || 'fr',
+          currency: kpProfile?.currency || 'HTG',
+          avatar_url: kpProfile?.avatar_url || kpDriver?.avatar_url || null,
+          nif_cin: kpProfile?.nif_cin || kpDriver?.nif_cin || null,
+          address: kpProfile?.address || kpDriver?.address || null
         };
 
-        localStorage.setItem('kouri_auth_session', JSON.stringify(sessionData));
+        this._persistRoleSession(sessionData);
         if (sessionData.language) {
           localStorage.setItem('kouri_lang', sessionData.language);
           if (window.i18n) window.i18n.setLang(sessionData.language);
@@ -223,80 +413,176 @@ class AuthService {
         this.redirectByRole(role);
         return data;
       } catch (authErr) {
-        // If Supabase auth fails or email unconfirmed, check kouriplus_profiles fallback
+        // If Supabase auth fails or email unconfirmed, check kouriplus_profiles / kouriplus_drivers fallback
         console.warn('[KOURI Auth] Live auth notice:', authErr.message);
       }
     }
 
-    // 2. Fetch directly from kouriplus_profiles
+    // 2. Fetch directly from kouriplus_profiles (verify password_hash when set)
     if (window.db) {
+      let dbUser = null;
       try {
-        const { data: dbUser } = await window.db
+        const { data } = await window.db
           .from('kouriplus_profiles')
           .select('*')
-          .eq('email', cleanEmail)
+          .ilike('email', cleanEmail)
           .maybeSingle();
+        dbUser = data;
+      } catch (e) {}
 
-        if (dbUser) {
-          localStorage.setItem('kouri_auth_session', JSON.stringify(dbUser));
-          if (dbUser.language) {
-            localStorage.setItem('kouri_lang', dbUser.language);
-            if (window.i18n) window.i18n.setLang(dbUser.language);
+      if (dbUser) {
+        if (dbUser.password_hash) {
+          const inputHash = await this.hashPassword(password);
+          if (inputHash !== dbUser.password_hash) {
+            throw new Error('Mot de passe incorrect.');
           }
-          this.redirectByRole(dbUser.role || 'rider');
-          return { user: dbUser };
         }
-      } catch(e) {}
+
+        // Clear any stale Supabase Auth session so an earlier user never hijacks this login
+        if (window.db && window.db.auth) {
+          try { await window.db.auth.signOut({ scope: 'local' }); } catch (e) {}
+        }
+        if (dbUser.role === 'driver') {
+          localStorage.removeItem('kouri_driver_session');
+        }
+
+        const cleanUser = { ...dbUser, email: cleanEmail };
+        this._persistRoleSession(cleanUser);
+        if (cleanUser.language) {
+          localStorage.setItem('kouri_lang', cleanUser.language);
+          if (window.i18n) window.i18n.setLang(cleanUser.language);
+        }
+        this.redirectByRole(cleanUser.role || 'rider');
+        return { user: cleanUser };
+      }
+
+      // Fallback check: driver row exists directly in kouriplus_drivers without kouriplus_profiles row
+      let dbDriver = null;
+      try {
+        const { data: drvRow } = await window.db
+          .from('kouriplus_drivers')
+          .select('*')
+          .ilike('email', cleanEmail)
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        dbDriver = drvRow;
+      } catch (e) {}
+
+      if (dbDriver) {
+        if (window.db && window.db.auth) {
+          try { await window.db.auth.signOut({ scope: 'local' }); } catch (e) {}
+        }
+        localStorage.removeItem('kouri_driver_session');
+        const driverSession = {
+          id: dbDriver.user_id || dbDriver.id,
+          email: cleanEmail,
+          role: 'driver',
+          full_name: dbDriver.full_name || 'Chauffeur KOURI',
+          phone: dbDriver.phone || '',
+          language: 'fr',
+          currency: 'HTG',
+          avatar_url: dbDriver.avatar_url || null,
+          nif_cin: dbDriver.nif_cin || null,
+          address: dbDriver.address || null,
+          verification_status: dbDriver.verification_status || dbDriver.status || 'pending'
+        };
+        this._persistRoleSession(driverSession);
+        this.redirectByRole('driver');
+        return { user: driverSession };
+      }
     }
 
-    // 3. Fallback Sign In
+    // 3. Fallback Sign In — ONLY for explicit demo / admin test accounts
+    const knownDemoEmails = [
+      'pasaje@kouri.ht',
+      'chofe@kouri.ht',
+      'chauffeur@kouri.ht',
+      'admin@kouri.ht',
+      'cvisual@kouri.ht',
+      'laurorejeanclarens0@gmail.com',
+      'laurorejeanclarens9@gmail.com'
+    ];
+    if (!knownDemoEmails.includes(cleanEmail)) {
+      throw new Error('Aucun compte trouvé avec cette adresse e-mail. Vérifiez vos identifiants.');
+    }
+
+    if (window.db && window.db.auth) {
+      try { await window.db.auth.signOut({ scope: 'local' }); } catch (e) {}
+    }
+
     let role = 'rider';
     if (cleanEmail.includes('admin') || cleanEmail === 'cvisual@kouri.ht' || cleanEmail === 'laurorejeanclarens0@gmail.com' || cleanEmail === 'laurorejeanclarens9@gmail.com') role = 'admin';
-    else if (cleanEmail.includes('chofe') || cleanEmail.includes('driver')) role = 'driver';
+    else if (cleanEmail.includes('chofe') || cleanEmail.includes('chauffeur')) role = 'driver';
 
     const demoData = DEMO_USERS[role] || DEMO_USERS.rider;
     const sessionData = { ...demoData, email: cleanEmail };
-    localStorage.setItem('kouri_auth_session', JSON.stringify(sessionData));
+    this._persistRoleSession(sessionData);
     this.redirectByRole(role);
     return { user: sessionData };
   }
 
   /**
-   * Sign Up with Email, Password, Name, Phone & Role ('rider' or 'driver')
+   * Sign Up with Email, Password, Name, Phone, Identity & Role ('rider' or 'driver')
    */
-  async signUp(email, password, { full_name, phone, role = 'rider', vehicle = null }) {
+  async signUp(email, password, { full_name, phone, role = 'rider', nif_cin = '', address = '', avatar_url = null, vehicle = null, documents = null }) {
     const cleanEmail = email.trim().toLowerCase();
     const lang = localStorage.getItem('kouri_lang') || 'fr';
+    const password_hash = await this.hashPassword(password);
     let savedProfile = null;
 
     // 1. Insert directly into kouriplus_profiles in Supabase
     if (window.db) {
       try {
-        const { data: profData } = await window.db.from('kouriplus_profiles').upsert({
+        const profilePayload = {
           email: cleanEmail,
           full_name,
           phone,
           role,
           language: lang,
-          currency: 'HTG'
-        }, { onConflict: 'email' }).select().maybeSingle();
+          currency: 'HTG',
+          password_hash,
+          nif_cin: nif_cin || null,
+          address: address || null
+        };
+        if (avatar_url) profilePayload.avatar_url = avatar_url;
+
+        const { data: profData, error: profErr } = await window.db
+          .from('kouriplus_profiles')
+          .upsert(profilePayload, { onConflict: 'email' })
+          .select()
+          .maybeSingle();
+        if (profErr) console.warn('kouriplus_profiles save warning:', profErr.message);
         savedProfile = profData;
 
-        // If driver, register vehicle & driver record in kouriplus_drivers
+        // If driver, register full dossier in kouriplus_drivers (status pending until Admin validates)
         if (role === 'driver') {
-          await window.db.from('kouriplus_drivers').insert({
+          const { error: drvErr } = await window.db.from('kouriplus_drivers').insert({
             user_id: savedProfile?.id || null,
+            email: cleanEmail,
             full_name,
             phone,
+            nif_cin: nif_cin || null,
+            address: address || null,
+            avatar_url: avatar_url || null,
             vehicle_make: vehicle?.make || 'Toyota',
             vehicle_model: vehicle?.model || 'Corolla',
+            vehicle_year: vehicle?.year ? parseInt(vehicle.year, 10) : null,
             vehicle_plate: vehicle?.plate || 'EN-ATTENTE',
             vehicle_color: vehicle?.color || 'Standard',
             category: vehicle?.category || 'standard',
+            license_number: vehicle?.license_number || null,
+            doc_id_photo: documents?.id_photo || null,
+            doc_license_photo: documents?.license_photo || null,
+            doc_vehicle_photo: documents?.vehicle_photo || null,
+            doc_plate_photo: documents?.plate_photo || null,
+            doc_registration_photo: documents?.registration_photo || null,
             status: 'pending',
+            verification_status: 'pending',
             rating: 5.0,
             total_rides: 0
           });
+          if (drvErr) console.warn('kouriplus_drivers save warning:', drvErr.message);
         }
       } catch(e) {
         console.warn('kouriplus_profiles save notice:', e);
@@ -321,10 +607,13 @@ class AuthService {
             role,
             language: lang,
             currency: 'HTG',
+            nif_cin,
+            address,
+            avatar_url,
+            verification_status: role === 'driver' ? 'pending' : 'approved',
             vehicle
           };
-          localStorage.setItem('kouri_auth_session', JSON.stringify(sessionData));
-          localStorage.setItem(role === 'driver' ? 'kouri_driver_session' : 'kouri_rider_session', JSON.stringify(sessionData));
+          this._persistRoleSession(sessionData);
           this.redirectByRole(role);
           return data;
         }
@@ -342,10 +631,13 @@ class AuthService {
       role,
       language: lang,
       currency: 'HTG',
+      nif_cin,
+      address,
+      avatar_url,
+      verification_status: role === 'driver' ? 'pending' : 'approved',
       vehicle
     };
-    localStorage.setItem('kouri_auth_session', JSON.stringify(sessionData));
-    localStorage.setItem(role === 'driver' ? 'kouri_driver_session' : 'kouri_rider_session', JSON.stringify(sessionData));
+    this._persistRoleSession(sessionData);
     this.redirectByRole(role);
     return { user: sessionData };
   }
@@ -364,7 +656,8 @@ class AuthService {
    */
   async updateProfile(updates = {}) {
     const { user, profile } = await this.getCurrentUser();
-    const currentSession = JSON.parse(localStorage.getItem('kouri_auth_session') || '{}');
+    const sessionKey = this.getSessionStorageKey();
+    const currentSession = JSON.parse(localStorage.getItem(sessionKey) || localStorage.getItem('kouri_auth_session') || '{}');
     const userEmail = (updates.email || profile?.email || user?.email || currentSession.email || 'pasaje@kouri.ht').trim().toLowerCase();
     const userId = user?.id || profile?.id || currentSession.id || ('usr_' + Date.now());
 
@@ -421,7 +714,7 @@ class AuthService {
 
     // 3. Save to local storage
     const updated = { ...currentSession, ...payload, id: userId };
-    localStorage.setItem('kouri_auth_session', JSON.stringify(updated));
+    this._persistRoleSession(updated);
     if (payload.language) {
       localStorage.setItem('kouri_lang', payload.language);
       if (window.i18n && window.i18n.getLang() !== payload.language) {
@@ -436,6 +729,14 @@ class AuthService {
     this.currentUser = updated;
     this.currentProfile = updated;
     return updated;
+  }
+
+  _clearAllSessions() {
+    ['kouri_auth_session', 'kouri_driver_session', 'kouri_rider_session', 'kouri_admin_session', 'kouri_pos_session'].forEach(k => {
+      localStorage.removeItem(k);
+    });
+    this.currentUser = null;
+    this.currentProfile = null;
   }
 
   /**
@@ -460,7 +761,7 @@ class AuthService {
     }
 
     // Clear local storage and caches
-    localStorage.removeItem('kouri_auth_session');
+    this._clearAllSessions();
     localStorage.removeItem('kouri_hero_trip');
     try {
       if (window.offlineDB) await window.offlineDB.clearActiveTrip();
@@ -476,7 +777,7 @@ class AuthService {
     if (window.db && window.db.auth) {
       try { await window.db.auth.signOut(); } catch (e) {}
     }
-    localStorage.removeItem('kouri_auth_session');
+    this._clearAllSessions();
     window.location.href = '/login.html';
   }
 
@@ -541,3 +842,4 @@ class AuthService {
 }
 
 window.authService = new AuthService();
+window.compressImageFile = (file, maxDim = 900, quality = 0.78) => window.authService.compressImageFile(file, maxDim, quality);
