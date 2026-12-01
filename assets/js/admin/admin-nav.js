@@ -25,7 +25,7 @@ const ADMIN_PAGES = [
     { label: 'Points de Vente (POS)', href: '/pages/admin/pos.html', icon: 'store' },
     { label: 'Validasyon Peman', href: '/pages/admin/payments.html', icon: 'credit-card' },
     { label: 'Konfigirasyon Pri', href: '/pages/admin/pricing.html', icon: 'calculator' },
-    { label: 'Zòn & Pri Fiks', href: '/pages/admin/zones.html', icon: 'map-pin' },
+    { label: 'Zones & Tarifs', href: '/pages/admin/zones.html', icon: 'map-pin' },
     { label: 'Kòd Promo', href: '/pages/admin/promotions.html', icon: 'ticket' }
   ]},
   { group: 'Sistèm', items: [

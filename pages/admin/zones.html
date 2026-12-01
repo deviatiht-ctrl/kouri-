@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="ht">
+<html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
-  <meta name="admin-page-title" content="Zòn & Pri Fiks Matris">
-  <title>Zòn yo — KOURI Admin</title>
+  <meta name="admin-page-title" content="Zones & Matrice Tarifs Fixes">
+  <title>Zones & Tarifs — KOURI Admin</title>
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
@@ -16,14 +16,13 @@
   <meta name="theme-color" content="#0B0F1A">
   <link rel="manifest" href="/manifest.json">
 
-  
-  
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800" rel="stylesheet">
 
-  <link href="https://unpkg.com/maplibre-gl@4.1.2/dist/maplibre-gl.css" rel="stylesheet" />
-  <script src="https://unpkg.com/maplibre-gl@4.1.2/dist/maplibre-gl.js"></script>
+  <!-- Leaflet 1.9.4 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 
   <link rel="stylesheet" href="/assets/css/variables.css">
   <link rel="stylesheet" href="/assets/css/main.css">
@@ -31,6 +30,77 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    .zone-vertex-handle {
+      width: 14px !important;
+      height: 14px !important;
+      margin-left: -7px !important;
+      margin-top: -7px !important;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 3px solid #2563EB;
+      box-shadow: 0 2px 6px rgba(11, 15, 26, 0.35);
+      cursor: move;
+    }
+    .zone-draw-toolbar {
+      display: none;
+      padding: 12px 16px;
+      background: #EFF6FF;
+      border-bottom: 1px solid #BFDBFE;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .zone-draw-toolbar.active {
+      display: flex;
+    }
+    #zones-map.drawing-cursor {
+      cursor: crosshair !important;
+    }
+    .zone-editor-card {
+      display: none;
+      margin-bottom: 28px;
+      border: 1.5px solid var(--accent);
+      background: #FFFFFF;
+    }
+    .zone-editor-card.active {
+      display: block;
+    }
+    .zone-modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: rgba(11, 15, 26, 0.52);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .zone-modal-overlay.active {
+      display: flex;
+    }
+    .zone-modal-card {
+      width: 100%;
+      max-width: 500px;
+      background: #FFFFFF;
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+      padding: 24px;
+      max-height: 92dvh;
+      overflow-y: auto;
+    }
+    .zone-legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+  </style>
 </head>
 <body>
 
@@ -41,78 +111,127 @@
       <header class="admin-header" id="admin-header"></header>
 
       <div class="admin-body">
-        
+
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:12px;">
           <div>
-            <h2 style="font-size:1.5rem; margin-bottom:4px;">Zòn Jeyografik & Matris Pri Fiks</h2>
-            <p style="font-size:0.875rem;">Trase poligon zòn sou kat la, defini zòn ayewopò oswa espesyal, epi fikse tarif zòn-a-zòn.</p>
+            <h2 style="font-size:1.5rem; margin-bottom:4px;">Zones Géographiques & Matrice de Tarifs Fixes</h2>
+            <p style="font-size:0.875rem; color:var(--text-muted);">Tracez les polygones des zones sur la carte, gérez leur statut et configurez les tarifs fixes entre zones.</p>
           </div>
-          <button type="button" class="btn btn-primary btn-md btn-pill" id="btn-draw-zone">
-            <i data-lucide="edit-3"></i> Trase Nouvo Zòn
-          </button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-md btn-pill" id="btn-refresh-zones">
+              <i data-lucide="refresh-cw"></i> Actualiser
+            </button>
+            <button type="button" class="btn btn-primary btn-md btn-pill" id="btn-draw-zone">
+              <i data-lucide="plus-circle"></i> Nouvelle Zone
+            </button>
+          </div>
         </div>
 
-        <!-- Zones Map Preview -->
-        <div class="card" style="padding:0; overflow:hidden; margin-bottom:28px;">
-          <div style="padding:16px 20px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
-            <h3 class="card-title">Vizyalizasyon Poligon Zòn yo</h3>
-            <span class="badge badge-accent">5 Zòn Aktif</span>
+        <!-- Zones Map Preview & Interactive Polygon Canvas -->
+        <div class="card" style="padding:0; overflow:hidden; margin-bottom:24px;">
+          <div style="padding:14px 20px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+              <h3 class="card-title" style="margin:0;">Carte Interactive des Zones</h3>
+              <div style="display:flex; align-items:center; gap:10px; font-size:0.75rem; color:var(--text-muted); flex-wrap:wrap;">
+                <span><span class="zone-legend-dot" style="background:#059669;"></span>Standard</span>
+                <span><span class="zone-legend-dot" style="background:#2563EB;"></span>Aéroport</span>
+                <span><span class="zone-legend-dot" style="background:#7C3AED;"></span>Spéciale</span>
+                <span><span class="zone-legend-dot" style="background:#DC2626;"></span>Restreinte</span>
+              </div>
+            </div>
+            <span class="badge badge-accent" id="zones-count-badge">Chargement...</span>
           </div>
-          <div id="zones-map" style="width:100%; height:360px;"></div>
+
+          <!-- Drawing Toolbar (Visible only when creating/editing a polygon) -->
+          <div class="zone-draw-toolbar" id="zone-draw-toolbar">
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <span class="badge badge-primary" id="draw-mode-badge">Mode Édition Polyligne</span>
+              <span style="font-size:0.82rem; font-weight:600; color:#1E3A8A;">
+                <span id="draw-vertex-count">0</span> sommet(s) • Cliquez sur la carte ou glissez les points bleus
+              </span>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" id="btn-quick-center" style="background:#FFFFFF;">
+                <i data-lucide="square"></i> Zone rapide au centre
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-undo-vertex" style="background:#FFFFFF;">
+                <i data-lucide="undo-2"></i> Annuler dernier point
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-clear-vertices" style="background:#FFFFFF; color:var(--danger);">
+                <i data-lucide="trash-2"></i> Effacer tracé
+              </button>
+            </div>
+          </div>
+
+          <div id="zones-map" style="width:100%; height:400px;"></div>
+        </div>
+
+        <!-- Inline Zone Create / Edit Form Card (Right below the map so admin can click the map simultaneously) -->
+        <div class="card zone-editor-card" id="zone-editor-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+            <div>
+              <h3 class="card-title" id="zone-editor-title" style="margin-bottom:2px;">Créer une Nouvelle Zone</h3>
+              <p style="font-size:0.8rem; color:var(--text-muted); margin:0;">Renseignez les informations de la zone et placez au moins 3 sommets sur la carte ci-dessus.</p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-cancel-zone-edit" title="Fermer">
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+
+          <form id="form-zone">
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:14px; margin-bottom:14px;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="zone-name">Nom de la zone *</label>
+                <input type="text" id="zone-name" class="form-input" placeholder="Ex : Carrefour Centre" required>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="zone-code">Code unique *</label>
+                <input type="text" id="zone-code" class="form-input" placeholder="Ex : ZONE_CARREFOUR" style="text-transform:uppercase;" required>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="zone-type">Type de zone *</label>
+                <select id="zone-type" class="form-select">
+                  <option value="standard">Standard</option>
+                  <option value="airport">Aéroport</option>
+                  <option value="special">Spéciale</option>
+                  <option value="restricted">Restreinte</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0; display:flex; align-items:flex-end;">
+                <label style="display:flex; align-items:center; gap:8px; padding:10px 12px; background:var(--surface-alt); border:1px solid var(--border); border-radius:var(--radius-md); width:100%; cursor:pointer; font-size:0.875rem; font-weight:600;">
+                  <input type="checkbox" id="zone-active" checked style="width:16px; height:16px;">
+                  Zone active
+                </label>
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; gap:10px; padding-top:12px; border-top:1px solid var(--border);">
+              <button type="button" class="btn btn-outline btn-md" id="btn-cancel-zone-footer">Annuler</button>
+              <button type="submit" class="btn btn-primary btn-md" id="btn-save-zone">
+                <i data-lucide="save"></i> Enregistrer la Zone
+              </button>
+            </div>
+          </form>
         </div>
 
         <!-- Zones List Table -->
-        <div class="data-table-container">
+        <div class="data-table-container" style="margin-bottom:28px;">
           <div class="table-toolbar">
-            <h3 class="card-title">Lis Zòn Konfigire yo</h3>
+            <h3 class="card-title">Liste des Zones Configurées</h3>
+            <span style="font-size:0.8rem; color:var(--text-muted);" id="zones-table-summary"></span>
           </div>
           <table class="data-table">
             <thead>
               <tr>
-                <th>Non Zòn</th>
-                <th>Kòd</th>
-                <th>Tip</th>
-                <th>Estati</th>
-                <th>Aksyon</th>
+                <th>Nom de la Zone</th>
+                <th>Code</th>
+                <th>Type</th>
+                <th>Statut</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody>
-              <tr>
-                <td data-label="Non Zòn"><strong>Aewopò Mais Gâté</strong></td>
-                <td data-label="Kòd"><code>ZONE_AIRPORT</code></td>
-                <td data-label="Tip"><span class="badge badge-primary">Airport</span></td>
-                <td data-label="Estati"><span class="badge badge-success">Aktif</span></td>
-                <td data-label="Aksyon">
-                  <button type="button" class="btn btn-outline btn-sm">Edite Poligon</button>
-                </td>
-              </tr>
-              <tr>
-                <td data-label="Non Zòn"><strong>Petyonvil (Pétion-Ville)</strong></td>
-                <td data-label="Kòd"><code>ZONE_PETIONVILLE</code></td>
-                <td data-label="Tip"><span class="badge">Standard</span></td>
-                <td data-label="Estati"><span class="badge badge-success">Aktif</span></td>
-                <td data-label="Aksyon">
-                  <button type="button" class="btn btn-outline btn-sm">Edite Poligon</button>
-                </td>
-              </tr>
-              <tr>
-                <td data-label="Non Zòn"><strong>Dèlma (Delmas)</strong></td>
-                <td data-label="Kòd"><code>ZONE_DELMAS</code></td>
-                <td data-label="Tip"><span class="badge">Standard</span></td>
-                <td data-label="Estati"><span class="badge badge-success">Aktif</span></td>
-                <td data-label="Aksyon">
-                  <button type="button" class="btn btn-outline btn-sm">Edite Poligon</button>
-                </td>
-              </tr>
-              <tr>
-                <td data-label="Non Zòn"><strong>Sant Vil (Channmas)</strong></td>
-                <td data-label="Kòd"><code>ZONE_DOWNTOWN</code></td>
-                <td data-label="Tip"><span class="badge badge-accent">Special</span></td>
-                <td data-label="Estati"><span class="badge badge-success">Aktif</span></td>
-                <td data-label="Aksyon">
-                  <button type="button" class="btn btn-outline btn-sm">Edite Poligon</button>
-                </td>
-              </tr>
+            <tbody id="zones-tbody">
+              <tr><td colspan="5" style="text-align:center; padding:28px; color:var(--text-muted);">Chargement des zones depuis Supabase...</td></tr>
             </tbody>
           </table>
         </div>
@@ -120,55 +239,79 @@
         <!-- Zone-to-Zone Fixed Pricing Matrix -->
         <div class="data-table-container">
           <div class="table-toolbar">
-            <h3 class="card-title">Matris Pri Fiks Zòn-a-Zòn</h3>
-            <button type="button" class="btn btn-outline btn-sm" onclick="showToast('info', 'Ajoute Tarif', 'Ajoute nouvo tarif zòn.')">
-              <i data-lucide="plus"></i> Ajoute Pri Zòn
+            <div>
+              <h3 class="card-title" style="margin-bottom:2px;">Matrice des Tarifs Fixes Zone-à-Zone</h3>
+              <p style="font-size:0.78rem; color:var(--text-muted); margin:0;">Tarifs forfaitaires garantis entre deux zones selon la catégorie du véhicule.</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm btn-pill" id="btn-add-price">
+              <i data-lucide="plus"></i> Ajouter un Tarif Zone
             </button>
           </div>
           <table class="data-table">
             <thead>
               <tr>
-                <th>Soti nan Zòn</th>
-                <th>Rive nan Zòn</th>
-                <th>Kategori</th>
-                <th>Pri Fiks Garanti</th>
-                <th>Aksyon</th>
+                <th>Zone de Départ</th>
+                <th>Zone d'Arrivée</th>
+                <th>Catégorie</th>
+                <th>Tarif Fixe Garanti</th>
+                <th>Statut</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody>
-              <tr>
-                <td data-label="Soti">Aewopò Mais Gâté</td>
-                <td data-label="Rive">Pétion-Ville</td>
-                <td data-label="Kategori"><span class="badge badge-primary">Klasik</span></td>
-                <td data-label="Pri"><strong data-money-htg="1500">1,500 HTG</strong></td>
-                <td data-label="Aksyon">
-                  <button type="button" class="btn btn-ghost btn-sm"><i data-lucide="edit-2"></i></button>
-                </td>
-              </tr>
-              <tr>
-                <td data-label="Soti">Aewopò Mais Gâté</td>
-                <td data-label="Rive">Pétion-Ville</td>
-                <td data-label="Kategori"><span class="badge badge-accent">Konfò</span></td>
-                <td data-label="Pri"><strong data-money-htg="2200">2,200 HTG</strong></td>
-                <td data-label="Aksyon">
-                  <button type="button" class="btn btn-ghost btn-sm"><i data-lucide="edit-2"></i></button>
-                </td>
-              </tr>
-              <tr>
-                <td data-label="Soti">Delmas</td>
-                <td data-label="Rive">Pétion-Ville</td>
-                <td data-label="Kategori"><span class="badge badge-primary">Klasik</span></td>
-                <td data-label="Pri"><strong data-money-htg="650">650 HTG</strong></td>
-                <td data-label="Aksyon">
-                  <button type="button" class="btn btn-ghost btn-sm"><i data-lucide="edit-2"></i></button>
-                </td>
-              </tr>
+            <tbody id="zone-prices-tbody">
+              <tr><td colspan="6" style="text-align:center; padding:28px; color:var(--text-muted);">Chargement des tarifs fixes...</td></tr>
             </tbody>
           </table>
         </div>
 
       </div>
     </main>
+  </div>
+
+  <!-- Add / Edit Zone Price Modal -->
+  <div class="zone-modal-overlay" id="modal-zone-price">
+    <div class="zone-modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; padding-bottom:12px; border-bottom:1px solid var(--border);">
+        <h3 id="price-modal-title" style="margin:0; font-size:1.15rem;">Ajouter un Tarif Fixe Zone-à-Zone</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-close-price-modal"><i data-lucide="x"></i></button>
+      </div>
+
+      <form id="form-zone-price">
+        <div class="form-group">
+          <label class="form-label" for="price-from-zone">Zone de Départ *</label>
+          <select id="price-from-zone" class="form-select" required></select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="price-to-zone">Zone d'Arrivée *</label>
+          <select id="price-to-zone" class="form-select" required></select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="price-category">Catégorie de Véhicule *</label>
+          <select id="price-category" class="form-select" required></select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="price-amount">Tarif Fixe Garanti (HTG) *</label>
+          <input type="number" id="price-amount" class="form-input" placeholder="Ex : 1500" min="50" step="10" required>
+        </div>
+
+        <div class="form-group">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.875rem; font-weight:600;">
+            <input type="checkbox" id="price-active" checked style="width:16px; height:16px;">
+            Tarif actif
+          </label>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px; padding-top:14px; border-top:1px solid var(--border);">
+          <button type="button" class="btn btn-outline btn-md" id="btn-cancel-price-modal">Annuler</button>
+          <button type="submit" class="btn btn-primary btn-md" id="btn-save-price">
+            <i data-lucide="save"></i> Enregistrer le Tarif
+          </button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <script src="/assets/js/supabase.js"></script>
@@ -179,81 +322,610 @@
   <script src="/assets/js/admin/admin-nav.js"></script>
 
   <script>
-    if (window.maplibregl && window.maplibregl.supported()) {
-      const zmap = new window.maplibregl.Map({
-        container: 'zones-map',
-        style: {
-          version: 8,
-          sources: {
-            'google-tiles': {
-              type: 'raster',
-              tiles: [
-                'https://mt0.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',
-                'https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',
-                'https://mt2.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',
-                'https://mt3.google.com/vt/lyrs=m&x={x}&y={y}&z={z}'
-              ],
-              tileSize: 256,
-              attribution: '&copy; Google Maps'
-            }
-          },
-          layers: [
-            {
-              id: 'google-tiles',
-              type: 'raster',
-              source: 'google-tiles',
-              minzoom: 0,
-              maxzoom: 20
-            }
-          ]
-        },
-        center: [-72.30, 18.54],
-        zoom: 12
+    const ZONE_COLORS = {
+      airport: '#2563EB',
+      standard: '#059669',
+      special: '#7C3AED',
+      restricted: '#DC2626',
+      inactive: '#64748B'
+    };
+
+    const ZONE_TYPE_LABELS = {
+      standard: { label: 'Standard', badge: 'badge' },
+      airport: { label: 'Aéroport', badge: 'badge-primary' },
+      special: { label: 'Spéciale', badge: 'badge-accent' },
+      restricted: { label: 'Restreinte', badge: 'badge-danger' }
+    };
+
+    let zmap = null;
+    let savedZonesGroup = null;
+    let editLayerGroup = null;
+
+    let zonesList = [];
+    let zonePricesList = [];
+    let categoriesList = [];
+
+    let isDrawingMode = false;
+    let editingZoneId = null;
+    let codeManuallyEdited = false;
+    let draftVertices = []; // Array of [lat, lng]
+    let draftPreviewPoly = null;
+
+    let editingPriceId = null;
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function slugifyZoneCode(name) {
+      const clean = String(name || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toUpperCase()
+        .replace(/[^A-Z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '');
+      return clean ? (clean.startsWith('ZONE_') ? clean : 'ZONE_' + clean) : '';
+    }
+
+    // Parse PostGIS GeoJSON Polygon -> array of [lat, lng] for Leaflet (without duplicate closing vertex)
+    function parseBoundaryLatLngs(boundary) {
+      if (!boundary) return [];
+      let geom = boundary;
+      if (typeof geom === 'string') {
+        try { geom = JSON.parse(geom); } catch (e) { return []; }
+      }
+      const ring = geom?.coordinates?.[0];
+      if (!Array.isArray(ring) || ring.length < 3) return [];
+      const pts = ring.map(c => [Number(c[1]), Number(c[0])]).filter(p => Number.isFinite(p[0]) && Number.isFinite(p[1]));
+      if (pts.length >= 2) {
+        const first = pts[0];
+        const last = pts[pts.length - 1];
+        if (Math.abs(first[0] - last[0]) < 1e-7 && Math.abs(first[1] - last[1]) < 1e-7) {
+          pts.pop();
+        }
+      }
+      return pts;
+    }
+
+    // Format [lat, lng][] -> PostGIS EWKT Polygon
+    function toPostGisEwkt(latLngs) {
+      if (!Array.isArray(latLngs) || latLngs.length < 3) return null;
+      const ring = latLngs.map(p => `${Number(p[1]).toFixed(6)} ${Number(p[0]).toFixed(6)}`);
+      ring.push(ring[0]);
+      return `SRID=4326;POLYGON((${ring.join(', ')}))`;
+    }
+
+    function initZonesMap() {
+      if (!window.L) return;
+      zmap = L.map('zones-map', {
+        center: [18.545, -72.305],
+        zoom: 12,
+        zoomControl: true
       });
 
-      zmap.on('load', () => {
-        // Add sample polygon zones
-        zmap.addSource('p-ville-zone', {
-          type: 'geojson',
-          data: {
-            type: 'Feature',
-            geometry: {
-              type: 'Polygon',
-              coordinates: [[
-                [-72.310, 18.500],
-                [-72.270, 18.500],
-                [-72.270, 18.530],
-                [-72.310, 18.530],
-                [-72.310, 18.500]
-              ]]
-            }
-          }
-        });
+      L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+        subdomains: ['0', '1', '2', '3'],
+        maxZoom: 20,
+        attribution: '&copy; Google Maps'
+      }).addTo(zmap);
 
-        zmap.addLayer({
-          id: 'p-ville-fill',
-          type: 'fill',
-          source: 'p-ville-zone',
-          paint: {
-            'fill-color': '#2563EB',
-            'fill-opacity': 0.25
-          }
-        });
+      savedZonesGroup = L.featureGroup().addTo(zmap);
+      editLayerGroup = L.layerGroup().addTo(zmap);
 
-        zmap.addLayer({
-          id: 'p-ville-outline',
-          type: 'line',
-          source: 'p-ville-zone',
-          paint: {
-            'line-color': '#2563EB',
-            'line-width': 2
-          }
-        });
+      zmap.on('click', (e) => {
+        if (!isDrawingMode) return;
+        draftVertices.push([Number(e.latlng.lat.toFixed(6)), Number(e.latlng.lng.toFixed(6))]);
+        renderDraftOverlay();
       });
     }
 
-    document.getElementById('btn-draw-zone')?.addEventListener('click', () => {
-      showToast('info', 'Mòd Trase Poligon', 'Klike sou kat la pou kòmanse trase nouvo kontou zòn nan.');
+    function renderSavedZonesOnMap() {
+      if (!zmap || !savedZonesGroup) return;
+      savedZonesGroup.clearLayers();
+
+      zonesList.forEach(z => {
+        if (isDrawingMode && editingZoneId === z.id) return; // Don't double-draw active edited polygon
+        const latLngs = parseBoundaryLatLngs(z.boundary);
+        if (latLngs.length < 3) return;
+
+        const color = z.is_active ? (ZONE_COLORS[z.type] || ZONE_COLORS.standard) : ZONE_COLORS.inactive;
+        const poly = L.polygon(latLngs, {
+          color,
+          weight: 2.5,
+          opacity: z.is_active ? 0.9 : 0.65,
+          dashArray: z.is_active ? null : '6 6',
+          fillColor: color,
+          fillOpacity: z.is_active ? 0.2 : 0.08
+        });
+
+        poly.bindTooltip(`<strong>${escapeHtml(z.name)}</strong> (${escapeHtml(z.code)})`, { sticky: true });
+        poly.on('click', () => {
+          if (!isDrawingMode) startEditZone(z.id);
+        });
+        poly.addTo(savedZonesGroup);
+      });
+
+      const layers = savedZonesGroup.getLayers();
+      if (layers.length > 0 && !isDrawingMode) {
+        try {
+          zmap.fitBounds(savedZonesGroup.getBounds(), { padding: [30, 30], maxZoom: 13 });
+        } catch (e) {}
+      }
+    }
+
+    function renderDraftOverlay() {
+      if (!zmap || !editLayerGroup) return;
+      editLayerGroup.clearLayers();
+      draftPreviewPoly = null;
+
+      document.getElementById('draw-vertex-count').textContent = String(draftVertices.length);
+
+      if (draftVertices.length >= 3) {
+        draftPreviewPoly = L.polygon(draftVertices, {
+          color: '#2563EB',
+          weight: 3,
+          dashArray: '6 5',
+          fillColor: '#2563EB',
+          fillOpacity: 0.22
+        }).addTo(editLayerGroup);
+      } else if (draftVertices.length === 2) {
+        L.polyline(draftVertices, {
+          color: '#2563EB',
+          weight: 3,
+          dashArray: '6 5'
+        }).addTo(editLayerGroup);
+      }
+
+      const handleIcon = L.divIcon({ className: 'zone-vertex-handle', iconSize: [14, 14] });
+      draftVertices.forEach((pt, idx) => {
+        const marker = L.marker(pt, { icon: handleIcon, draggable: true }).addTo(editLayerGroup);
+        marker.on('drag', (ev) => {
+          const ll = ev.target.getLatLng();
+          draftVertices[idx] = [Number(ll.lat.toFixed(6)), Number(ll.lng.toFixed(6))];
+          if (draftPreviewPoly && draftVertices.length >= 3) {
+            draftPreviewPoly.setLatLngs(draftVertices);
+          }
+        });
+        marker.on('dragend', () => renderDraftOverlay());
+      });
+    }
+
+    function enterDrawMode({ zone = null } = {}) {
+      isDrawingMode = true;
+      editingZoneId = zone ? zone.id : null;
+      codeManuallyEdited = Boolean(zone);
+
+      document.getElementById('zone-draw-toolbar').classList.add('active');
+      document.getElementById('zone-editor-card').classList.add('active');
+      document.getElementById('zones-map')?.classList.add('drawing-cursor');
+
+      if (zone) {
+        document.getElementById('zone-editor-title').textContent = `Modifier la Zone : ${zone.name}`;
+        document.getElementById('draw-mode-badge').textContent = `Édition : ${zone.code}`;
+        document.getElementById('zone-name').value = zone.name || '';
+        document.getElementById('zone-code').value = zone.code || '';
+        document.getElementById('zone-type').value = zone.type || 'standard';
+        document.getElementById('zone-active').checked = zone.is_active !== false;
+        draftVertices = parseBoundaryLatLngs(zone.boundary);
+      } else {
+        document.getElementById('zone-editor-title').textContent = 'Créer une Nouvelle Zone';
+        document.getElementById('draw-mode-badge').textContent = 'Nouveau Tracé Polyligne';
+        document.getElementById('form-zone').reset();
+        document.getElementById('zone-active').checked = true;
+        draftVertices = [];
+      }
+
+      renderSavedZonesOnMap();
+      renderDraftOverlay();
+
+      if (zone && draftVertices.length >= 3 && zmap) {
+        try {
+          zmap.fitBounds(L.latLngBounds(draftVertices), { padding: [50, 50], maxZoom: 14 });
+        } catch (e) {}
+      }
+
+      document.getElementById('zones-map')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function exitDrawMode() {
+      isDrawingMode = false;
+      editingZoneId = null;
+      draftVertices = [];
+      document.getElementById('zone-draw-toolbar').classList.remove('active');
+      document.getElementById('zone-editor-card').classList.remove('active');
+      document.getElementById('zones-map')?.classList.remove('drawing-cursor');
+      if (editLayerGroup) editLayerGroup.clearLayers();
+      renderSavedZonesOnMap();
+    }
+
+    async function loadAllZoneData() {
+      if (!window.db) {
+        showToast('error', 'Base indisponible', 'Connexion Supabase introuvable.');
+        return;
+      }
+
+      try {
+        const [zonesRes, pricesRes, catsRes] = await Promise.all([
+          window.db.from('zones').select('*').order('created_at', { ascending: false }),
+          window.db.from('zone_prices').select('*'),
+          window.db.from('vehicle_categories').select('id, name, sort_order').order('sort_order', { ascending: true })
+        ]);
+
+        if (zonesRes.error) throw zonesRes.error;
+        zonesList = zonesRes.data || [];
+        zonePricesList = pricesRes.data || [];
+        categoriesList = catsRes.data || [
+          { id: 'moto', name: 'Kouri Moto' },
+          { id: 'standard', name: 'Kouri Klasik' },
+          { id: 'comfort', name: 'Kouri Konfò' },
+          { id: 'van', name: 'Kouri Van' }
+        ];
+
+        const activeCount = zonesList.filter(z => z.is_active).length;
+        document.getElementById('zones-count-badge').textContent = `${activeCount} Active${activeCount > 1 ? 's' : ''} / ${zonesList.length} Total`;
+        document.getElementById('zones-table-summary').textContent = `${zonesList.length} zone(s) enregistrée(s)`;
+
+        renderSavedZonesOnMap();
+        renderZonesTable();
+        renderZonePricesTable();
+        populatePriceModalSelects();
+      } catch (err) {
+        console.error('Load zones error:', err);
+        document.getElementById('zones-tbody').innerHTML =
+          `<tr><td colspan="5" style="text-align:center; padding:24px; color:var(--danger);">Erreur de chargement : ${escapeHtml(err.message)}</td></tr>`;
+        showToast('error', 'Erreur', err.message || 'Impossible de charger les zones.');
+      }
+    }
+
+    function renderZonesTable() {
+      const tbody = document.getElementById('zones-tbody');
+      if (zonesList.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:28px; color:var(--text-muted);">Aucune zone configurée. Cliquez sur « Nouvelle Zone » pour commencer.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = zonesList.map(z => {
+        const t = ZONE_TYPE_LABELS[z.type] || ZONE_TYPE_LABELS.standard;
+        const ptsCount = parseBoundaryLatLngs(z.boundary).length;
+        return `
+          <tr>
+            <td data-label="Nom de la Zone">
+              <strong>${escapeHtml(z.name)}</strong>
+              <div style="font-size:0.72rem; color:var(--text-muted);">${ptsCount} sommets</div>
+            </td>
+            <td data-label="Code"><code>${escapeHtml(z.code)}</code></td>
+            <td data-label="Type"><span class="badge ${t.badge}">${t.label}</span></td>
+            <td data-label="Statut">
+              <span class="badge ${z.is_active ? 'badge-success' : 'badge-warning'}">${z.is_active ? 'Actif' : 'Inactif'}</span>
+            </td>
+            <td data-label="Actions">
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="focusZoneOnMap('${z.id}')" title="Centrer sur la carte">
+                  <i data-lucide="crosshair" style="width:14px; height:14px;"></i>
+                </button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="startEditZone('${z.id}')">
+                  <i data-lucide="edit-2" style="width:14px; height:14px;"></i> Modifier
+                </button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="toggleZoneActive('${z.id}', ${z.is_active ? 'true' : 'false'})">
+                  ${z.is_active ? 'Désactiver' : 'Activer'}
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm" style="color:var(--danger);" onclick="deleteZone('${z.id}', '${escapeHtml(z.name).replace(/'/g, "\\'")}')" title="Supprimer">
+                  <i data-lucide="trash-2" style="width:14px; height:14px;"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderZonePricesTable() {
+      const tbody = document.getElementById('zone-prices-tbody');
+      if (zonePricesList.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:28px; color:var(--text-muted);">Aucun tarif fixe configuré. Cliquez sur « Ajouter un Tarif Zone ».</td></tr>`;
+        return;
+      }
+
+      const zoneMap = Object.fromEntries(zonesList.map(z => [z.id, z]));
+      const catMap = Object.fromEntries(categoriesList.map(c => [c.id, c]));
+
+      tbody.innerHTML = zonePricesList.map(p => {
+        const fromZ = zoneMap[p.from_zone_id]?.name || p.from_zone_id;
+        const toZ = zoneMap[p.to_zone_id]?.name || p.to_zone_id;
+        const catName = catMap[p.category_id]?.name || p.category_id;
+        const priceNum = Number(p.fixed_price || 0);
+
+        return `
+          <tr>
+            <td data-label="Zone de Départ"><strong>${escapeHtml(fromZ)}</strong></td>
+            <td data-label="Zone d'Arrivée"><strong>${escapeHtml(toZ)}</strong></td>
+            <td data-label="Catégorie"><span class="badge badge-primary">${escapeHtml(catName)}</span></td>
+            <td data-label="Tarif Fixe"><strong>${priceNum.toLocaleString('fr-FR')} HTG</strong></td>
+            <td data-label="Statut">
+              <span class="badge ${p.is_active ? 'badge-success' : 'badge-warning'}">${p.is_active ? 'Actif' : 'Inactif'}</span>
+            </td>
+            <td data-label="Actions">
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="openPriceModal('${p.id}')">
+                  <i data-lucide="edit-2" style="width:14px; height:14px;"></i> Modifier
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm" style="color:var(--danger);" onclick="deleteZonePrice('${p.id}')" title="Supprimer">
+                  <i data-lucide="trash-2" style="width:14px; height:14px;"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function populatePriceModalSelects() {
+      const fromSel = document.getElementById('price-from-zone');
+      const toSel = document.getElementById('price-to-zone');
+      const catSel = document.getElementById('price-category');
+      if (!fromSel || !toSel || !catSel) return;
+
+      const zoneOpts = zonesList.map(z => `<option value="${z.id}">${escapeHtml(z.name)} (${escapeHtml(z.code)})</option>`).join('');
+      fromSel.innerHTML = zoneOpts;
+      toSel.innerHTML = zoneOpts;
+      if (zonesList.length > 1) toSel.selectedIndex = 1;
+
+      catSel.innerHTML = categoriesList.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+    }
+
+    function focusZoneOnMap(zoneId) {
+      const z = zonesList.find(item => item.id === zoneId);
+      if (!z || !zmap) return;
+      const pts = parseBoundaryLatLngs(z.boundary);
+      if (pts.length >= 3) {
+        zmap.fitBounds(L.latLngBounds(pts), { padding: [45, 45], maxZoom: 14 });
+        document.getElementById('zones-map')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function startEditZone(zoneId) {
+      const z = zonesList.find(item => item.id === zoneId);
+      if (!z) return;
+      enterDrawMode({ zone: z });
+    }
+
+    async function toggleZoneActive(zoneId, currentActive) {
+      if (!window.db) return;
+      try {
+        const { error } = await window.db
+          .from('zones')
+          .update({ is_active: !currentActive })
+          .eq('id', zoneId);
+        if (error) throw error;
+        showToast('success', 'Statut mis à jour', `La zone est désormais ${!currentActive ? 'active' : 'inactive'}.`);
+        await loadAllZoneData();
+      } catch (err) {
+        showToast('error', 'Erreur', err.message || 'Impossible de modifier le statut.');
+      }
+    }
+
+    async function deleteZone(zoneId, zoneName) {
+      if (!confirm(`Supprimer la zone « ${zoneName} » ainsi que ses tarifs associés ?`)) return;
+      try {
+        const { error } = await window.db.from('zones').delete().eq('id', zoneId);
+        if (error) throw error;
+        if (editingZoneId === zoneId) exitDrawMode();
+        showToast('success', 'Zone supprimée', `La zone « ${zoneName} » a été supprimée.`);
+        await loadAllZoneData();
+      } catch (err) {
+        showToast('error', 'Erreur', err.message || 'Impossible de supprimer cette zone.');
+      }
+    }
+
+    function openPriceModal(priceId = null) {
+      if (zonesList.length === 0) {
+        showToast('warning', 'Aucune zone', 'Veuillez d\'abord créer au moins une zone.');
+        return;
+      }
+      populatePriceModalSelects();
+      editingPriceId = priceId;
+      const modal = document.getElementById('modal-zone-price');
+      const title = document.getElementById('price-modal-title');
+
+      if (priceId) {
+        const p = zonePricesList.find(x => x.id === priceId);
+        if (!p) return;
+        title.textContent = 'Modifier le Tarif Fixe';
+        document.getElementById('price-from-zone').value = p.from_zone_id;
+        document.getElementById('price-to-zone').value = p.to_zone_id;
+        document.getElementById('price-category').value = p.category_id;
+        document.getElementById('price-amount').value = p.fixed_price;
+        document.getElementById('price-active').checked = p.is_active !== false;
+      } else {
+        title.textContent = 'Ajouter un Tarif Fixe Zone-à-Zone';
+        document.getElementById('price-amount').value = '';
+        document.getElementById('price-active').checked = true;
+      }
+
+      modal.classList.add('active');
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function closePriceModal() {
+      editingPriceId = null;
+      document.getElementById('modal-zone-price').classList.remove('active');
+    }
+
+    async function deleteZonePrice(priceId) {
+      if (!confirm('Supprimer ce tarif fixe entre zones ?')) return;
+      try {
+        const { error } = await window.db.from('zone_prices').delete().eq('id', priceId);
+        if (error) throw error;
+        showToast('success', 'Tarif supprimé', 'Le tarif fixe a été retiré de la matrice.');
+        await loadAllZoneData();
+      } catch (err) {
+        showToast('error', 'Erreur', err.message || 'Impossible de supprimer ce tarif.');
+      }
+    }
+
+    // Event bindings
+    document.getElementById('btn-draw-zone')?.addEventListener('click', () => enterDrawMode({ zone: null }));
+    document.getElementById('btn-refresh-zones')?.addEventListener('click', loadAllZoneData);
+    document.getElementById('btn-cancel-zone-edit')?.addEventListener('click', exitDrawMode);
+    document.getElementById('btn-cancel-zone-footer')?.addEventListener('click', exitDrawMode);
+
+    document.getElementById('zone-code')?.addEventListener('input', () => {
+      codeManuallyEdited = true;
+    });
+
+    document.getElementById('zone-name')?.addEventListener('input', (e) => {
+      if (!editingZoneId && !codeManuallyEdited) {
+        document.getElementById('zone-code').value = slugifyZoneCode(e.target.value);
+      }
+    });
+
+    document.getElementById('btn-undo-vertex')?.addEventListener('click', () => {
+      if (draftVertices.length > 0) {
+        draftVertices.pop();
+        renderDraftOverlay();
+      }
+    });
+
+    document.getElementById('btn-clear-vertices')?.addEventListener('click', () => {
+      draftVertices = [];
+      renderDraftOverlay();
+    });
+
+    document.getElementById('btn-quick-center')?.addEventListener('click', () => {
+      if (!zmap) return;
+      const c = zmap.getCenter();
+      const dLat = 0.012;
+      const dLng = 0.014;
+      draftVertices = [
+        [Number((c.lat + dLat).toFixed(6)), Number((c.lng - dLng).toFixed(6))],
+        [Number((c.lat + dLat).toFixed(6)), Number((c.lng + dLng).toFixed(6))],
+        [Number((c.lat - dLat).toFixed(6)), Number((c.lng + dLng).toFixed(6))],
+        [Number((c.lat - dLat).toFixed(6)), Number((c.lng - dLng).toFixed(6))]
+      ];
+      renderDraftOverlay();
+      showToast('info', 'Zone tracée', 'Un polygone de 4 sommets a été placé au centre. Vous pouvez déplacer les points bleus.');
+    });
+
+    document.getElementById('form-zone')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (draftVertices.length < 3) {
+        showToast('error', 'Polygone incomplet', 'Placez au moins 3 sommets sur la carte (ou cliquez sur « Zone rapide au centre »).');
+        return;
+      }
+
+      const name = document.getElementById('zone-name').value.trim();
+      const code = document.getElementById('zone-code').value.trim().toUpperCase();
+      const type = document.getElementById('zone-type').value;
+      const is_active = document.getElementById('zone-active').checked;
+      const boundary = toPostGisEwkt(draftVertices);
+
+      if (!name || !code || !boundary) {
+        showToast('error', 'Champs requis', 'Veuillez renseigner le nom, le code et un polygone valide.');
+        return;
+      }
+
+      const btn = document.getElementById('btn-save-zone');
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.textContent = 'Enregistrement...';
+
+      try {
+        if (editingZoneId) {
+          const { error } = await window.db
+            .from('zones')
+            .update({ name, code, type, boundary, is_active })
+            .eq('id', editingZoneId);
+          if (error) throw error;
+          showToast('success', 'Zone Modifiée', `La zone « ${name} » a été mise à jour.`);
+        } else {
+          const { error } = await window.db
+            .from('zones')
+            .insert({ name, code, type, boundary, is_active });
+          if (error) throw error;
+          showToast('success', 'Zone Créée', `La zone « ${name} » a été enregistrée dans Supabase.`);
+        }
+
+        exitDrawMode();
+        await loadAllZoneData();
+      } catch (err) {
+        const msg = err?.code === '23505'
+          ? `Le code « ${code} » existe déjà. Choisissez un autre code unique.`
+          : (err.message || 'Impossible d\'enregistrer la zone.');
+        showToast('error', 'Erreur', msg);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+        if (window.lucide) window.lucide.createIcons();
+      }
+    });
+
+    document.getElementById('btn-add-price')?.addEventListener('click', () => openPriceModal(null));
+    document.getElementById('btn-close-price-modal')?.addEventListener('click', closePriceModal);
+    document.getElementById('btn-cancel-price-modal')?.addEventListener('click', closePriceModal);
+    document.getElementById('modal-zone-price')?.addEventListener('click', (e) => {
+      if (e.target.id === 'modal-zone-price') closePriceModal();
+    });
+
+    document.getElementById('form-zone-price')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const from_zone_id = document.getElementById('price-from-zone').value;
+      const to_zone_id = document.getElementById('price-to-zone').value;
+      const category_id = document.getElementById('price-category').value;
+      const fixed_price = Number(document.getElementById('price-amount').value);
+      const is_active = document.getElementById('price-active').checked;
+
+      if (!from_zone_id || !to_zone_id || !category_id || !Number.isFinite(fixed_price) || fixed_price <= 0) {
+        showToast('error', 'Champs invalides', 'Vérifiez les zones et saisissez un tarif valide.');
+        return;
+      }
+
+      const btn = document.getElementById('btn-save-price');
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.textContent = 'Enregistrement...';
+
+      try {
+        if (editingPriceId) {
+          const { error } = await window.db
+            .from('zone_prices')
+            .update({ from_zone_id, to_zone_id, category_id, fixed_price, is_active })
+            .eq('id', editingPriceId);
+          if (error) throw error;
+          showToast('success', 'Tarif Modifié', `Le tarif fixe (${fixed_price.toLocaleString('fr-FR')} HTG) a été mis à jour.`);
+        } else {
+          const { error } = await window.db
+            .from('zone_prices')
+            .insert({ from_zone_id, to_zone_id, category_id, fixed_price, is_active });
+          if (error) throw error;
+          showToast('success', 'Tarif Ajouté', `Nouveau tarif fixe (${fixed_price.toLocaleString('fr-FR')} HTG) enregistré.`);
+        }
+
+        closePriceModal();
+        await loadAllZoneData();
+      } catch (err) {
+        const msg = err?.code === '23505'
+          ? 'Un tarif existe déjà pour cette paire de zones et cette catégorie. Modifiez la ligne existante.'
+          : (err.message || 'Impossible d\'enregistrer le tarif.');
+        showToast('error', 'Erreur', msg);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+        if (window.lucide) window.lucide.createIcons();
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initZonesMap();
+      loadAllZoneData();
     });
   </script>
 </body>
