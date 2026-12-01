@@ -115,6 +115,20 @@ body.hide-bottom-nav .mobile-bottom-bar,
   box-shadow: 0 2px 6px rgba(239, 68, 68, 0.4);
 }
 
+/* Compact tuning for 5 tabs on 390px and smaller screens */
+@media (max-width: 420px) {
+  .mobile-bottom-bar {
+    left: 8px;
+    right: 8px;
+    padding: 4px 4px;
+    gap: 1px;
+  }
+  .mobile-nav-label {
+    font-size: 9px;
+    letter-spacing: -0.02em;
+  }
+}
+
 /* On Desktop screens hide mobile floating dock */
 @media (min-width: 901px) {
   .mobile-bottom-bar {

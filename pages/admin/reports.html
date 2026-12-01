@@ -328,10 +328,26 @@
           reportRides = rData || [];
         }
 
-        // 2. Fetch Real Subscriptions Plans & Active
+        // 2. Fetch Real Subscriptions Plans & Active Rider Subscriptions
         if (window.db) {
-          const { data: pData } = await window.db.from('subscription_plans').select('*');
-          reportSubs = pData || [];
+          const [pRes, sRes] = await Promise.all([
+            window.db.from('subscription_plans').select('*'),
+            window.db.from('kouriplus_subscriptions').select('*').order('created_at', { ascending: false })
+          ]);
+          const plans = pRes.data || [];
+          const activeSubs = sRes.data || [];
+          reportSubs = activeSubs.length > 0
+            ? activeSubs.map(s => ({
+                id: s.id,
+                created_at: s.created_at,
+                name: `${s.plan_name} (${s.rider_name || s.rider_email})`,
+                duration_type: s.duration_type,
+                price: s.plan_price,
+                rides_count: `${s.rides_used || 0}/${s.rides_total >= 900 ? 'Illimité' : s.rides_total}`,
+                has_driver: Boolean(s.driver_name),
+                status: s.status
+              }))
+            : plans;
         }
 
         // 3. Fetch Real Users & Profiles
@@ -422,8 +438,8 @@
             <td data-label="Formule"><span class="badge">${s.duration_type || 'Mensuel'}</span></td>
             <td data-label="Tarif"><strong>${Math.round(s.price || 0).toLocaleString('fr-FR')} HTG</strong></td>
             <td data-label="Courses">${s.rides_count || 'Illimité'}</td>
-            <td data-label="Chauffeur Dédié"><span class="badge badge-success">Oui</span></td>
-            <td data-label="Statut"><span class="badge badge-success">Actif</span></td>
+            <td data-label="Chauffeur Dédié"><span class="badge ${s.has_driver !== false ? 'badge-success' : 'badge-warning'}">${s.has_driver !== false ? 'Oui' : 'En attente'}</span></td>
+            <td data-label="Statut"><span class="badge ${s.status === 'cancelled' ? 'badge-danger' : (s.status === 'pending_payment' ? 'badge-warning' : 'badge-success')}">${s.status || 'Actif'}</span></td>
           </tr>
         `;
       }).join('');

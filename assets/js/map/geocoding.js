@@ -184,8 +184,7 @@ class GeocodingService {
         const nomUrl = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&countrycodes=ht&viewbox=${viewboxStr}&bounded=0&limit=5&addressdetails=1`;
         const res = await fetch(nomUrl, {
           headers: { 
-            'Accept-Language': 'ht, fr, en',
-            'User-Agent': 'KOURI-RideHailing-App'
+            'Accept-Language': 'fr, ht, en'
           },
           signal: AbortSignal.timeout(3000)
         });
@@ -242,46 +241,84 @@ class GeocodingService {
    * Reverse geocode coordinates [lat, lng] to formatted street address
    */
   async reverseGeocode(lat, lng) {
-    // 1. Check if very close to a known curated POI (within ~150 meters)
+    // 1. Check if very close to a known curated POI (within ~120 meters)
     for (const p of this.curatedPlaces) {
       const distKm = this.calculateDistance(lat, lng, p.lat, p.lng);
-      if (distKm < 0.15) {
+      if (distKm < 0.12) {
         return `${p.name}, ${p.address.split(',')[0]}`;
       }
     }
 
-    // 2. Online reverse geocode via Nominatim
+    // 2. Online reverse geocode via Photon (Komoot OSM) — fast, CORS-friendly
     if (navigator.onLine) {
       try {
-        const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=17&addressdetails=1`;
+        const photonUrl = `https://photon.komoot.io/reverse?lon=${lng}&lat=${lat}`;
+        const res = await fetch(photonUrl, { signal: AbortSignal.timeout(3500) });
+        if (res.ok) {
+          const data = await res.json();
+          const feat = data?.features?.[0];
+          if (feat?.properties) {
+            const props = feat.properties;
+            const main = props.name || props.street || props.housenumber;
+            const area = props.district || props.suburb || props.neighbourhood || props.city || props.town || props.state;
+            const parts = [main, area].filter(Boolean);
+            if (parts.length > 0) return parts.join(', ');
+          }
+        }
+      } catch (e) {
+        console.debug('Photon reverse note:', e.message);
+      }
+
+      // 3. Fallback to Nominatim reverse API (without forbidden User-Agent header)
+      try {
+        const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`;
         const res = await fetch(url, {
           headers: { 
-            'Accept-Language': 'ht, fr, en',
-            'User-Agent': 'KOURI-RideHailing-App'
+            'Accept-Language': 'fr, ht, en'
           },
-          signal: AbortSignal.timeout(3000)
+          signal: AbortSignal.timeout(4000)
         });
         if (res.ok) {
           const data = await res.json();
           const road = data.address?.road || data.address?.pedestrian || data.address?.neighbourhood || data.address?.suburb;
-          const city = data.address?.city || data.address?.town || data.address?.village || 'Pòtoprens';
+          const city = data.address?.city || data.address?.town || data.address?.village || data.address?.state || 'Haïti';
           if (road) return `${road}, ${city}`;
-          return data.display_name.split(',').slice(0, 3).join(',');
+          if (data.display_name) return data.display_name.split(',').slice(0, 3).join(', ');
         }
-      } catch (e) {}
+      } catch (e) {
+        console.debug('Nominatim reverse note:', e.message);
+      }
     }
 
-    // 3. Fallback to nearest landmark
+    // 4. Only fallback to a curated landmark if actually within 800m; otherwise show coordinates
     let closest = this.curatedPlaces[0];
-    let minDiff = 999;
+    let minKm = Infinity;
     for (const p of this.curatedPlaces) {
-      const diff = Math.hypot(p.lat - lat, p.lng - lng);
-      if (diff < minDiff) {
-        minDiff = diff;
+      const distKm = this.calculateDistance(lat, lng, p.lat, p.lng);
+      if (distKm < minKm) {
+        minKm = distKm;
         closest = p;
       }
     }
-    return `${closest.name} (${closest.address.split(',')[0]})`;
+    if (minKm < 0.8) {
+      return `Près de ${closest.name}`;
+    }
+    return `Position GPS (${Number(lat).toFixed(5)}, ${Number(lng).toFixed(5)})`;
+  }
+
+  /**
+   * Backwards-compatible helper handling (lng, lat) or (lat, lng)
+   */
+  async reverse(a, b) {
+    let lat = Number(a);
+    let lng = Number(b);
+    if (lat < -50 && lng > 0) {
+      // Swapped (lng, lat)
+      lng = Number(a);
+      lat = Number(b);
+    }
+    const name = await this.reverseGeocode(lat, lng);
+    return { name, lat, lng };
   }
 
   /**
@@ -300,18 +337,75 @@ class GeocodingService {
   }
 
   /**
-   * Get device GPS position with promise
+   * Get device GPS position with promise (fresh fix, no stale cache)
    */
   getCurrentPosition() {
     return new Promise((resolve, reject) => {
       if (!navigator.geolocation) {
-        reject(new Error('Geolocation not supported'));
+        reject(new Error('Géolocalisation non supportée par ce navigateur.'));
         return;
       }
       navigator.geolocation.getCurrentPosition(
-        (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+        (pos) => resolve({
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          accuracy: pos.coords.accuracy
+        }),
         (err) => reject(err),
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+      );
+    });
+  }
+
+  /**
+   * Progressive GPS refinement: watches fresh high-accuracy fixes up to maxWaitMs
+   * and returns the most accurate coordinates received.
+   */
+  getBestPosition({ onUpdate = null, maxWaitMs = 6000, desiredAccuracyM = 35 } = {}) {
+    return new Promise((resolve, reject) => {
+      if (!navigator.geolocation) {
+        reject(new Error('Géolocalisation non supportée par ce navigateur.'));
+        return;
+      }
+
+      let bestFix = null;
+      let watchId = null;
+      let settled = false;
+
+      const finish = (err = null) => {
+        if (settled) return;
+        settled = true;
+        if (watchId !== null) {
+          try { navigator.geolocation.clearWatch(watchId); } catch (e) {}
+        }
+        clearTimeout(timer);
+        if (bestFix) resolve(bestFix);
+        else reject(err || new Error('Impossible d\'obtenir la position GPS.'));
+      };
+
+      const timer = setTimeout(() => finish(), maxWaitMs);
+
+      watchId = navigator.geolocation.watchPosition(
+        (pos) => {
+          const fix = {
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+            accuracy: typeof pos.coords.accuracy === 'number' ? pos.coords.accuracy : 9999
+          };
+          if (!bestFix || fix.accuracy < bestFix.accuracy) {
+            bestFix = fix;
+            if (typeof onUpdate === 'function') {
+              try { onUpdate(bestFix); } catch (e) {}
+            }
+          }
+          if (bestFix.accuracy <= desiredAccuracyM) {
+            finish();
+          }
+        },
+        (err) => {
+          if (!bestFix) finish(err);
+        },
+        { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }
       );
     });
   }

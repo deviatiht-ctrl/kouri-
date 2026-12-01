@@ -264,20 +264,40 @@ class AuthService {
   /**
    * Sign Up with Email, Password, Name, Phone & Role ('rider' or 'driver')
    */
-  async signUp(email, password, { full_name, phone, role = 'rider' }) {
+  async signUp(email, password, { full_name, phone, role = 'rider', vehicle = null }) {
     const cleanEmail = email.trim().toLowerCase();
+    const lang = localStorage.getItem('kouri_lang') || 'fr';
+    let savedProfile = null;
 
     // 1. Insert directly into kouriplus_profiles in Supabase
     if (window.db) {
       try {
-        await window.db.from('kouriplus_profiles').upsert({
+        const { data: profData } = await window.db.from('kouriplus_profiles').upsert({
           email: cleanEmail,
           full_name,
           phone,
           role,
-          language: 'ht',
+          language: lang,
           currency: 'HTG'
-        }, { onConflict: 'email' });
+        }, { onConflict: 'email' }).select().maybeSingle();
+        savedProfile = profData;
+
+        // If driver, register vehicle & driver record in kouriplus_drivers
+        if (role === 'driver') {
+          await window.db.from('kouriplus_drivers').insert({
+            user_id: savedProfile?.id || null,
+            full_name,
+            phone,
+            vehicle_make: vehicle?.make || 'Toyota',
+            vehicle_model: vehicle?.model || 'Corolla',
+            vehicle_plate: vehicle?.plate || 'EN-ATTENTE',
+            vehicle_color: vehicle?.color || 'Standard',
+            category: vehicle?.category || 'standard',
+            status: 'pending',
+            rating: 5.0,
+            total_rides: 0
+          });
+        }
       } catch(e) {
         console.warn('kouriplus_profiles save notice:', e);
       }
@@ -294,15 +314,17 @@ class AuthService {
         });
         if (!error && data) {
           const sessionData = {
-            id: data.user?.id || ('usr_' + Date.now()),
+            id: savedProfile?.id || data.user?.id || ('usr_' + Date.now()),
             email: cleanEmail,
             full_name,
             phone,
             role,
-            language: 'ht',
-            currency: 'HTG'
+            language: lang,
+            currency: 'HTG',
+            vehicle
           };
           localStorage.setItem('kouri_auth_session', JSON.stringify(sessionData));
+          localStorage.setItem(role === 'driver' ? 'kouri_driver_session' : 'kouri_rider_session', JSON.stringify(sessionData));
           this.redirectByRole(role);
           return data;
         }
@@ -313,15 +335,17 @@ class AuthService {
 
     // Local / fallback signup
     const sessionData = {
-      id: 'usr_' + Date.now(),
+      id: savedProfile?.id || ('usr_' + Date.now()),
       email: cleanEmail,
       full_name,
       phone,
       role,
-      language: 'ht',
-      currency: 'HTG'
+      language: lang,
+      currency: 'HTG',
+      vehicle
     };
     localStorage.setItem('kouri_auth_session', JSON.stringify(sessionData));
+    localStorage.setItem(role === 'driver' ? 'kouri_driver_session' : 'kouri_rider_session', JSON.stringify(sessionData));
     this.redirectByRole(role);
     return { user: sessionData };
   }

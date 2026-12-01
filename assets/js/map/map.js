@@ -76,6 +76,8 @@ export class KouriMap {
 
     // Markers
     this.userMarker = null;
+    this.userAccuracyCircle = null;
+    this.onUserLocateCallback = null;
     this.pickupMarker = null;
     this.destMarker = null;
     this.vehicleMarkers = new Map(); // driverId -> Leaflet.Marker
@@ -313,15 +315,27 @@ export class KouriMap {
 
   async locateUser() {
     try {
-      const pos = await geocodingService.getCurrentPosition();
-      this.setUserLocation(pos.lat, pos.lng);
-      this.map.flyTo([pos.lat, pos.lng], 16, { animate: true, duration: 0.8 });
+      const pos = await geocodingService.getBestPosition({
+        desiredAccuracyM: 40,
+        maxWaitMs: 5000,
+        onUpdate: (fix) => {
+          this.setUserLocation(fix.lat, fix.lng, fix.accuracy);
+        }
+      });
+      this.setUserLocation(pos.lat, pos.lng, pos.accuracy);
+      const targetZoom = pos.accuracy <= 500 ? 16 : 14;
+      this.map.flyTo([pos.lat, pos.lng], targetZoom, { animate: true, duration: 0.8 });
+      if (typeof this.onUserLocateCallback === 'function') {
+        this.onUserLocateCallback(pos);
+      }
+      return pos;
     } catch(err) {
       console.warn('[KOURI Map] Could not retrieve GPS location:', err);
+      return null;
     }
   }
 
-  setUserLocation(lat, lng) {
+  setUserLocation(lat, lng, accuracy = null) {
     if (!this.map || !window.L) return;
     const el = createPulsingUserMarker();
     const icon = window.L.divIcon({
@@ -337,18 +351,39 @@ export class KouriMap {
       this.userMarker.setLatLng([lat, lng]);
       this.userMarker.setIcon(icon);
     }
+
+    if (typeof accuracy === 'number' && accuracy > 15) {
+      const displayRadius = Math.min(accuracy, 3000);
+      if (!this.userAccuracyCircle) {
+        this.userAccuracyCircle = window.L.circle([lat, lng], {
+          radius: displayRadius,
+          color: '#2563EB',
+          weight: 1,
+          opacity: 0.45,
+          fillColor: '#3B82F6',
+          fillOpacity: 0.12
+        }).addTo(this.map);
+      } else {
+        this.userAccuracyCircle.setLatLng([lat, lng]);
+        this.userAccuracyCircle.setRadius(displayRadius);
+      }
+    } else if (this.userAccuracyCircle) {
+      this.map.removeLayer(this.userAccuracyCircle);
+      this.userAccuracyCircle = null;
+    }
   }
 
   watchUserLocation() {
     if ('geolocation' in navigator) {
       navigator.geolocation.getCurrentPosition((pos) => {
-        this.setUserLocation(pos.coords.latitude, pos.coords.longitude);
-      }, () => {}, { enableHighAccuracy: true });
+        this.setUserLocation(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy);
+      }, () => {}, { enableHighAccuracy: true, maximumAge: 0, timeout: 12000 });
     }
   }
 
-  setPickupPoint(lat, lng) {
+  setPickupPoint(lat, lng, options = {}) {
     if (!this.map || !window.L) return;
+    const { draggable = false, onDragEnd = null } = options || {};
     if (this.pickupMarker) {
       this.map.removeLayer(this.pickupMarker);
       this.pickupMarker = null;
@@ -360,7 +395,18 @@ export class KouriMap {
       iconSize: [32, 32],
       iconAnchor: [16, 16]
     });
-    this.pickupMarker = window.L.marker([lat, lng], { icon, zIndexOffset: 100 }).addTo(this.map);
+    this.pickupMarker = window.L.marker([lat, lng], {
+      icon,
+      zIndexOffset: 100,
+      draggable: Boolean(draggable)
+    }).addTo(this.map);
+
+    if (draggable && typeof onDragEnd === 'function') {
+      this.pickupMarker.on('dragend', () => {
+        const ll = this.pickupMarker.getLatLng();
+        onDragEnd({ lat: ll.lat, lng: ll.lng });
+      });
+    }
   }
 
   setDestinationPoint(lat, lng) {

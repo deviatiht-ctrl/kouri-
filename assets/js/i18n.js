@@ -539,6 +539,8 @@ const DICTIONARY = {
     nav_subscription: "Subscription",
     nav_wallet: "Wallet",
     nav_account: "My Account",
+    nav_account_short: "Account",
+    nav_subscription: "Subscriptions",
     nav_driver_portal: "Driver Portal",
     nav_admin: "Admin",
     nav_login: "Sign In",

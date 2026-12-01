@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
   <meta name="admin-page-title" content="Abonnements & Chauffeurs Dédiés">
-  <title>Abònman — KOURI Admin</title>
+  <title>Abonnements — KOURI Admin</title>
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
@@ -16,8 +16,6 @@
   <meta name="theme-color" content="#0B0F1A">
   <link rel="manifest" href="/manifest.json">
 
-  
-  
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800" rel="stylesheet">
@@ -42,7 +40,7 @@
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:12px;">
           <div>
             <h2 style="font-size:1.5rem; margin-bottom:4px;">Gestion des Abonnements & Chauffeurs Dédiés</h2>
-            <p style="font-size:0.875rem; color:var(--text-muted);">Créez des forfaits récurrents et assignez des chauffeurs dédiés aux abonnés réguliers.</p>
+            <p style="font-size:0.875rem; color:var(--text-muted);">Créez des forfaits récurrents, validez les demandes et assignez des chauffeurs dédiés.</p>
           </div>
           <button type="button" class="btn btn-primary btn-md btn-pill" id="btn-create-plan">
             <i data-lucide="plus"></i> Nouveau Forfait
@@ -52,7 +50,7 @@
         <!-- Active Subscriptions with Driver Assignment Tool -->
         <div class="data-table-container">
           <div class="table-toolbar">
-            <h3 class="card-title">Abonnés Actifs & Chauffeurs Assignés</h3>
+            <h3 class="card-title">Abonnés & Demandes en Direct</h3>
             <button type="button" class="btn btn-outline btn-sm" onclick="loadLiveSubscriptions()">
               <i data-lucide="refresh-cw"></i> Actualiser
             </button>
@@ -62,7 +60,7 @@
               <tr>
                 <th>Abonné</th>
                 <th>Forfait</th>
-                <th>Courses Utilisées</th>
+                <th>Courses</th>
                 <th>Chauffeur Dédié</th>
                 <th>Horaires</th>
                 <th>Statut</th>
@@ -91,6 +89,76 @@
     </main>
   </div>
 
+  <!-- Modal: Nouveau Forfait -->
+  <div id="modal-create-plan" style="display:none; position:fixed; inset:0; z-index:999; background:rgba(11,15,26,0.55); backdrop-filter:blur(6px); align-items:center; justify-content:center; padding:16px;">
+    <div class="card" style="max-width:480px; width:100%; padding:24px; border-radius:var(--radius-xl); box-shadow:var(--shadow-float);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--border);">
+        <h3 style="font-size:1.15rem; margin:0;">Nouveau Forfait d'Abonnement</h3>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closePlanModal()" style="padding:6px; border-radius:50%;">
+          <i data-lucide="x" style="width:18px; height:18px;"></i>
+        </button>
+      </div>
+      <form id="form-create-plan">
+        <div class="form-group">
+          <label class="form-label" for="plan-name">Nom du forfait *</label>
+          <input type="text" id="plan-name" class="form-input" placeholder="Ex : Pass Étudiant Mensuel" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="plan-desc">Description</label>
+          <input type="text" id="plan-desc" class="form-input" placeholder="Ex : 20 courses incluses avec chauffeur vérifié">
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label class="form-label" for="plan-price">Prix (HTG) *</label>
+            <input type="number" id="plan-price" class="form-input" placeholder="10000" min="100" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="plan-duration">Durée</label>
+            <select id="plan-duration" class="form-select">
+              <option value="monthly">Mensuel</option>
+              <option value="weekly">Hebdomadaire</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="plan-rides">Courses</label>
+            <input type="number" id="plan-rides" class="form-input" value="20" min="1" required>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
+          <button type="button" class="btn btn-outline btn-sm" onclick="closePlanModal()">Annuler</button>
+          <button type="submit" class="btn btn-primary btn-sm">Enregistrer le Forfait</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Assigner un Chauffeur Dédié -->
+  <div id="modal-assign-driver" style="display:none; position:fixed; inset:0; z-index:999; background:rgba(11,15,26,0.55); backdrop-filter:blur(6px); align-items:center; justify-content:center; padding:16px;">
+    <div class="card" style="max-width:440px; width:100%; padding:24px; border-radius:var(--radius-xl); box-shadow:var(--shadow-float);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--border);">
+        <h3 style="font-size:1.1rem; margin:0;">Assigner un Chauffeur Dédié</h3>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeAssignModal()" style="padding:6px; border-radius:50%;">
+          <i data-lucide="x" style="width:18px; height:18px;"></i>
+        </button>
+      </div>
+      <form id="form-assign-driver">
+        <input type="hidden" id="assign-sub-id">
+        <div class="form-group">
+          <label class="form-label" for="assign-driver-select">Chauffeur</label>
+          <select id="assign-driver-select" class="form-select" required></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="assign-schedule-input">Créneau horaire</label>
+          <input type="text" id="assign-schedule-input" class="form-input" value="07:30 - 18:00 (Lun - Ven)" required>
+        </div>
+        <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeAssignModal()">Annuler</button>
+          <button type="submit" class="btn btn-primary btn-sm">Confirmer l'Assignation</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script src="/assets/js/supabase.js"></script>
   <script src="/assets/js/i18n.js"></script>
   <script src="/assets/js/components/toast.js"></script>
@@ -99,18 +167,21 @@
   <script src="/assets/js/admin/admin-nav.js"></script>
 
   <script>
+    let availableDrivers = [];
+    let currentSubsList = [];
+
     async function loadLiveSubscriptions() {
       try {
         if (window.db) {
           const [subsRes, plansRes, driversRes] = await Promise.all([
-            window.db.from('subscriptions').select('*'),
-            window.db.from('subscription_plans').select('*'),
-            window.db.from('kouriplus_drivers').select('*')
+            window.db.from('kouriplus_subscriptions').select('*').order('created_at', { ascending: false }),
+            window.db.from('subscription_plans').select('*').order('price', { ascending: true }),
+            window.db.from('kouriplus_drivers').select('*').order('full_name', { ascending: true })
           ]);
 
           const plans = plansRes.data || [];
-          const drivers = driversRes.data || [];
-          const subs = subsRes.data || [];
+          availableDrivers = driversRes.data || [];
+          currentSubsList = subsRes.data || [];
 
           // Render Plans
           const plansGrid = document.getElementById('plans-grid');
@@ -125,42 +196,62 @@
                 </div>
                 <p style="font-size:0.85rem; margin-bottom:12px; color:var(--text-muted);">${p.description || ''}</p>
                 <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:14px;">
-                  Formule: ${p.duration_type || 'Mensuel'} • ${p.rides_count ? p.rides_count + ' courses' : 'Illimité'} • Chauffeur Dédié
+                  Formule : ${p.duration_type === 'weekly' ? 'Hebdomadaire' : 'Mensuel'} • ${p.rides_count >= 900 ? 'Illimité' : p.rides_count + ' courses'} • Chauffeur Dédié
                 </div>
                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                  <span class="badge badge-success">Actif</span>
-                  <button type="button" class="btn btn-outline btn-sm" onclick="showToast('info', 'Forfait', 'Forfait ${p.name} actif.')">Détails</button>
+                  <span class="badge ${p.is_active ? 'badge-success' : 'badge-danger'}">${p.is_active ? 'Actif' : 'Inactif'}</span>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="togglePlanStatus('${p.id}', ${p.is_active})">
+                    ${p.is_active ? 'Désactiver' : 'Activer'}
+                  </button>
                 </div>
               </div>
             `).join('');
           }
 
-          // Render Active Subscribers
+          // Render Real Subscribers
           const tbody = document.getElementById('subscribers-tbody');
-          if (subs.length === 0) {
+          if (currentSubsList.length === 0) {
             tbody.innerHTML = `
               <tr>
-                <td data-label="Abonné"><strong>Laurore Jean Clarens</strong><div style="font-size:0.75rem; color:var(--text-muted);">+509 3161-5567</div></td>
-                <td data-label="Forfait"><span class="badge badge-primary">Abònman Wout Travay</span></td>
-                <td data-label="Courses">4 / 20 courses</td>
-                <td data-label="Chauffeur"><strong>Mackenzy Pierre</strong> (Toyota AA-12345)</td>
-                <td data-label="Horaires">07:30 - 18:00 (Lun-Ven)</td>
-                <td data-label="Statut"><span class="badge badge-success">Actif</span></td>
-                <td data-label="Actions"><button type="button" class="btn btn-outline btn-sm" onclick="showToast('info', 'Chauffeur', 'Mackenzy Pierre assigné.')">Changer</button></td>
+                <td colspan="7" style="text-align:center; padding:32px; color:var(--text-muted);">
+                  Aucun abonnement enregistré pour le moment. Les souscriptions clients apparaîtront ici en direct.
+                </td>
               </tr>
             `;
           } else {
-            tbody.innerHTML = subs.map(s => `
-              <tr>
-                <td data-label="Abonné"><strong>${s.rider_name || 'Client Abonné'}</strong></td>
-                <td data-label="Forfait"><span class="badge badge-primary">${s.plan_name || 'Pass Régulier'}</span></td>
-                <td data-label="Courses">${s.rides_used || 0} courses</td>
-                <td data-label="Chauffeur"><strong>${s.driver_name || 'Chauffeur Dédié'}</strong></td>
-                <td data-label="Horaires">08:00 - 18:00</td>
-                <td data-label="Statut"><span class="badge badge-success">Actif</span></td>
-                <td data-label="Actions"><button type="button" class="btn btn-outline btn-sm">Changer</button></td>
-              </tr>
-            `).join('');
+            tbody.innerHTML = currentSubsList.map(s => {
+              const statusBadge = s.status === 'active'
+                ? '<span class="badge badge-success">Actif</span>'
+                : (s.status === 'pending_payment'
+                  ? '<span class="badge badge-warning">En attente</span>'
+                  : '<span class="badge badge-danger">Annulé</span>');
+              const ridesText = Number(s.rides_total || 0) >= 900
+                ? `${s.rides_used || 0} / Illimité`
+                : `${s.rides_used || 0} / ${s.rides_total || 20}`;
+
+              return `
+                <tr>
+                  <td data-label="Abonné">
+                    <strong>${s.rider_name || 'Client'}</strong>
+                    <div style="font-size:0.75rem; color:var(--text-muted);">${s.rider_phone || s.rider_email}</div>
+                  </td>
+                  <td data-label="Forfait"><span class="badge badge-primary">${s.plan_name}</span></td>
+                  <td data-label="Courses">${ridesText}</td>
+                  <td data-label="Chauffeur">
+                    ${s.driver_name ? `<strong>${s.driver_name}</strong><div style="font-size:0.72rem; color:var(--text-muted);">${s.driver_plate || ''}</div>` : '<span style="color:var(--text-muted);">Non assigné</span>'}
+                  </td>
+                  <td data-label="Horaires">${s.schedule_slot || '07:30 - 18:00'}</td>
+                  <td data-label="Statut">${statusBadge}</td>
+                  <td data-label="Actions">
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                      ${s.status === 'pending_payment' ? `<button type="button" class="btn btn-primary btn-sm" onclick="activateSub('${s.id}')">Activer</button>` : ''}
+                      ${s.status !== 'cancelled' ? `<button type="button" class="btn btn-outline btn-sm" onclick="openAssignModal('${s.id}')">Assigner Chauffeur</button>` : ''}
+                      ${s.status !== 'cancelled' ? `<button type="button" class="btn btn-danger btn-sm" onclick="cancelSub('${s.id}')">Annuler</button>` : ''}
+                    </div>
+                  </td>
+                </tr>
+              `;
+            }).join('');
           }
 
           if (window.lucide) window.lucide.createIcons();
@@ -170,24 +261,100 @@
       }
     }
 
-    document.getElementById('btn-create-plan')?.addEventListener('click', async () => {
-      const name = prompt('Nom du nouveau forfait d\'abonnement :');
-      if (name) {
-        const price = parseFloat(prompt('Prix mensuel en Gourdes (HTG) :') || '10000');
-        if (window.db) {
-          await window.db.from('subscription_plans').insert({
-            name,
-            description: 'Forfait personnalisé avec chauffeur dédié.',
-            duration_type: 'monthly',
-            price,
-            plan_type: 'included_rides',
-            rides_count: 20,
-            priority_dispatch: true,
-            is_active: true
-          });
-          showToast('success', 'Plan Créé', `Le forfait "${name}" a été enregistré.`);
-          loadLiveSubscriptions();
-        }
+    async function activateSub(subId) {
+      if (!window.db) return;
+      await window.db.from('kouriplus_subscriptions').update({ status: 'active', updated_at: new Date().toISOString() }).eq('id', subId);
+      showToast('success', 'Abonnement Activé', 'L\'abonnement est maintenant actif.');
+      loadLiveSubscriptions();
+    }
+
+    async function cancelSub(subId) {
+      if (!confirm('Annuler cet abonnement ?')) return;
+      await window.db.from('kouriplus_subscriptions').update({ status: 'cancelled', updated_at: new Date().toISOString() }).eq('id', subId);
+      showToast('warning', 'Annulé', 'L\'abonnement a été annulé.');
+      loadLiveSubscriptions();
+    }
+
+    async function togglePlanStatus(planId, currentlyActive) {
+      if (!window.db) return;
+      await window.db.from('subscription_plans').update({ is_active: !currentlyActive }).eq('id', planId);
+      showToast('info', 'Forfait Mis à Jour', 'Le statut du forfait a été modifié.');
+      loadLiveSubscriptions();
+    }
+
+    // Create Plan Modal
+    function openPlanModal() {
+      document.getElementById('modal-create-plan').style.display = 'flex';
+      if (window.lucide) window.lucide.createIcons();
+    }
+    function closePlanModal() {
+      document.getElementById('modal-create-plan').style.display = 'none';
+    }
+    document.getElementById('btn-create-plan')?.addEventListener('click', openPlanModal);
+    document.getElementById('form-create-plan')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('plan-name').value.trim();
+      const description = document.getElementById('plan-desc').value.trim() || 'Forfait personnalisé avec chauffeur dédié.';
+      const price = parseFloat(document.getElementById('plan-price').value || '10000');
+      const duration_type = document.getElementById('plan-duration').value;
+      const rides_count = parseInt(document.getElementById('plan-rides').value || '20', 10);
+
+      if (window.db) {
+        await window.db.from('subscription_plans').insert({
+          name,
+          description,
+          duration_type,
+          price,
+          plan_type: rides_count >= 900 ? 'unlimited_zone' : 'included_rides',
+          rides_count,
+          priority_dispatch: true,
+          is_active: true
+        });
+        showToast('success', 'Forfait Créé', `Le forfait "${name}" a été enregistré.`);
+        closePlanModal();
+        document.getElementById('form-create-plan').reset();
+        loadLiveSubscriptions();
+      }
+    });
+
+    // Assign Driver Modal
+    function openAssignModal(subId) {
+      document.getElementById('assign-sub-id').value = subId;
+      const sub = currentSubsList.find(s => s.id === subId);
+      const select = document.getElementById('assign-driver-select');
+      select.innerHTML = availableDrivers.map(d =>
+        `<option value="${d.id}" ${sub?.driver_id === d.id ? 'selected' : ''}>${d.full_name} — ${d.vehicle_make} ${d.vehicle_model} (${d.vehicle_plate})</option>`
+      ).join('');
+      if (sub?.schedule_slot) {
+        document.getElementById('assign-schedule-input').value = sub.schedule_slot;
+      }
+      document.getElementById('modal-assign-driver').style.display = 'flex';
+      if (window.lucide) window.lucide.createIcons();
+    }
+    function closeAssignModal() {
+      document.getElementById('modal-assign-driver').style.display = 'none';
+    }
+    document.getElementById('form-assign-driver')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const subId = document.getElementById('assign-sub-id').value;
+      const driverId = document.getElementById('assign-driver-select').value;
+      const schedule_slot = document.getElementById('assign-schedule-input').value.trim();
+      const drv = availableDrivers.find(d => d.id === driverId);
+
+      if (window.db && drv) {
+        await window.db.from('kouriplus_subscriptions').update({
+          driver_id: drv.id,
+          driver_name: drv.full_name,
+          driver_phone: drv.phone,
+          driver_vehicle: `${drv.vehicle_make} ${drv.vehicle_model}`,
+          driver_plate: drv.vehicle_plate,
+          schedule_slot,
+          updated_at: new Date().toISOString()
+        }).eq('id', subId);
+
+        showToast('success', 'Chauffeur Assigné', `${drv.full_name} a été assigné à cet abonnement.`);
+        closeAssignModal();
+        loadLiveSubscriptions();
       }
     });
 

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ht">
+<html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
-  <title>Abònman Mwen — KOURI</title>
+  <title>Mes Abonnements — KOURI</title>
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
@@ -15,8 +15,6 @@
   <meta name="theme-color" content="#0B0F1A">
   <link rel="manifest" href="/manifest.json">
 
-  
-  
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800" rel="stylesheet">
@@ -28,140 +26,67 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    .sub-method-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      background: #FFFFFF;
+    }
+    .sub-method-card:hover {
+      border-color: rgba(11, 15, 26, 0.4);
+    }
+    .sub-method-card.selected {
+      border: 2px solid var(--ink);
+      background: rgba(11, 15, 26, 0.03);
+    }
+  </style>
 </head>
-<body style="background:#FFFFFF; min-height:100dvh;">
+<body style="background:#F8FAFC; min-height:100dvh;">
 
   <div id="kouri-navbar"></div>
 
-  <main style="padding-top: clamp(90px, 12vw, 130px); padding-bottom: 90px;">
+  <main style="padding-top: clamp(90px, 12vw, 130px); padding-bottom: 110px;">
     <div class="container container-narrow">
-      
-      <div style="margin-bottom: 28px;">
-        <div class="badge badge-accent" style="margin-bottom: 8px;">Priyorite & Ekonomi</div>
-        <h1 style="font-size: clamp(1.75rem, 3.5vw, 2.5rem);" data-i18n="subscription_title">Abònman Mwen</h1>
-        <p>Jere plan kous ou, chofè dedye ou, ak orè disponiblite ou.</p>
+
+      <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:24px; flex-wrap:wrap; gap:12px;">
+        <div>
+          <div class="badge badge-accent" style="margin-bottom:8px;">
+            <i data-lucide="crown" style="width:12px; height:12px;"></i> Priorité & Économie
+          </div>
+          <h1 style="font-size: clamp(1.75rem, 3.5vw, 2.5rem);" data-i18n="subscription_title">Mes Abonnements</h1>
+          <p style="color:var(--text-muted);">Souscrivez à un pass mensuel ou hebdomadaire avec chauffeur dédié et tarifs garantis.</p>
+        </div>
+        <a href="/pages/account/wallet.html" class="btn btn-outline btn-sm btn-pill" id="sub-wallet-pill">
+          <i data-lucide="wallet" style="width:14px; height:14px; color:var(--accent);"></i>
+          <span>Solde : <strong id="sub-wallet-balance">0 HTG</strong></span>
+        </a>
       </div>
 
-      <!-- ACTIVE SUBSCRIPTION CARD -->
-      <div class="card" style="border: 2px solid var(--ink); margin-bottom: 32px; box-shadow: var(--shadow-sm);">
-        <div class="card-header">
-          <div>
-            <span class="badge badge-success" style="margin-bottom:6px;">Aktif</span>
-            <h2 style="font-size: 1.4rem;">Abònman Wout Travay (Commuter Pass)</h2>
-            <div style="font-size:0.85rem; color:var(--text-muted);">Mwa Novanm 2026 • Renouvle otomatikman</div>
-          </div>
-          <div style="text-align:right;">
-            <div style="font-size:1.4rem; font-weight:800; font-family:var(--font-heading); color:var(--ink);" data-money-htg="12500">12,500 HTG</div>
-            <div style="font-size:0.75rem; color:var(--text-muted);">pa mwa</div>
-          </div>
-        </div>
-
-        <!-- Usage progress bar -->
-        <div style="background:var(--surface-alt); border-radius:var(--radius-md); padding:16px; margin-bottom:20px;">
-          <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:0.875rem;">
-            <span style="font-weight:600;">Kous ki rete:</span>
-            <span style="font-weight:800; color:var(--ink);">14 sou 20 kous</span>
-          </div>
-          <div style="height:8px; width:100%; background:var(--border); border-radius:var(--radius-full); overflow:hidden;">
-            <div style="height:100%; width:70%; background:var(--accent); border-radius:var(--radius-full);"></div>
-          </div>
-          <div style="display:flex; justify-content:space-between; margin-top:8px; font-size:0.75rem; color:var(--text-muted);">
-            <span>Kòmanse: 1 Nov 2026</span>
-            <span>Ekspire: 30 Nov 2026</span>
-          </div>
-        </div>
-
-        <!-- ASSIGNED DEDICATED DRIVER SECTION (Requested explicitly in prompt) -->
-        <div style="margin-bottom:20px;">
-          <div style="font-size:0.8rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:10px;">
-            Chofè Dedye Asiyen Pou Ou
-          </div>
-          
-          <div style="display:flex; align-items:center; justify-content:space-between; padding:14px; border:1px solid var(--border); border-radius:var(--radius-lg); flex-wrap:wrap; gap:12px;">
-            <div style="display:flex; align-items:center; gap:14px;">
-              <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120" style="width:54px; height:54px; border-radius:50%; object-fit:cover; border:2px solid var(--border);" alt="Chofè">
-              <div>
-                <div style="font-weight:800; font-size:1.05rem;">Mackenzy Pierre</div>
-                <div style="display:flex; align-items:center; gap:6px; font-size:0.8rem; color:var(--text-muted); margin-top:2px;">
-                  <i data-lucide="star" style="width:13px; height:13px; fill:#D97706; color:#D97706;"></i>
-                  <span>4.92 (380+ kous)</span> • <span>Toyota Corolla (Nwa)</span>
-                </div>
-                <div style="font-size:0.75rem; color:var(--accent); font-weight:600; margin-top:3px;">
-                  <i data-lucide="clock" style="width:12px; height:12px;"></i> Orè: 07:30 - 18:00 (Lendi - Vandredi)
-                </div>
-              </div>
-            </div>
-
-            <div style="display:flex; gap:8px;">
-              <a href="tel:+50948112233" class="btn btn-outline btn-sm">
-                <i data-lucide="phone"></i> Rele
-              </a>
-              <span class="badge badge-primary">Plak: AA-12345</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Plan Coverage & Benefits -->
-        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:12px; margin-bottom:20px; font-size:0.85rem;">
-          <div style="padding:10px; background:var(--surface-alt); border-radius:var(--radius-md);">
-            <div style="font-weight:700; color:var(--ink);">Zòn Kouvri</div>
-            <div style="color:var(--text-muted);">Petyonvil, Dèlma, Aewopò</div>
-          </div>
-          <div style="padding:10px; background:var(--surface-alt); border-radius:var(--radius-md);">
-            <div style="font-weight:700; color:var(--ink);">Kategori Machin</div>
-            <div style="color:var(--text-muted);">Kouri Klasik & Moto</div>
-          </div>
-          <div style="padding:10px; background:var(--surface-alt); border-radius:var(--radius-md);">
-            <div style="font-weight:700; color:var(--ink);">Priyorite Dispatch</div>
-            <div style="color:var(--success); font-weight:600;">100% Garanti</div>
-          </div>
-        </div>
-
-        <div style="display:flex; gap:10px; flex-wrap:wrap; border-top:1px solid var(--border); padding-top:16px;">
-          <button type="button" class="btn btn-outline btn-sm" onclick="showToast('info', 'Renouvèlman', 'Renouvèlman otomatik aktif pou 1 Desanm 2026.')">
-            <i data-lucide="refresh-cw"></i> Chanje / Renouvle
-          </button>
-          <button type="button" class="btn btn-danger btn-sm" onclick="confirm('Èske ou sèten ou vle anile abònman sa a?') && showToast('warning', 'Anile', 'Abònman w ap rete aktif jiska fen mwa a.')">
-            Anile Abònman
-          </button>
+      <!-- ACTIVE / PENDING SUBSCRIPTION CONTAINER -->
+      <div id="active-subscription-section" style="margin-bottom: 36px;">
+        <div class="card" style="padding:32px; text-align:center; color:var(--text-muted);">
+          Chargement de votre abonnement...
         </div>
       </div>
 
-      <!-- AVAILABLE PLANS TO EXPLORE -->
-      <div style="margin-top: 40px;">
-        <h2 style="font-size:1.3rem; margin-bottom:16px;" data-i18n="available_plans">Lòt Plan ki disponib yo</h2>
-        
-        <div style="display:grid; grid-template-columns: 1fr; gap:16px;">
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h3 style="font-size:1.15rem;">Kouri Biznis VIP San Limit</h3>
-                <p style="font-size:0.85rem;">Kous san limit nan tout zòn Pòtoprens ak chofè Konfò dedye.</p>
-              </div>
-              <div style="text-align:right;">
-                <div style="font-size:1.25rem; font-weight:800; font-family:var(--font-heading); color:var(--ink);" data-money-htg="35000">35,000 HTG</div>
-                <div style="font-size:0.75rem; color:var(--text-muted);">pa mwa</div>
-              </div>
-            </div>
-            <button type="button" class="btn btn-outline btn-sm btn-block" onclick="showToast('info', 'KOURI VIP', 'Kontakte sèvis kliyan oswa rechaje bous ou pou aktive.')">
-              Chwazi Plan Sa A
-            </button>
-          </div>
+      <!-- AVAILABLE PLANS FROM SUPABASE -->
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:8px;">
+          <h2 style="font-size:1.35rem; margin:0;" data-i18n="available_plans">Forfaits Disponibles</h2>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="loadSubscriptionData()">
+            <i data-lucide="refresh-cw" style="width:14px; height:14px;"></i> Actualiser
+          </button>
+        </div>
 
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h3 style="font-size:1.15rem;">Pake Lekòl / Fanmi Semèn</h3>
-                <p style="font-size:0.85rem;">10 kous pa semèn pou depoze e chache timoun lekòl an sekirite.</p>
-              </div>
-              <div style="text-align:right;">
-                <div style="font-size:1.25rem; font-weight:800; font-family:var(--font-heading); color:var(--ink);" data-money-htg="4500">4,500 HTG</div>
-                <div style="font-size:0.75rem; color:var(--text-muted);">pa semèn</div>
-              </div>
-            </div>
-            <button type="button" class="btn btn-outline btn-sm btn-block" onclick="showToast('info', 'Pake Lekòl', 'Rechaje bous ou pou aktive plan semèn sa a.')">
-              Chwazi Plan Sa A
-            </button>
+        <div id="available-plans-grid" style="display:grid; grid-template-columns: 1fr; gap:16px;">
+          <div class="card" style="padding:28px; text-align:center; color:var(--text-muted);">
+            Chargement des forfaits disponibles...
           </div>
         </div>
       </div>
@@ -169,13 +94,543 @@
     </div>
   </main>
 
+  <!-- Modal: Souscrire / Appliquer à un Abonnement -->
+  <div id="modal-subscribe" style="display:none; position:fixed; inset:0; z-index:999; background:rgba(11,15,26,0.6); backdrop-filter:blur(6px); align-items:center; justify-content:center; padding:16px; overflow-y:auto;">
+    <div class="card" style="max-width:480px; width:100%; padding:24px; border-radius:var(--radius-xl); box-shadow:var(--shadow-float); max-height:92vh; overflow-y:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--border);">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div style="width:36px; height:36px; border-radius:50%; background:rgba(245,158,11,0.12); color:#D97706; display:flex; align-items:center; justify-content:center;">
+            <i data-lucide="crown" style="width:18px; height:18px;"></i>
+          </div>
+          <div>
+            <h3 style="font-size:1.1rem; margin:0;" id="sub-modal-plan-name">Pass KOURI</h3>
+            <div style="font-size:0.8rem; color:var(--text-muted);" id="sub-modal-plan-meta">20 courses • Mensuel</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-close-sub-modal" style="padding:6px; border-radius:50%;">
+          <i data-lucide="x" style="width:18px; height:18px;"></i>
+        </button>
+      </div>
+
+      <div style="background:var(--surface-alt); border-radius:var(--radius-md); padding:14px; margin-bottom:18px; display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-weight:600; font-size:0.9rem;">Montant du forfait :</span>
+        <span style="font-size:1.35rem; font-weight:800; color:var(--ink);" id="sub-modal-plan-price">0 HTG</span>
+      </div>
+
+      <div class="form-group" style="margin-bottom:16px;">
+        <label class="form-label" for="sub-schedule-slot">Créneau horaire souhaité</label>
+        <select id="sub-schedule-slot" class="form-select">
+          <option value="07:30 - 18:00 (Lun - Ven)">07:30 - 18:00 (Lundi - Vendredi)</option>
+          <option value="07:00 - 14:00 (Matin / École)">07:00 - 14:00 (Matin / École)</option>
+          <option value="08:00 - 20:00 (7j / 7 VIP)">08:00 - 20:00 (Tous les jours)</option>
+        </select>
+      </div>
+
+      <div style="margin-bottom:18px;">
+        <label class="form-label" style="margin-bottom:8px; display:block;">Mode d'activation / paiement</label>
+        <div style="display:flex; flex-direction:column; gap:8px;" id="sub-payment-methods">
+          <div class="sub-method-card selected" data-sub-method="wallet">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <i data-lucide="wallet" style="width:18px; height:18px; color:var(--accent);"></i>
+              <div>
+                <div style="font-weight:700; font-size:0.9rem;">Portefeuille KOURI</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);" id="sub-modal-wallet-info">Solde : 0 HTG</div>
+              </div>
+            </div>
+            <span class="badge badge-primary">Instantané</span>
+          </div>
+
+          <div class="sub-method-card" data-sub-method="moncash">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <img src="/assets/img/moncash-logo.svg" alt="MonCash" style="width:24px; height:24px; border-radius:6px; object-fit:contain;">
+              <div>
+                <div style="font-weight:700; font-size:0.9rem;">MonCash</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">Paiement sécurisé In-App</div>
+              </div>
+            </div>
+            <i data-lucide="chevron-right" style="width:16px; height:16px; color:var(--text-muted);"></i>
+          </div>
+
+          <div class="sub-method-card" data-sub-method="natcash">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <img src="/assets/img/natcash-logo.svg" alt="NatCash" style="width:24px; height:24px; border-radius:6px; object-fit:contain;">
+              <div>
+                <div style="font-weight:700; font-size:0.9rem;">NatCash</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">Paiement mobile Natcom</div>
+              </div>
+            </div>
+            <i data-lucide="chevron-right" style="width:16px; height:16px; color:var(--text-muted);"></i>
+          </div>
+
+          <div class="sub-method-card" data-sub-method="pos_request">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <i data-lucide="store" style="width:18px; height:18px; color:var(--success);"></i>
+              <div>
+                <div style="font-weight:700; font-size:0.9rem;">Demande / Paiement en Point de Vente</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">En attente de validation Admin / POS</div>
+              </div>
+            </div>
+            <span class="badge badge-warning">Validation</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="sub-wallet-warning" style="display:none; padding:10px 12px; background:rgba(220,38,38,0.06); border:1px solid rgba(220,38,38,0.2); border-radius:var(--radius-md); margin-bottom:14px; font-size:0.82rem; color:var(--danger);">
+        Solde insuffisant dans votre portefeuille. <a href="/pages/account/wallet.html" style="font-weight:700; text-decoration:underline; color:var(--danger);">Recharger mon portefeuille</a> ou choisissez MonCash / NatCash.
+      </div>
+
+      <button type="button" id="btn-confirm-subscribe" class="btn btn-primary btn-block btn-lg">
+        <i data-lucide="check-circle"></i>
+        <span>Confirmer et Souscrire</span>
+      </button>
+    </div>
+  </div>
+
   <div id="kouri-mobile-nav"></div>
 
   <script src="/assets/js/supabase.js"></script>
   <script src="/assets/js/i18n.js"></script>
   <script src="/assets/js/components/toast.js"></script>
   <script src="/assets/js/components/logo.js"></script>
+  <script src="/assets/js/components/payment-modal.js"></script>
   <script src="/assets/js/auth.js"></script>
   <script src="/assets/js/navbar.js"></script>
+
+  <script>
+    let currentSessionUser = null;
+    let currentPlans = [];
+    let currentSubscription = null;
+    let selectedPlan = null;
+    let selectedSubMethod = 'wallet';
+
+    function formatHTG(val) {
+      return `${Math.round(Number(val || 0)).toLocaleString('fr-FR')} HTG`;
+    }
+
+    function formatDateFR(isoStr) {
+      if (!isoStr) return '-';
+      return new Date(isoStr).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    async function loadSubscriptionData() {
+      const activeContainer = document.getElementById('active-subscription-section');
+      const plansGrid = document.getElementById('available-plans-grid');
+
+      try {
+        const { user, profile } = await window.authService.getCurrentUser();
+        currentSessionUser = profile || user || { email: 'pasaje@kouri.ht', full_name: 'Passager KOURI', phone: '+509 3712-3456', wallet_balance: 0 };
+
+        const email = (currentSessionUser.email || '').trim().toLowerCase();
+        let walletBalance = Number(currentSessionUser.wallet_balance || 0);
+
+        if (window.db && email) {
+          const { data: freshProfile } = await window.db
+            .from('kouriplus_profiles')
+            .select('*')
+            .eq('email', email)
+            .maybeSingle();
+
+          if (freshProfile) {
+            currentSessionUser = { ...currentSessionUser, ...freshProfile };
+            walletBalance = Number(freshProfile.wallet_balance || 0);
+          }
+        }
+
+        document.getElementById('sub-wallet-balance').textContent = formatHTG(walletBalance);
+        document.getElementById('sub-modal-wallet-info').textContent = `Solde disponible : ${formatHTG(walletBalance)}`;
+
+        if (window.db) {
+          const [plansRes, subsRes] = await Promise.all([
+            window.db.from('subscription_plans').select('*').eq('is_active', true).order('price', { ascending: true }),
+            email
+              ? window.db
+                  .from('kouriplus_subscriptions')
+                  .select('*')
+                  .eq('rider_email', email)
+                  .in('status', ['active', 'pending_payment'])
+                  .order('created_at', { ascending: false })
+                  .limit(1)
+              : Promise.resolve({ data: [] })
+          ]);
+
+          currentPlans = plansRes.data || [];
+          currentSubscription = (subsRes.data && subsRes.data.length > 0) ? subsRes.data[0] : null;
+        }
+
+        renderActiveSubscription();
+        renderAvailablePlans();
+        if (window.lucide) window.lucide.createIcons();
+      } catch (err) {
+        console.error('Subscription load error:', err);
+        activeContainer.innerHTML = `<div class="card" style="padding:24px; color:var(--danger);">Impossible de charger vos données d'abonnement : ${err.message}</div>`;
+      }
+    }
+
+    function renderActiveSubscription() {
+      const container = document.getElementById('active-subscription-section');
+      if (!currentSubscription) {
+        container.innerHTML = `
+          <div class="card" style="padding:28px; text-align:center; border:1.5px dashed var(--border); background:#FFFFFF;">
+            <div style="width:52px; height:52px; border-radius:50%; background:rgba(245,158,11,0.12); color:#D97706; display:flex; align-items:center; justify-content:center; margin:0 auto 12px auto;">
+              <i data-lucide="crown" style="width:24px; height:24px;"></i>
+            </div>
+            <h2 style="font-size:1.25rem; margin-bottom:6px;">Aucun abonnement actif pour le moment</h2>
+            <p style="font-size:0.9rem; color:var(--text-muted); max-width:460px; margin:0 auto;">
+              Choisissez un forfait ci-dessous pour bénéficier d'un chauffeur dédié, de tarifs garantis sans majoration et de courses à 0 HTG.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      const sub = currentSubscription;
+      const isPending = sub.status === 'pending_payment';
+      const isUnlimited = Number(sub.rides_total || 0) >= 900;
+      const ridesTotal = Number(sub.rides_total || 20);
+      const ridesUsed = Number(sub.rides_used || 0);
+      const ridesRemaining = Math.max(0, ridesTotal - ridesUsed);
+      const pct = isUnlimited ? 100 : Math.min(100, Math.round((ridesRemaining / Math.max(1, ridesTotal)) * 100));
+
+      const driverHtml = sub.driver_name
+        ? `
+          <div style="display:flex; align-items:center; justify-content:space-between; padding:14px; border:1px solid var(--border); border-radius:var(--radius-lg); flex-wrap:wrap; gap:12px; background:#FFFFFF;">
+            <div style="display:flex; align-items:center; gap:14px;">
+              <div style="width:48px; height:48px; border-radius:50%; background:rgba(37,99,235,0.1); color:var(--accent); display:flex; align-items:center; justify-content:center; font-weight:800;">
+                <i data-lucide="user-check" style="width:22px; height:22px;"></i>
+              </div>
+              <div>
+                <div style="font-weight:800; font-size:1.05rem;">${sub.driver_name}</div>
+                <div style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">
+                  ${sub.driver_vehicle || 'Véhicule KOURI'} • Plaque : <strong>${sub.driver_plate || 'N/A'}</strong>
+                </div>
+                <div style="font-size:0.75rem; color:var(--accent); font-weight:600; margin-top:3px;">
+                  <i data-lucide="clock" style="width:12px; height:12px;"></i> Créneau : ${sub.schedule_slot || '07:30 - 18:00'}
+                </div>
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center;">
+              ${sub.driver_phone ? `<a href="tel:${sub.driver_phone}" class="btn btn-outline btn-sm"><i data-lucide="phone"></i> Appeler</a>` : ''}
+            </div>
+          </div>
+        `
+        : `
+          <div style="padding:14px; border:1px dashed var(--border); border-radius:var(--radius-lg); background:var(--surface-alt); display:flex; align-items:center; gap:12px;">
+            <i data-lucide="clock" style="width:20px; height:20px; color:var(--accent);"></i>
+            <div style="font-size:0.85rem; color:var(--text-muted);">
+              ${isPending
+                ? 'Votre demande est enregistrée. Un administrateur ou point de vente validera le paiement et vous assignera un chauffeur dédié.'
+                : 'Attribution de votre chauffeur dédié en cours par l\'administration KOURI.'}
+            </div>
+          </div>
+        `;
+
+      container.innerHTML = `
+        <div class="card" style="border: 2px solid ${isPending ? 'var(--warning, #D97706)' : 'var(--ink)'}; box-shadow: var(--shadow-sm); background:#FFFFFF;">
+          <div class="card-header">
+            <div>
+              <span class="badge ${isPending ? 'badge-warning' : 'badge-success'}" style="margin-bottom:6px;">
+                ${isPending ? 'En attente de validation' : 'Abonnement Actif'}
+              </span>
+              <h2 style="font-size: 1.35rem;">${sub.plan_name}</h2>
+              <div style="font-size:0.85rem; color:var(--text-muted);">
+                ${sub.duration_type === 'weekly' ? 'Forfait Hebdomadaire' : 'Forfait Mensuel'} • ${sub.auto_renew ? 'Renouvellement activé' : 'Sans renouvellement'}
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:1.4rem; font-weight:800; font-family:var(--font-heading); color:var(--ink);">
+                ${formatHTG(sub.plan_price)}
+              </div>
+              <div style="font-size:0.75rem; color:var(--text-muted);">
+                ${sub.duration_type === 'weekly' ? 'par semaine' : 'par mois'}
+              </div>
+            </div>
+          </div>
+
+          <div style="background:var(--surface-alt); border-radius:var(--radius-md); padding:16px; margin-bottom:20px;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:0.875rem;">
+              <span style="font-weight:600;">Courses disponibles :</span>
+              <span style="font-weight:800; color:var(--ink);">
+                ${isUnlimited ? 'Illimité' : `${ridesRemaining} sur ${ridesTotal} courses`}
+              </span>
+            </div>
+            <div style="height:8px; width:100%; background:var(--border); border-radius:var(--radius-full); overflow:hidden;">
+              <div style="height:100%; width:${pct}%; background:var(--accent); border-radius:var(--radius-full);"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-top:8px; font-size:0.75rem; color:var(--text-muted);">
+              <span>Début : ${formatDateFR(sub.starts_at)}</span>
+              <span>Expiration : ${formatDateFR(sub.ends_at)}</span>
+            </div>
+          </div>
+
+          <div style="margin-bottom:20px;">
+            <div style="font-size:0.78rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:10px;">
+              Chauffeur Dédié Assigné
+            </div>
+            ${driverHtml}
+          </div>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap; border-top:1px solid var(--border); padding-top:16px;">
+            ${!isPending ? `
+              <a href="/pages/rider/home.html" class="btn btn-primary btn-sm">
+                <i data-lucide="navigation"></i> Commander une course (0 HTG)
+              </a>
+            ` : ''}
+            <button type="button" class="btn btn-danger btn-sm" onclick="cancelActiveSubscription('${sub.id}')">
+              <i data-lucide="x-circle"></i> Résilier l'abonnement
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAvailablePlans() {
+      const plansGrid = document.getElementById('available-plans-grid');
+      if (!currentPlans || currentPlans.length === 0) {
+        plansGrid.innerHTML = `<div class="card" style="padding:24px; text-align:center; color:var(--text-muted);">Aucun forfait disponible actuellement.</div>`;
+        return;
+      }
+
+      plansGrid.innerHTML = currentPlans.map(p => {
+        const isCurrentPlan = currentSubscription && currentSubscription.plan_id === p.id;
+        const durationLabel = p.duration_type === 'weekly' ? 'par semaine' : 'par mois';
+        const ridesLabel = p.rides_count >= 900 ? 'Courses illimitées' : `${p.rides_count} courses incluses`;
+
+        return `
+          <div class="card" style="background:#FFFFFF; ${isCurrentPlan ? 'border: 2px solid var(--accent);' : ''}">
+            <div class="card-header" style="align-items:flex-start;">
+              <div>
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+                  <h3 style="font-size:1.15rem; margin:0;">${p.name}</h3>
+                  ${isCurrentPlan ? '<span class="badge badge-success">Forfait Actuel</span>' : ''}
+                </div>
+                <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:8px;">${p.description || ''}</p>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <span class="badge badge-primary">${ridesLabel}</span>
+                  <span class="badge badge-accent">Chauffeur dédié</span>
+                </div>
+              </div>
+              <div style="text-align:right; flex-shrink:0;">
+                <div style="font-size:1.3rem; font-weight:800; font-family:var(--font-heading); color:var(--ink);">
+                  ${formatHTG(p.price)}
+                </div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">${durationLabel}</div>
+              </div>
+            </div>
+            <div style="margin-top:14px;">
+              <button type="button" class="btn ${isCurrentPlan ? 'btn-outline' : 'btn-primary'} btn-sm btn-block" onclick="openSubscribeModal('${p.id}')">
+                <i data-lucide="check-circle"></i>
+                <span>${isCurrentPlan ? 'Renouveler / Modifier ce forfait' : 'Souscrire / Appliquer'}</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openSubscribeModal(planId) {
+      const plan = currentPlans.find(p => p.id === planId);
+      if (!plan) return;
+      selectedPlan = plan;
+
+      document.getElementById('sub-modal-plan-name').textContent = plan.name;
+      const durText = plan.duration_type === 'weekly' ? 'Hebdomadaire' : 'Mensuel';
+      const ridesText = plan.rides_count >= 900 ? 'Illimité' : `${plan.rides_count} courses`;
+      document.getElementById('sub-modal-plan-meta').textContent = `${ridesText} • ${durText}`;
+      document.getElementById('sub-modal-plan-price').textContent = formatHTG(plan.price);
+
+      updateWalletWarning();
+      document.getElementById('modal-subscribe').style.display = 'flex';
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function closeSubscribeModal() {
+      document.getElementById('modal-subscribe').style.display = 'none';
+    }
+
+    function updateWalletWarning() {
+      const warn = document.getElementById('sub-wallet-warning');
+      if (!warn || !selectedPlan) return;
+      const bal = Number(currentSessionUser?.wallet_balance || 0);
+      if (selectedSubMethod === 'wallet' && bal < Number(selectedPlan.price)) {
+        warn.style.display = 'block';
+      } else {
+        warn.style.display = 'none';
+      }
+    }
+
+    document.getElementById('btn-close-sub-modal')?.addEventListener('click', closeSubscribeModal);
+    document.getElementById('modal-subscribe')?.addEventListener('click', (e) => {
+      if (e.target.id === 'modal-subscribe') closeSubscribeModal();
+    });
+
+    document.querySelectorAll('.sub-method-card').forEach(card => {
+      card.addEventListener('click', () => {
+        document.querySelectorAll('.sub-method-card').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        selectedSubMethod = card.getAttribute('data-sub-method');
+        updateWalletWarning();
+      });
+    });
+
+    async function findAvailableDriver() {
+      if (!window.db) return null;
+      try {
+        const { data } = await window.db
+          .from('kouriplus_drivers')
+          .select('*')
+          .in('status', ['online', 'offline'])
+          .limit(1);
+        return (data && data.length > 0) ? data[0] : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function saveSubscriptionRecord({ status, paymentMethod, paymentRef = null }) {
+      const plan = selectedPlan;
+      const schedule = document.getElementById('sub-schedule-slot').value;
+      const days = plan.duration_type === 'weekly' ? 7 : 30;
+      const startsAt = new Date();
+      const endsAt = new Date(startsAt.getTime() + days * 24 * 60 * 60 * 1000);
+      const email = (currentSessionUser.email || 'pasaje@kouri.ht').trim().toLowerCase();
+
+      // Cancel previous active/pending subscriptions for this user before creating new one
+      if (window.db && currentSubscription) {
+        await window.db
+          .from('kouriplus_subscriptions')
+          .update({ status: 'cancelled', updated_at: new Date().toISOString() })
+          .eq('id', currentSubscription.id);
+      }
+
+      const driver = status === 'active' ? await findAvailableDriver() : null;
+
+      const payload = {
+        rider_id: currentSessionUser.id || null,
+        rider_email: email,
+        rider_name: currentSessionUser.full_name || 'Passager KOURI',
+        rider_phone: currentSessionUser.phone || '+509 3712-3456',
+        plan_id: plan.id,
+        plan_name: plan.name,
+        plan_price: Number(plan.price),
+        duration_type: plan.duration_type || 'monthly',
+        rides_total: Number(plan.rides_count || 20),
+        rides_used: 0,
+        status,
+        payment_method: paymentMethod,
+        payment_reference: paymentRef,
+        driver_id: driver?.id || null,
+        driver_name: driver?.full_name || null,
+        driver_phone: driver?.phone || null,
+        driver_vehicle: driver ? `${driver.vehicle_make} ${driver.vehicle_model}` : null,
+        driver_plate: driver?.vehicle_plate || null,
+        schedule_slot: schedule,
+        auto_renew: true,
+        starts_at: startsAt.toISOString(),
+        ends_at: endsAt.toISOString()
+      };
+
+      const { error } = await window.db.from('kouriplus_subscriptions').insert(payload);
+      if (error) throw error;
+    }
+
+    document.getElementById('btn-confirm-subscribe')?.addEventListener('click', async () => {
+      if (!selectedPlan) return;
+      const btn = document.getElementById('btn-confirm-subscribe');
+      const price = Number(selectedPlan.price);
+      const email = (currentSessionUser?.email || '').trim().toLowerCase();
+
+      if (selectedSubMethod === 'wallet') {
+        const bal = Number(currentSessionUser?.wallet_balance || 0);
+        if (bal < price) {
+          showToast('error', 'Solde insuffisant', 'Veuillez recharger votre portefeuille ou choisir MonCash/NatCash.');
+          updateWalletWarning();
+          return;
+        }
+
+        btn.disabled = true;
+        try {
+          const resp = await fetch('/api/payment/debit_wallet', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ user_id: currentSessionUser.id, amount: price })
+          });
+          const resJson = await resp.json();
+          if (!resp.ok || !resJson.ok) {
+            throw new Error(resJson.error || 'Échec du débit du portefeuille.');
+          }
+          await saveSubscriptionRecord({ status: 'active', paymentMethod: 'wallet', paymentRef: 'WALLET-' + Date.now() });
+          closeSubscribeModal();
+          showToast('success', 'Abonnement Activé !', `Votre pass ${selectedPlan.name} est maintenant actif.`);
+          await loadSubscriptionData();
+        } catch (err) {
+          showToast('error', 'Erreur', err.message || 'Impossible de finaliser le paiement.');
+        } finally {
+          btn.disabled = false;
+        }
+        return;
+      }
+
+      if (selectedSubMethod === 'moncash' || selectedSubMethod === 'natcash') {
+        closeSubscribeModal();
+        if (window.KouriPaymentModal) {
+          window.KouriPaymentModal.open({
+            amount: price,
+            method: selectedSubMethod,
+            user_id: currentSessionUser.id,
+            phone: currentSessionUser.phone || null,
+            purpose: 'subscription',
+            onSuccess: async (tx) => {
+              try {
+                await saveSubscriptionRecord({
+                  status: 'active',
+                  paymentMethod: selectedSubMethod,
+                  paymentRef: tx?.reference_id || tx?.transaction_id || 'GATEWAY-' + Date.now()
+                });
+                showToast('success', 'Abonnement Activé !', `Votre pass ${selectedPlan.name} est actif.`);
+                await loadSubscriptionData();
+              } catch (e) {
+                showToast('error', 'Erreur', e.message);
+              }
+            }
+          });
+        } else {
+          showToast('error', 'Erreur', 'Module de paiement non chargé.');
+        }
+        return;
+      }
+
+      if (selectedSubMethod === 'pos_request') {
+        btn.disabled = true;
+        try {
+          await saveSubscriptionRecord({ status: 'pending_payment', paymentMethod: 'pos', paymentRef: 'POS-REQ-' + Date.now() });
+          closeSubscribeModal();
+          showToast('info', 'Demande Enregistrée', 'Votre demande d\'abonnement est en attente de paiement en point de vente.');
+          await loadSubscriptionData();
+        } catch (err) {
+          showToast('error', 'Erreur', err.message);
+        } finally {
+          btn.disabled = false;
+        }
+      }
+    });
+
+    async function cancelActiveSubscription(subId) {
+      if (!confirm('Voulez-vous vraiment résilier votre abonnement actif ?')) return;
+      try {
+        await window.db
+          .from('kouriplus_subscriptions')
+          .update({ status: 'cancelled', updated_at: new Date().toISOString() })
+          .eq('id', subId);
+        showToast('warning', 'Abonnement Résilié', 'Votre abonnement a été annulé.');
+        await loadSubscriptionData();
+      } catch (err) {
+        showToast('error', 'Erreur', err.message);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadSubscriptionData();
+    });
+  </script>
 </body>
 </html>

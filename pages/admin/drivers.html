@@ -16,8 +16,6 @@
   <meta name="theme-color" content="#0B0F1A">
   <link rel="manifest" href="/manifest.json">
 
-  
-  
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800" rel="stylesheet">
@@ -42,11 +40,15 @@
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:12px;">
           <div>
             <h2 style="font-size:1.5rem; margin-bottom:4px;">Chauffeurs Partenaires KOURI</h2>
-            <p style="font-size:0.875rem; color:var(--text-muted);">Vérifiez les documents, approuvez les candidatures et gérez le statut de la flotte.</p>
+            <p style="font-size:0.875rem; color:var(--text-muted);">Ajoutez de nouveaux chauffeurs, vérifiez les candidatures et gérez le statut de la flotte.</p>
           </div>
-          <div style="display:flex; gap:8px;">
-            <button type="button" class="btn btn-outline btn-sm active" id="btn-filter-all" onclick="filterDrivers('all')">Tous (<span id="count-all">0</span>)</button>
-            <button type="button" class="btn btn-outline btn-sm" id="btn-filter-online" onclick="filterDrivers('online')">En Ligne (<span id="count-online">0</span>)</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="btn btn-primary btn-sm btn-pill" id="btn-open-add-driver">
+              <i data-lucide="user-plus"></i> Ajouter un Chauffeur
+            </button>
+            <button type="button" class="btn btn-outline btn-sm active" id="btn-filter-all" onclick="filterDrivers('all', this)">Tous (<span id="count-all">0</span>)</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-filter-online" onclick="filterDrivers('online', this)">En Ligne (<span id="count-online">0</span>)</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-filter-pending" onclick="filterDrivers('pending', this)">En attente (<span id="count-pending">0</span>)</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="loadLiveDrivers()"><i data-lucide="refresh-cw"></i> Actualiser</button>
           </div>
         </div>
@@ -79,6 +81,92 @@
     </main>
   </div>
 
+  <!-- Modal: Ajouter un Chauffeur -->
+  <div id="modal-add-driver" style="display:none; position:fixed; inset:0; z-index:999; background:rgba(11,15,26,0.55); backdrop-filter:blur(6px); align-items:center; justify-content:center; padding:16px; overflow-y:auto;">
+    <div class="card" style="max-width:540px; width:100%; padding:24px; border-radius:var(--radius-xl); box-shadow:var(--shadow-float); max-height:92vh; overflow-y:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; padding-bottom:12px; border-bottom:1px solid var(--border);">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div style="width:36px; height:36px; border-radius:50%; background:rgba(37,99,235,0.1); color:var(--accent); display:flex; align-items:center; justify-content:center;">
+            <i data-lucide="user-plus" style="width:18px; height:18px;"></i>
+          </div>
+          <div>
+            <h3 style="font-size:1.15rem; margin:0;">Ajouter un Chauffeur</h3>
+            <small style="color:var(--text-muted);">Créer directement un compte chauffeur et son véhicule</small>
+          </div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-close-add-driver" style="padding:6px; border-radius:50%;">
+          <i data-lucide="x" style="width:18px; height:18px;"></i>
+        </button>
+      </div>
+
+      <form id="form-add-driver">
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+          <div class="form-group">
+            <label class="form-label" for="add-drv-name">Nom complet *</label>
+            <input type="text" id="add-drv-name" class="form-input" placeholder="Ex : Mackenzy Pierre" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="add-drv-phone">Téléphone *</label>
+            <input type="tel" id="add-drv-phone" class="form-input" placeholder="+509 3712-3456" required>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+          <div class="form-group">
+            <label class="form-label" for="add-drv-email">Adresse e-mail *</label>
+            <input type="email" id="add-drv-email" class="form-input" placeholder="chauffeur@kouri.ht" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="add-drv-category">Catégorie</label>
+            <select id="add-drv-category" class="form-select">
+              <option value="standard">Kouri Classic (Standard)</option>
+              <option value="comfort">Kouri Confort</option>
+              <option value="moto">Moto Kouri</option>
+              <option value="van">Kouri Van</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+          <div class="form-group">
+            <label class="form-label" for="add-drv-make">Marque du véhicule *</label>
+            <input type="text" id="add-drv-make" class="form-input" placeholder="Ex : Toyota" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="add-drv-model">Modèle *</label>
+            <input type="text" id="add-drv-model" class="form-input" placeholder="Ex : Corolla" required>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:12px;">
+          <div class="form-group">
+            <label class="form-label" for="add-drv-plate">Plaque *</label>
+            <input type="text" id="add-drv-plate" class="form-input" placeholder="AA-12345" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="add-drv-color">Couleur</label>
+            <input type="text" id="add-drv-color" class="form-input" placeholder="Noir">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="add-drv-status">Statut initial</label>
+            <select id="add-drv-status" class="form-select">
+              <option value="online">Actif (En ligne)</option>
+              <option value="offline">Approuvé (Hors ligne)</option>
+              <option value="pending">En attente</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
+          <button type="button" class="btn btn-outline btn-md" id="btn-cancel-add-driver">Annuler</button>
+          <button type="submit" class="btn btn-primary btn-md" id="btn-submit-add-driver">
+            <i data-lucide="check"></i> Enregistrer le Chauffeur
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script src="/assets/js/supabase.js"></script>
   <script src="/assets/js/i18n.js"></script>
   <script src="/assets/js/components/toast.js"></script>
@@ -95,12 +183,14 @@
         if (window.db) {
           const { data, error } = await window.db
             .from('kouriplus_drivers')
-            .select('*');
+            .select('*')
+            .order('updated_at', { ascending: false });
 
           if (error) throw error;
           currentDrivers = data || [];
           document.getElementById('count-all').textContent = currentDrivers.length;
           document.getElementById('count-online').textContent = currentDrivers.filter(d => d.status === 'online').length;
+          document.getElementById('count-pending').textContent = currentDrivers.filter(d => d.status === 'pending').length;
           renderDrivers(currentDrivers);
         }
       } catch (err) {
@@ -111,14 +201,32 @@
     function renderDrivers(drivers) {
       const tbody = document.getElementById('drivers-tbody');
       if (!drivers || drivers.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:32px; color:var(--text-muted);">Aucun chauffeur enregistré.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:32px; color:var(--text-muted);">Aucun chauffeur enregistré pour ce filtre.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = drivers.map(d => {
         const isOnline = d.status === 'online';
-        const isApproved = d.status !== 'suspended' && d.status !== 'rejected';
+        const isPending = d.status === 'pending';
+        const isSuspended = d.status === 'suspended' || d.status === 'rejected';
         const defaultAvatar = `https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80`;
+
+        let statusBadgeClass = 'badge-accent';
+        let statusLabel = 'Approuvé';
+        if (isOnline) {
+          statusBadgeClass = 'badge-success';
+          statusLabel = 'En Ligne';
+        } else if (isPending) {
+          statusBadgeClass = 'badge-warning';
+          statusLabel = 'En attente';
+        } else if (isSuspended) {
+          statusBadgeClass = 'badge-danger';
+          statusLabel = 'Suspendu';
+        }
+
+        const actionBtn = isPending
+          ? `<button type="button" class="btn btn-primary btn-sm" onclick="approveDriver('${d.id}')">Approuver</button>`
+          : `<button type="button" class="btn ${!isSuspended ? 'btn-danger' : 'btn-primary'} btn-sm" onclick="toggleDriverStatus('${d.id}', '${d.status}')">${!isSuspended ? 'Suspendre' : 'Réactiver'}</button>`;
 
         return `
           <tr>
@@ -127,27 +235,23 @@
                 <img src="${d.avatar_url || defaultAvatar}" style="width:36px; height:36px; border-radius:50%; object-fit:cover; border:1px solid var(--border);" alt="Avatar">
                 <div>
                   <div style="font-weight:700;">${d.full_name}</div>
-                  <div style="font-size:0.75rem; color:var(--text-muted);">${d.status.toUpperCase()}</div>
+                  <div style="font-size:0.75rem; color:var(--text-muted);">${(d.status || 'offline').toUpperCase()}</div>
                 </div>
               </div>
             </td>
             <td data-label="Téléphone"><strong>${d.phone}</strong></td>
-            <td data-label="Véhicule">${d.vehicle_make} ${d.vehicle_model} (<code>${d.vehicle_plate}</code>)</td>
+            <td data-label="Véhicule">${d.vehicle_make || '-'} ${d.vehicle_model || ''} (<code>${d.vehicle_plate || '-'}</code>)</td>
             <td data-label="Catégorie"><span class="badge badge-primary">${(d.category || 'standard').toUpperCase()}</span></td>
-            <td data-label="Note"><strong>⭐ ${d.rating || '5.00'}</strong></td>
+            <td data-label="Note"><strong><i data-lucide="star" style="width:14px; height:14px; color:#D97706; fill:#D97706; vertical-align:-2px; margin-right:4px;"></i>${d.rating || '5.00'}</strong></td>
             <td data-label="Statut">
-              <span class="badge ${isOnline ? 'badge-success' : (isApproved ? 'badge-accent' : 'badge-danger')}">
-                ${isOnline ? 'En Ligne' : (isApproved ? 'Approuvé' : 'Suspendu')}
-              </span>
+              <span class="badge ${statusBadgeClass}">${statusLabel}</span>
             </td>
             <td data-label="Actions">
               <div style="display:flex; gap:6px;">
-                <button type="button" class="btn btn-outline btn-sm" onclick="showToast('info', 'Documents', 'Dossier de ${d.full_name} vérifié conforme.')">
+                <button type="button" class="btn btn-outline btn-sm" onclick="showToast('info', 'Dossier', 'Dossier de ${d.full_name.replace(/'/g, "\\'")} vérifié.')">
                   Dossier
                 </button>
-                <button type="button" class="btn ${isApproved ? 'btn-danger' : 'btn-primary'} btn-sm" onclick="toggleDriverStatus('${d.id}', '${d.status}')">
-                  ${isApproved ? 'Suspendre' : 'Réactiver'}
-                </button>
+                ${actionBtn}
               </div>
             </td>
           </tr>
@@ -155,6 +259,14 @@
       }).join('');
 
       if (window.lucide) window.lucide.createIcons();
+    }
+
+    async function approveDriver(driverId) {
+      if (window.db) {
+        await window.db.from('kouriplus_drivers').update({ status: 'online' }).eq('id', driverId);
+        showToast('success', 'Chauffeur Approuvé', 'Le chauffeur est maintenant actif et en ligne.');
+        loadLiveDrivers();
+      }
     }
 
     async function toggleDriverStatus(driverId, currentStatus) {
@@ -166,13 +278,103 @@
       }
     }
 
-    function filterDrivers(type) {
+    function filterDrivers(type, btnEl) {
+      document.querySelectorAll('#btn-filter-all, #btn-filter-online, #btn-filter-pending').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+
       if (type === 'online') {
         renderDrivers(currentDrivers.filter(d => d.status === 'online'));
+      } else if (type === 'pending') {
+        renderDrivers(currentDrivers.filter(d => d.status === 'pending'));
       } else {
         renderDrivers(currentDrivers);
       }
     }
+
+    // Add Driver Modal Logic
+    const addModal = document.getElementById('modal-add-driver');
+    const openAddModal = () => {
+      addModal.style.display = 'flex';
+      if (window.lucide) window.lucide.createIcons();
+    };
+    const closeAddModal = () => {
+      addModal.style.display = 'none';
+    };
+
+    document.getElementById('btn-open-add-driver')?.addEventListener('click', openAddModal);
+    document.getElementById('btn-close-add-driver')?.addEventListener('click', closeAddModal);
+    document.getElementById('btn-cancel-add-driver')?.addEventListener('click', closeAddModal);
+    addModal?.addEventListener('click', (e) => {
+      if (e.target === addModal) closeAddModal();
+    });
+
+    document.getElementById('form-add-driver')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fullName = document.getElementById('add-drv-name').value.trim();
+      const phone = document.getElementById('add-drv-phone').value.trim();
+      const email = document.getElementById('add-drv-email').value.trim().toLowerCase();
+      const category = document.getElementById('add-drv-category').value;
+      const make = document.getElementById('add-drv-make').value.trim();
+      const model = document.getElementById('add-drv-model').value.trim();
+      const plate = document.getElementById('add-drv-plate').value.trim().toUpperCase();
+      const color = document.getElementById('add-drv-color').value.trim() || 'Standard';
+      const status = document.getElementById('add-drv-status').value;
+
+      const btn = document.getElementById('btn-submit-add-driver');
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.textContent = 'Enregistrement...';
+
+      try {
+        let userId = null;
+        if (window.db) {
+          const { data: profData, error: profErr } = await window.db
+            .from('kouriplus_profiles')
+            .upsert({
+              email,
+              full_name: fullName,
+              phone,
+              role: 'driver',
+              language: 'fr',
+              currency: 'HTG'
+            }, { onConflict: 'email' })
+            .select()
+            .maybeSingle();
+
+          if (profErr) throw profErr;
+          userId = profData?.id || null;
+
+          const { error: drvErr } = await window.db
+            .from('kouriplus_drivers')
+            .insert({
+              user_id: userId,
+              full_name: fullName,
+              phone,
+              vehicle_make: make,
+              vehicle_model: model,
+              vehicle_plate: plate,
+              vehicle_color: color,
+              category,
+              status,
+              rating: 5.0,
+              total_rides: 0
+            });
+
+          if (drvErr) throw drvErr;
+        }
+
+        showToast('success', 'Chauffeur Ajouté', `${fullName} a été enregistré avec succès dans la flotte.`);
+        closeAddModal();
+        document.getElementById('form-add-driver').reset();
+        loadLiveDrivers();
+      } catch (err) {
+        showToast('error', 'Erreur', err.message || 'Impossible d\'ajouter le chauffeur.');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+        if (window.lucide) window.lucide.createIcons();
+      }
+    });
 
     document.addEventListener('DOMContentLoaded', () => {
       loadLiveDrivers();

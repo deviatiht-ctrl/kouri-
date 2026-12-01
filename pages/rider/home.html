@@ -45,6 +45,11 @@
     .navbar-desktop-wrapper {
       display: none !important;
     }
+    @media (max-width: 768px) {
+      .desktop-only {
+        display: none !important;
+      }
+    }
     /* Pulse Radar Animation for Searching State */
     .radar-pulse {
       width: 80px;
@@ -117,6 +122,18 @@
       <button type="button" id="btn-recenter-gps" class="floating-gps-btn" title="Ma Position (GPS)" data-i18n-title="gps_active">
         <i data-lucide="locate-fixed" style="width:20px; height:20px;"></i>
       </button>
+
+      <!-- Floating Center-Pin Confirmation Bar (Shown during "Ajuster sur la carte") -->
+      <div id="map-pin-confirm-bar" style="display:none; position:absolute; top:16px; left:50%; transform:translateX(-50%); z-index:1010; width:min(92%, 380px); background:rgba(255,255,255,0.97); backdrop-filter:blur(16px); border:1.5px solid var(--border); border-radius:18px; padding:12px 14px; box-shadow:var(--shadow-float);">
+        <div style="font-size:0.72rem; font-weight:700; text-transform:uppercase; color:var(--accent); margin-bottom:2px;">Point de départ sur la carte</div>
+        <div id="map-pin-preview-addr" style="font-size:0.86rem; font-weight:700; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:10px;">Déplacez la carte pour placer l'épingle</div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" id="btn-cancel-map-pin" class="btn btn-outline btn-sm" style="flex:1;">Annuler</button>
+          <button type="button" id="btn-confirm-map-pin" class="btn btn-primary btn-sm" style="flex:2;">
+            <i data-lucide="check" style="width:14px; height:14px;"></i> Confirmer ce point
+          </button>
+        </div>
+      </div>
     </div>
 
     <!-- Draggable Bottom Sheet (Mobile) / Left Side Panel (Desktop) -->
@@ -128,27 +145,33 @@
       <div class="sheet-content" id="sheet-content">
 
         <!-- App Brand Header (Desktop and Mobile) with Wallet, Trips, and Menu -->
-        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
-          <a href="/index.html" style="display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink);">
-            <div data-kouri-logo data-logo-height="28">
-              <img src="/assets/logo-circle.png" alt="KOURI +" style="height:28px; width:28px; border-radius:50%; object-fit:contain; background:#FFFFFF; border:1px solid rgba(11,15,26,0.1);">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); gap: 6px;">
+          <a href="/index.html" style="display: flex; align-items: center; gap: 6px; text-decoration: none; color: var(--ink); flex-shrink: 0;">
+            <div data-kouri-logo data-logo-height="26">
+              <img src="/assets/logo-circle.png" alt="KOURI +" style="height:26px; width:26px; border-radius:50%; object-fit:contain; background:#FFFFFF; border:1px solid rgba(11,15,26,0.1);">
             </div>
           </a>
-          <div style="display: flex; align-items: center; gap: 6px;">
+          <div style="display: flex; align-items: center; gap: 5px; flex-shrink: 0;">
             <!-- Bous Mwen Button -->
-            <a href="/pages/account/wallet.html" class="btn btn-outline btn-sm btn-pill" title="Bous Mwen" style="padding: 4px 10px; min-height: 34px; font-size: 0.78rem; font-weight: 700;">
+            <a href="/pages/account/wallet.html" class="btn btn-outline btn-sm btn-pill" title="Portefeuille" style="padding: 4px 8px; min-height: 32px; font-size: 0.76rem; font-weight: 700;">
               <i data-lucide="wallet" style="width:14px; height:14px; color:var(--accent);"></i>
               <span id="rider-header-bal">0 G</span>
             </a>
 
+            <!-- Abonnements Button -->
+            <a href="/pages/rider/subscription.html" class="btn btn-outline btn-sm btn-pill" title="Abonnements & Pass" style="padding: 4px 8px; min-height: 32px; font-size: 0.76rem; font-weight: 700; border-color: rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.08); color: #92400E;">
+              <i data-lucide="crown" style="width:14px; height:14px; color:#D97706;"></i>
+              <span class="desktop-only">Pass</span>
+            </a>
+
             <!-- Kous Mwen Button -->
-            <a href="/pages/account/trips.html" class="btn btn-ghost btn-sm btn-pill" title="Istwa Kous Mwen" style="padding: 4px 10px; min-height: 34px; font-size: 0.78rem;">
+            <a href="/pages/account/trips.html" class="btn btn-ghost btn-sm btn-pill" title="Historique des courses" style="padding: 4px 8px; min-height: 32px; font-size: 0.76rem; border:1px solid var(--border);">
               <i data-lucide="clock" style="width:14px; height:14px;"></i>
-              <span class="desktop-only" data-i18n="nav_trips">Kous</span>
+              <span class="desktop-only" data-i18n="nav_trips">Courses</span>
             </a>
 
             <!-- Full Account & Menu Drawer Trigger -->
-            <button type="button" id="btn-open-user-menu" class="btn btn-ghost btn-sm" style="width:34px; height:34px; min-width:34px; min-height:34px; padding:0; border-radius:50%; border:1px solid var(--border); display:flex; align-items:center; justify-content:center; cursor:pointer;" title="Pwofil & Paramèt">
+            <button type="button" id="btn-open-user-menu" class="btn btn-ghost btn-sm" style="width:32px; height:32px; min-width:32px; min-height:32px; padding:0; border-radius:50%; border:1px solid var(--border); display:flex; align-items:center; justify-content:center; cursor:pointer;" title="Profil & Paramètres">
               <i data-lucide="menu" style="width:16px; height:16px;"></i>
             </button>
           </div>
@@ -178,17 +201,22 @@
             </div>
           </div>
           <button type="button" class="sub-vip-btn" id="btn-apply-sub-direct">
-            <i data-lucide="check" style="width:13px; height:13px; display:inline-block; vertical-align:middle;"></i> Aplike (0 HTG)
+            <i data-lucide="check" style="width:13px; height:13px; display:inline-block; vertical-align:middle;"></i> Appliquer (0 HTG)
           </button>
         </div>
 
         <!-- 1. STEP: LOCATION SELECTION (DEFAULT) -->
         <div id="step-location" class="step-panel">
-          <div style="margin-bottom: 10px; display:flex; justify-content:space-between; align-items:center;">
+          <div style="margin-bottom: 10px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
             <h2 style="font-size: 1.25rem; margin:0;" data-i18n="where_to">Où allez-vous ?</h2>
-            <span id="gps-status-indicator" class="badge badge-success" style="font-size:10px; display:inline-flex; align-items:center; gap:3px;">
-              <i data-lucide="map-pin" style="width:11px; height:11px;"></i> <span data-i18n="gps_active">GPS Actif</span>
-            </span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button type="button" id="btn-pick-on-map" class="btn btn-ghost btn-xs" style="font-size:11px; font-weight:700; color:var(--accent); padding:3px 8px; border-radius:9999px; border:1px solid rgba(37,99,235,0.22); background:rgba(37,99,235,0.06); display:inline-flex; align-items:center; gap:4px; cursor:pointer;" title="Placer mon point de départ sur la carte">
+                <i data-lucide="map-pin" style="width:11px; height:11px;"></i> Ajuster sur la carte
+              </button>
+              <span id="gps-status-indicator" class="badge badge-success" style="font-size:10px; display:inline-flex; align-items:center; gap:3px;">
+                <i data-lucide="map-pin" style="width:11px; height:11px;"></i> <span data-i18n="gps_active">GPS Actif</span>
+              </span>
+            </div>
           </div>
 
           <!-- Pickup & Destination Inputs with Autocomplete Dropdowns -->
@@ -434,13 +462,19 @@
           <!-- Telegram-Style Liquid Swipe-to-Confirm Button -->
           <div class="liquid-swipe-container" id="liquid-order-swipe" style="margin-top:12px;">
             <div class="liquid-swipe-track-text" id="swipe-track-text">
-              <span id="swipe-action-label" data-i18n="btn_request_kouri">Glise pou Kòmande</span>
+              <span id="swipe-action-label" data-i18n="btn_request_kouri">Glisser pour Commander</span>
               <i data-lucide="chevrons-right" style="width:20px; height:20px;"></i>
             </div>
             <div class="liquid-swipe-slider" id="liquid-swipe-thumb">
               <i data-lucide="arrow-right" style="width:20px; height:20px;"></i>
             </div>
           </div>
+
+          <!-- Instant Test Ride Simulator (Localhost Only) -->
+          <button type="button" id="btn-simulate-rider-trip" class="btn btn-outline btn-block btn-sm" style="display:none; margin-top:10px; border-radius:9999px;">
+            <i data-lucide="play-circle"></i>
+            <span>Simuler une course complète (Test)</span>
+          </button>
         </div>
 
         <!-- 3. STEP: SEARCHING DISPATCH (PULSING RADAR) -->
@@ -449,10 +483,10 @@
             <div class="radar-ring"></div>
             <i data-lucide="navigation" style="width:32px; height:32px; color:var(--accent);"></i>
           </div>
-          <h3 style="margin-bottom:6px;" data-i18n="searching_driver">N ap chèche yon chofè ki toupre w...</h3>
-          <p style="font-size:0.875rem; margin-bottom:20px;" data-i18n="searching_subtitle">Nou kontakte chofè ki pi pre a nan kategori Klasik la.</p>
+          <h3 style="margin-bottom:6px;" data-i18n="searching_driver">Recherche d'un chauffeur à proximité...</h3>
+          <p style="font-size:0.875rem; margin-bottom:20px;" data-i18n="searching_subtitle">Nous contactons le chauffeur le plus proche dans la catégorie choisie.</p>
           <button type="button" id="btn-cancel-search" class="btn btn-outline btn-sm btn-pill">
-            <i data-lucide="x"></i> <span data-i18n="btn_cancel_search">Anile demann lan</span>
+            <i data-lucide="x"></i> <span data-i18n="btn_cancel_search">Annuler la demande</span>
           </button>
         </div>
 
@@ -460,7 +494,7 @@
         <div id="step-assigned" class="step-panel" style="display:none;">
           <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
             <div class="badge badge-success">
-              <i data-lucide="check"></i> <span id="trip-status-text" data-i18n="driver_arriving">Chofè a ap vini</span>
+              <i data-lucide="check"></i> <span id="trip-status-text" data-i18n="driver_arriving">Chauffeur en route</span>
             </div>
             <div style="font-weight:800; font-size:1.15rem; color:var(--ink);" id="driver-eta-label">3 min</div>
           </div>
@@ -469,12 +503,12 @@
           <div class="card" style="padding:14px; margin-bottom:14px;">
             <div style="display:flex; align-items:center; justify-content:space-between;">
               <div style="display:flex; align-items:center; gap:12px;">
-                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100" id="driver-avatar" style="width:48px; height:48px; border-radius:50%; object-fit:cover;" alt="Chofè">
+                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100" id="driver-avatar" style="width:48px; height:48px; border-radius:50%; object-fit:cover;" alt="Chauffeur">
                 <div>
                   <div style="font-weight:700; font-size:1rem;" id="driver-name">Mackenzy Pierre</div>
                   <div style="display:flex; align-items:center; gap:4px; font-size:0.8rem; color:var(--text-muted);">
                     <i data-lucide="star" style="width:13px; height:13px; fill:#D97706; color:#D97706;"></i>
-                    <span id="driver-rating">4.92</span> • <span>Toyota Corolla (Nwa)</span>
+                    <span id="driver-rating">4.92</span> • <span>Toyota Corolla (Noir)</span>
                   </div>
                 </div>
               </div>
@@ -483,16 +517,16 @@
 
             <!-- Action buttons: Call, Chat, Share, SOS -->
             <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:8px; margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
-              <a href="tel:+50937000000" id="btn-call-driver" class="btn btn-outline btn-sm" title="Rele">
+              <a href="tel:+50937000000" id="btn-call-driver" class="btn btn-outline btn-sm" title="Appeler">
                 <i data-lucide="phone"></i>
               </a>
-              <button type="button" id="btn-chat-driver" class="btn btn-outline btn-sm" title="Mesaj">
+              <button type="button" id="btn-chat-driver" class="btn btn-outline btn-sm" title="Message">
                 <i data-lucide="message-square"></i>
               </button>
-              <button type="button" id="btn-share-ride" class="btn btn-outline btn-sm" title="Pataje kous la">
+              <button type="button" id="btn-share-ride" class="btn btn-outline btn-sm" title="Partager la course">
                 <i data-lucide="share-2"></i>
               </button>
-              <button type="button" id="btn-sos-rider" class="btn btn-danger btn-sm" title="SOS Ijans">
+              <button type="button" id="btn-sos-rider" class="btn btn-danger btn-sm" title="SOS Urgence">
                 <i data-lucide="alert-triangle"></i>
               </button>
             </div>
@@ -501,18 +535,18 @@
           <!-- Offline Security Code & QR -->
           <div style="background:var(--surface-alt); border-radius:var(--radius-lg); padding:14px; text-align:center; border:1px solid var(--border);">
             <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:4px;" data-i18n="trip_code_label">
-              Kòd sekirite pou bay chofè a:
+              Code secret à communiquer au chauffeur :
             </div>
             <div style="font-size:2rem; font-weight:800; letter-spacing:4px; font-family:var(--font-heading); color:var(--ink);" id="rider-trip-code">
               582 914
             </div>
             <div style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;" data-i18n="trip_code_help">
-              Chofè a pap ka kòmanse kous la san kòd sa a.
+              Le chauffeur ne pourra pas démarrer la course sans ce code.
             </div>
           </div>
 
           <div style="font-size:0.78rem; color:var(--text-muted); text-align:center; margin-top:12px;">
-            Bay chofè a kòd sekirite sa a lè w ap monte nan machin nan.
+            Communiquez ce code de sécurité au chauffeur au moment de monter.
           </div>
         </div>
 
@@ -520,20 +554,20 @@
         <div id="step-in-progress" class="step-panel" style="display:none;">
           <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
             <div class="badge badge-accent">
-              <i data-lucide="navigation"></i> <span data-i18n="trip_in_progress_badge">Kous la ap fèt</span>
+              <i data-lucide="navigation"></i> <span data-i18n="trip_in_progress_badge">Course en cours</span>
             </div>
-            <div style="font-weight:700; font-size:0.9rem;" id="progress-arrival-time">An wout</div>
+            <div style="font-weight:700; font-size:0.9rem;" id="progress-arrival-time">En route</div>
           </div>
 
           <div class="card" style="padding:14px; margin-bottom:16px;">
-            <div style="font-weight:700; font-size:0.95rem; margin-bottom:4px;" data-i18n="destination_label">Destinasyon :</div>
+            <div style="font-weight:700; font-size:0.95rem; margin-bottom:4px;" data-i18n="destination_label">Destination :</div>
             <div style="color:var(--text-muted); font-size:0.875rem;" id="progress-dest-text">Place Saint-Pierre, Pétion-Ville</div>
           </div>
 
           <!-- SOS Button Full Width -->
           <button type="button" id="btn-emergency-sos" class="btn btn-danger btn-block btn-lg" style="margin-bottom:10px;">
             <i data-lucide="alert-octagon"></i>
-            <span data-i18n="sos_button">SOS Ijans</span>
+            <span data-i18n="sos_button">SOS Urgence</span>
           </button>
         </div>
 
@@ -597,8 +631,14 @@
       <div style="display:flex; flex-direction:column; gap:6px; flex:1;">
         <a href="/pages/account/wallet.html" class="btn btn-ghost btn-lg" style="justify-content:flex-start; padding:12px 14px; border-radius:var(--radius-md); font-weight:600;">
           <i data-lucide="wallet" style="color:var(--accent);"></i>
-          <span style="flex:1; text-align:left;" data-i18n="nav_wallet">Bous Mwen</span>
+          <span style="flex:1; text-align:left;" data-i18n="nav_wallet">Portefeuille</span>
           <span class="badge badge-primary" id="drawer-wallet-badge">0 G</span>
+        </a>
+
+        <a href="/pages/rider/subscription.html" class="btn btn-ghost btn-lg" style="justify-content:flex-start; padding:12px 14px; border-radius:var(--radius-md); font-weight:600;">
+          <i data-lucide="crown" style="color:#D97706;"></i>
+          <span style="flex:1; text-align:left;" data-i18n="nav_subscription">Abonnements & Pass</span>
+          <span class="badge badge-warning" style="font-size:10px;">VIP</span>
         </a>
 
         <a href="/pages/account/trips.html" class="btn btn-ghost btn-lg" style="justify-content:flex-start; padding:12px 14px; border-radius:var(--radius-md); font-weight:600;">
@@ -751,79 +791,173 @@
     let tripProgressInterval = null;
 
     // -------------------------------------------------------------
-    // 1. Automatic GPS Location Detection
+    // 1. Automatic Progressive GPS Location Detection & Pin Adjustment
     // -------------------------------------------------------------
+    let warnedCoarseGps = false;
+    let pendingPinSelection = null;
+
+    async function applyPickupLocation(lat, lng, accuracy = null, { isManualAdjust = false, fitRoute = true } = {}) {
+      pickupCoord = [lng, lat];
+
+      if (kmap && kmap.map) {
+        if (!isManualAdjust) {
+          kmap.setUserLocation(lat, lng, accuracy);
+        }
+        kmap.setPickupPoint(lat, lng, { draggable: true, onDragEnd: handlePickupMarkerDragged });
+        if (!fitRoute) {
+          const targetZoom = accuracy && accuracy > 1000 ? 13 : 16;
+          kmap.map.setView([lat, lng], targetZoom);
+        }
+      }
+
+      const gpsBadge = document.getElementById('gps-status-indicator');
+      if (gpsBadge) {
+        if (isManualAdjust) {
+          gpsBadge.className = 'badge badge-primary';
+          gpsBadge.innerHTML = `<i data-lucide="map-pin" style="width:11px; height:11px;"></i> Position ajustée`;
+        } else if (typeof accuracy === 'number') {
+          if (accuracy <= 150) {
+            gpsBadge.className = 'badge badge-success';
+            gpsBadge.innerHTML = `<i data-lucide="map-pin" style="width:11px; height:11px;"></i> GPS Précis (±${Math.round(accuracy)}m)`;
+          } else if (accuracy <= 1000) {
+            gpsBadge.className = 'badge badge-warning';
+            gpsBadge.innerHTML = `<i data-lucide="map-pin" style="width:11px; height:11px;"></i> GPS ±${Math.round(accuracy)}m`;
+          } else {
+            gpsBadge.className = 'badge badge-warning';
+            gpsBadge.innerHTML = `<i data-lucide="alert-triangle" style="width:11px; height:11px;"></i> Approx. (±${(accuracy / 1000).toFixed(1)} km)`;
+            if (!warnedCoarseGps) {
+              warnedCoarseGps = true;
+              showToast('warning', 'Position Approximative', `Votre appareil donne une position approximative (±${(accuracy / 1000).toFixed(1)} km). Cliquez sur "Ajuster sur la carte" ou déplacez le marqueur.`);
+            }
+          }
+        }
+      }
+
+      const defaultPickup = window.i18n?.getLang() === 'fr' ? 'Ma Position (GPS)' : (window.i18n?.getLang() === 'en' ? 'My Location (GPS)' : 'Pozisyon Mwen (GPS)');
+      try {
+        const placeName = await geocodingService.reverseGeocode(lat, lng);
+        const resolved = placeName || defaultPickup;
+        const pickupEl = document.getElementById('input-pickup');
+        if (pickupEl) pickupEl.value = resolved;
+        const delivPickup = document.getElementById('delivery-pickup');
+        if (delivPickup) delivPickup.value = resolved;
+      } catch (e) {
+        const pickupEl = document.getElementById('input-pickup');
+        if (pickupEl) pickupEl.value = defaultPickup;
+      }
+
+      if (window.lucide) window.lucide.createIcons();
+      await updateRouteAndMap({ fitBounds: fitRoute });
+    }
+
+    async function handlePickupMarkerDragged({ lat, lng }) {
+      showToast('info', 'Point de départ mis à jour', 'Calcul de l\'adresse exacte...');
+      await applyPickupLocation(lat, lng, 10, { isManualAdjust: true, fitRoute: false });
+    }
+
     async function detectUserLocation(centerOnly = false) {
       if (!navigator.geolocation) return;
 
       const gpsBadge = document.getElementById('gps-status-indicator');
       const searchLabel = window.i18n?.getLang() === 'fr' ? 'Recherche GPS...' : (window.i18n?.getLang() === 'en' ? 'Searching GPS...' : 'Rechèch GPS...');
-      if (gpsBadge) gpsBadge.innerHTML = `<i data-lucide="loader-2" class="spin"></i> ${searchLabel}`;
+      if (gpsBadge) {
+        gpsBadge.className = 'badge badge-primary';
+        gpsBadge.innerHTML = `<i data-lucide="loader-2" class="spin" style="width:11px; height:11px;"></i> ${searchLabel}`;
+      }
       if (window.lucide) window.lucide.createIcons();
 
-      navigator.geolocation.getCurrentPosition(
-        async (position) => {
-          const lat = position.coords.latitude;
-          const lng = position.coords.longitude;
-          pickupCoord = [lng, lat];
-
-          if (kmap && kmap.map) {
-            kmap.map.setView([lat, lng], 15);
-            kmap.setPickupPoint(lat, lng);
+      try {
+        let firstFixApplied = false;
+        const bestPos = await geocodingService.getBestPosition({
+          maxWaitMs: 6000,
+          desiredAccuracyM: 35,
+          onUpdate: async (fix) => {
+            if (!firstFixApplied) {
+              firstFixApplied = true;
+              await applyPickupLocation(fix.lat, fix.lng, fix.accuracy, { fitRoute: !centerOnly });
+            }
           }
-
-          const defaultPickup = window.i18n?.getLang() === 'fr' ? 'Ma Position (GPS)' : (window.i18n?.getLang() === 'en' ? 'My Location (GPS)' : 'Pozisyon Mwen (GPS)');
-          try {
-            const rev = await geocodingService.reverse(lng, lat);
-            const placeName = rev?.name || defaultPickup;
-            const pickupEl = document.getElementById('input-pickup');
-            if (pickupEl) pickupEl.value = placeName;
-            const delivPickup = document.getElementById('delivery-pickup');
-            if (delivPickup) delivPickup.value = placeName;
-          } catch (e) {
-            const pickupEl = document.getElementById('input-pickup');
-            if (pickupEl) pickupEl.value = defaultPickup;
-          }
-
-          const activeLabel = window.i18n?.getLang() === 'fr' ? 'GPS Actif' : (window.i18n?.getLang() === 'en' ? 'GPS Active' : 'GPS Aktif');
-          if (gpsBadge) gpsBadge.innerHTML = `<i data-lucide="map-pin" style="width:11px; height:11px;"></i> ${activeLabel}`;
-          if (window.lucide) window.lucide.createIcons();
-
-          if (!centerOnly) {
-            updateRouteAndMap();
-          }
-        },
-        (error) => {
-          console.warn('[GPS] Geolocation warning:', error.message);
-          const manualLabel = window.i18n?.getLang() === 'fr' ? 'GPS Manuel' : (window.i18n?.getLang() === 'en' ? 'Manual GPS' : 'GPS Manyèl');
-          if (gpsBadge) gpsBadge.innerHTML = `<i data-lucide="map-pin-off" style="width:11px; height:11px;"></i> ${manualLabel}`;
-          if (window.lucide) window.lucide.createIcons();
-        },
-        { enableHighAccuracy: true, timeout: 8000 }
-      );
+        });
+        await applyPickupLocation(bestPos.lat, bestPos.lng, bestPos.accuracy, { fitRoute: !centerOnly });
+      } catch (error) {
+        console.warn('[GPS] Geolocation warning:', error.message);
+        if (gpsBadge) {
+          gpsBadge.className = 'badge badge-warning';
+          gpsBadge.innerHTML = `<i data-lucide="map-pin-off" style="width:11px; height:11px;"></i> GPS désactivé`;
+        }
+        if (window.lucide) window.lucide.createIcons();
+        await updateRouteAndMap({ fitBounds: true });
+      }
     }
+
+    // Sync map's internal locate button with pickup input
+    kmap.onUserLocateCallback = async (pos) => {
+      await applyPickupLocation(pos.lat, pos.lng, pos.accuracy, { fitRoute: false });
+    };
 
     // Recenter GPS floating button
     document.getElementById('btn-recenter-gps')?.addEventListener('click', () => {
-      showToast('info', 'Lokalizasyon', 'N ap re-kalkile pozisyon GPS ou...');
+      warnedCoarseGps = false;
+      showToast('info', 'Localisation GPS', 'Actualisation de votre position exacte...');
       detectUserLocation(true);
     });
 
+    // Interactive "Ajuster sur la carte" Pin Picker
+    const pinConfirmBar = document.getElementById('map-pin-confirm-bar');
+    const pinPreviewAddr = document.getElementById('map-pin-preview-addr');
+
+    document.getElementById('btn-pick-on-map')?.addEventListener('click', () => {
+      if (!kmap || !kmap.map) return;
+      sheet.snapTo('peek');
+      document.body.classList.add('hide-bottom-nav');
+      if (pinConfirmBar) pinConfirmBar.style.display = 'block';
+      if (pinPreviewAddr) pinPreviewAddr.textContent = 'Déplacez la carte sous l\'épingle...';
+      pendingPinSelection = { lat: pickupCoord[1], lng: pickupCoord[0] };
+
+      kmap.enableCenterPin(({ lat, lng, address }) => {
+        pendingPinSelection = { lat, lng, address };
+        if (pinPreviewAddr) pinPreviewAddr.textContent = address || `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+      });
+      if (window.lucide) window.lucide.createIcons();
+    });
+
+    document.getElementById('btn-cancel-map-pin')?.addEventListener('click', () => {
+      kmap.disableCenterPin();
+      if (pinConfirmBar) pinConfirmBar.style.display = 'none';
+      document.body.classList.remove('hide-bottom-nav');
+      sheet.snapTo('half');
+    });
+
+    document.getElementById('btn-confirm-map-pin')?.addEventListener('click', async () => {
+      const center = kmap.map.getCenter();
+      const target = pendingPinSelection || { lat: center.lat, lng: center.lng };
+      kmap.disableCenterPin();
+      if (pinConfirmBar) pinConfirmBar.style.display = 'none';
+      document.body.classList.remove('hide-bottom-nav');
+      sheet.snapTo('half');
+      await applyPickupLocation(target.lat, target.lng, 10, { isManualAdjust: true, fitRoute: true });
+      showToast('success', 'Départ confirmé', document.getElementById('input-pickup')?.value || 'Position enregistrée');
+    });
+
     // Check if prefilled trip arrived from index.html Hero
+    let hasPrefilledHeroTrip = false;
     try {
       const savedTrip = sessionStorage.getItem('kouri_hero_trip');
       if (savedTrip) {
         const trip = JSON.parse(savedTrip);
         if (trip.pickup) document.getElementById('input-pickup').value = trip.pickup;
         if (trip.destination) document.getElementById('input-destination').value = trip.destination;
-        if (trip.pickupCoord) pickupCoord = trip.pickupCoord;
+        if (trip.pickupCoord) {
+          pickupCoord = trip.pickupCoord;
+          hasPrefilledHeroTrip = true;
+        }
         if (trip.destCoord) destCoord = trip.destCoord;
       }
     } catch(e) {}
 
     // Core function: Recalculate route and redraw map
-    async function updateRouteAndMap() {
-      kmap.setPickupPoint(pickupCoord[1], pickupCoord[0]);
+    async function updateRouteAndMap(opts = { fitBounds: true }) {
+      kmap.setPickupPoint(pickupCoord[1], pickupCoord[0], { draggable: true, onDragEnd: handlePickupMarkerDragged });
       kmap.setDestinationPoint(destCoord[1], destCoord[0]);
 
       try {
@@ -831,7 +965,9 @@
         if (route && route.success) {
           currentTripRoute = route;
           routingService.renderRouteOnMap(kmap.map, route.routeGeoJSON);
-          kmap.fitBounds(pickupCoord, destCoord);
+          if (opts?.fitBounds !== false) {
+            kmap.fitBounds(pickupCoord, destCoord);
+          }
 
           // Update metrics in category step
           const distEl = document.getElementById('trip-distance-val');
@@ -884,8 +1020,11 @@
     }
 
     kmap.onReady(async () => {
-      await updateRouteAndMap();
-      detectUserLocation();
+      if (hasPrefilledHeroTrip) {
+        await updateRouteAndMap({ fitBounds: true });
+      } else {
+        await detectUserLocation(false);
+      }
     });
 
     // Step switching logic
@@ -1077,21 +1216,27 @@
         if (!user?.email && !user?.id) return;
 
         let activeSub = null;
-        if (window.db) {
+        if (window.db && user.email) {
           const { data } = await window.db
-            .from('subscriptions')
+            .from('kouriplus_subscriptions')
             .select('*')
+            .eq('rider_email', user.email.trim().toLowerCase())
             .eq('status', 'active')
+            .order('created_at', { ascending: false })
+            .limit(1)
             .maybeSingle();
           if (data) activeSub = data;
         }
 
-        if (activeSub || user.has_active_subscription) {
+        if (activeSub) {
           const banner = document.getElementById('sub-vip-card');
           if (banner) {
             banner.style.display = 'flex';
+            const titleEl = document.getElementById('sub-vip-title');
+            if (titleEl) titleEl.textContent = `Pass Actif : ${activeSub.plan_name}`;
             const meta = document.getElementById('sub-vip-meta');
-            if (meta) meta.textContent = `${activeSub?.rides_remaining || 18} courses restantes • 0 HTG`;
+            const rem = Math.max(0, (activeSub.rides_total || 0) - (activeSub.rides_used || 0));
+            if (meta) meta.textContent = `${activeSub.rides_total >= 900 ? 'Illimité' : rem + ' courses restantes'} • 0 HTG`;
           }
           const subAppBadge = document.getElementById('sub-active-banner');
           if (subAppBadge) subAppBadge.style.display = 'flex';
@@ -1101,7 +1246,7 @@
             updateCategoryPrices(currentTripRoute?.distanceKm || 5);
             selectedPaymentMethod = 'subscription';
             showStep('step-categories', 'full');
-            showToast('success', 'Pass Aplike!', 'Kous sa a kouvri 100% pa abònman ou an (0 HTG).');
+            showToast('success', 'Pass Appliqué !', 'Cette course est couverte à 100% par votre abonnement actif (0 HTG).');
           });
         }
       } catch (e) {}
@@ -1175,10 +1320,10 @@
         dropdown.style.display = 'none';
         if (isPickup) {
           pickupCoord = [item.lng, item.lat];
-          showToast('success', 'Kote Ranmase', item.name);
+          showToast('success', 'Point de départ', item.name);
         } else {
           destCoord = [item.lng, item.lat];
-          showToast('success', 'Destinasyon', item.name);
+          showToast('success', 'Destination', item.name);
         }
         updateRouteAndMap();
       }
@@ -1406,25 +1551,28 @@
     function applyRideUpdate(updated) {
       if (!updated || updated.status === lastKnownStatus) return;
       lastKnownStatus = updated.status;
+      const isHt = window.i18n?.getLang() === 'ht';
 
       if (updated.status === 'accepted') {
-        document.getElementById('driver-name').textContent = updated.driver_name || 'Chofè KOURI';
+        document.getElementById('driver-name').textContent = updated.driver_name || (isHt ? 'Chofè KOURI' : 'Chauffeur KOURI');
         document.getElementById('driver-plate').textContent = updated.vehicle_info || 'KOURI +';
         const callBtn = document.getElementById('btn-call-driver');
         if (callBtn && updated.driver_phone) callBtn.href = `tel:${updated.driver_phone}`;
-        document.getElementById('trip-status-text').textContent = 'Chofè a aksepte, l ap vini';
-        document.getElementById('driver-eta-label').textContent = 'An wout';
+        document.getElementById('trip-status-text').textContent = isHt ? 'Chofè a aksepte, l ap vini' : 'Chauffeur en route';
+        document.getElementById('driver-eta-label').textContent = updated.eta_label || '3 min';
         showStep('step-assigned', 'half');
-        showToast('success', 'Chofè Twouve!', `${updated.driver_name || 'Yon chofè'} aksepte kous ou a epi l ap vini.`);
+        showToast('success', isHt ? 'Chofè Twouve!' : 'Chauffeur Trouvé !', `${updated.driver_name || (isHt ? 'Yon chofè' : 'Un chauffeur')} ${isHt ? 'aksepte kous ou a epi l ap vini.' : 'a accepté votre course et est en route.'}`);
       } else if (updated.status === 'arrived') {
         const statusEl = document.getElementById('trip-status-text');
-        if (statusEl) statusEl.textContent = 'Chofè a rive sou plas';
+        if (statusEl) statusEl.textContent = isHt ? 'Chofè a rive sou plas' : 'Le chauffeur est arrivé sur place';
         const etaEl = document.getElementById('driver-eta-label');
-        if (etaEl) etaEl.textContent = 'Sou plas';
+        if (etaEl) etaEl.textContent = isHt ? 'Sou plas' : 'Sur place';
         showStep('step-assigned', 'half');
         showToast('info', isHt ? 'Chofè Rive!' : 'Chauffeur Arrivé !', `${updated.driver_name || (isHt ? 'Chofè a' : 'Le chauffeur')} ${isHt ? 'rive sou plas.' : 'est arrivé sur place.'}`);
       } else if (updated.status === 'in_progress') {
         document.getElementById('progress-dest-text').textContent = updated.destination_address || '';
+        const arrEl = document.getElementById('progress-arrival-time');
+        if (arrEl) arrEl.textContent = isHt ? 'An wout' : 'En route';
         showStep('step-in-progress', 'half');
         showToast('info', isHt ? 'Kous la Kòmanse' : 'Course Démarrée', isHt ? 'Bon vwayaj!' : 'Bonne route !');
       } else if (updated.status === 'completed') {
@@ -1436,11 +1584,131 @@
         }
         showStep('step-completed', 'half');
         showToast('success', isHt ? 'Kous Fini!' : 'Course Terminée !', isHt ? 'Mèsi paske w te vwayaje ak KOURI +.' : 'Merci d\'avoir voyagé avec KOURI +.');
-      } else if (updated.status === 'cancelled') {
+      } else if (updated.status && updated.status.startsWith('cancelled')) {
         stopRideWatchers();
         showStep('step-location', 'half');
         showToast('info', isHt ? 'Kous Anile' : 'Course Annulée', isHt ? 'Kous la anile.' : 'La course a été annulée.');
       }
+    }
+
+    // -------------------------------------------------------------
+    // Localhost End-to-End Ride Lifecycle Simulator
+    // -------------------------------------------------------------
+    let simTimers = [];
+    let simInterval = null;
+
+    function stopRideSimulation() {
+      simTimers.forEach(t => clearTimeout(t));
+      simTimers = [];
+      if (simInterval) { clearInterval(simInterval); simInterval = null; }
+    }
+
+    window.simulateRiderTrip = function() {
+      stopRideWatchers();
+      stopRideSimulation();
+
+      const selectedCard = document.querySelector('.vehicle-card-modern.selected') || document.querySelector('.category-card.selected');
+      const category = selectedCard?.getAttribute('data-cat') || 'standard';
+      const priceEl = selectedCard?.querySelector('.cat-price');
+      const fare = Number(priceEl?.getAttribute('data-money-htg')) || 350;
+      const destAddress = document.getElementById('input-destination')?.value || 'Place Saint-Pierre, Pétion-Ville';
+      const otpCode = String(Math.floor(100000 + Math.random() * 900000));
+
+      const codeEl = document.getElementById('rider-trip-code');
+      if (codeEl) codeEl.textContent = `${otpCode.slice(0, 3)} ${otpCode.slice(3)}`;
+
+      lastKnownStatus = 'requested';
+      showStep('step-searching', 'half');
+      showToast('info', 'Simulation Démarrée', 'Recherche d\'un chauffeur partenaire...');
+
+      // Step 1: Driver accepts after 2.0s and starts approaching pickup
+      simTimers.push(setTimeout(() => {
+        applyRideUpdate({
+          status: 'accepted',
+          driver_name: 'Mackenzy Pierre',
+          driver_phone: '+50948112233',
+          vehicle_info: 'AA-12345',
+          eta_label: '3 min',
+          fare,
+          destination_address: destAddress
+        });
+
+        // Animate approaching car from ~600m away to pickupCoord
+        const startLat = pickupCoord[1] + 0.0055;
+        const startLng = pickupCoord[0] - 0.0045;
+        let step = 0;
+        const totalSteps = 10;
+        if (simInterval) clearInterval(simInterval);
+        simInterval = setInterval(() => {
+          step++;
+          const ratio = Math.min(1, step / totalSteps);
+          const curLat = startLat + (pickupCoord[1] - startLat) * ratio;
+          const curLng = startLng + (pickupCoord[0] - startLng) * ratio;
+          kmap.updateFleet([{ id: 'sim_drv', lat: curLat, lng: curLng, heading: 145, category_id: category, label: 'Mackenzy' }]);
+          const etaEl = document.getElementById('driver-eta-label');
+          if (etaEl && ratio > 0.5 && ratio < 1) etaEl.textContent = '1 min';
+          if (ratio >= 1 && simInterval) {
+            clearInterval(simInterval);
+            simInterval = null;
+          }
+        }, 320);
+      }, 2000));
+
+      // Step 2: Driver arrives at pickup after 5.5s
+      simTimers.push(setTimeout(() => {
+        if (simInterval) { clearInterval(simInterval); simInterval = null; }
+        kmap.updateFleet([{ id: 'sim_drv', lat: pickupCoord[1], lng: pickupCoord[0], heading: 145, category_id: category, label: 'Mackenzy' }]);
+        applyRideUpdate({
+          status: 'arrived',
+          driver_name: 'Mackenzy Pierre'
+        });
+      }, 5500));
+
+      // Step 3: Trip starts (in_progress) after 8.0s and animates to destination
+      simTimers.push(setTimeout(() => {
+        applyRideUpdate({
+          status: 'in_progress',
+          destination_address: destAddress
+        });
+        kmap.fitBounds(pickupCoord, destCoord);
+
+        let step = 0;
+        const totalSteps = 12;
+        if (simInterval) clearInterval(simInterval);
+        simInterval = setInterval(() => {
+          step++;
+          const ratio = Math.min(1, step / totalSteps);
+          const curLat = pickupCoord[1] + (destCoord[1] - pickupCoord[1]) * ratio;
+          const curLng = pickupCoord[0] + (destCoord[0] - pickupCoord[0]) * ratio;
+          kmap.updateFleet([{ id: 'sim_drv', lat: curLat, lng: curLng, heading: 165, category_id: category, label: 'Mackenzy' }]);
+          const arrEl = document.getElementById('progress-arrival-time');
+          if (arrEl) {
+            if (ratio < 0.4) arrEl.textContent = '8 min';
+            else if (ratio < 0.8) arrEl.textContent = '4 min';
+            else arrEl.textContent = '1 min';
+          }
+          if (ratio >= 1 && simInterval) {
+            clearInterval(simInterval);
+            simInterval = null;
+          }
+        }, 320);
+      }, 8000));
+
+      // Step 4: Trip completed & rating screen after 12.2s
+      simTimers.push(setTimeout(() => {
+        if (simInterval) { clearInterval(simInterval); simInterval = null; }
+        kmap.updateFleet([]);
+        applyRideUpdate({
+          status: 'completed',
+          fare
+        });
+      }, 12200));
+    };
+
+    const simBtn = document.getElementById('btn-simulate-rider-trip');
+    if (simBtn && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+      simBtn.style.display = 'flex';
+      simBtn.addEventListener('click', () => window.simulateRiderTrip());
     }
 
     async function dispatchRealRide({ fare, category, paymentMethod, paymentStatus, paymentRef = null, paymentTx = null }) {
@@ -1477,15 +1745,15 @@
           category_id: catId,
           status: 'requested',
           pickup_address: pickupAddress,
-          pickup_lat: 18.5133,
-          pickup_lng: -72.2852,
+          pickup_lat: Number(pickupCoord[1]),
+          pickup_lng: Number(pickupCoord[0]),
           destination_address: destAddress,
-          destination_lat: 18.5150,
-          destination_lng: -72.2880,
+          destination_lat: Number(destCoord[1]),
+          destination_lng: Number(destCoord[0]),
           fare: Number(fare),
           estimated_fare: Number(fare),
-          distance_km: 3.5,
-          duration_min: 12,
+          distance_km: Number(currentTripRoute?.distanceKm || 3.5),
+          duration_min: Number(currentTripRoute?.durationMin || 12),
           trip_code: otpCode,
           otp_code: otpCode,
           payment_method: (paymentMethod === 'moncash' || paymentMethod === 'natcash' || paymentMethod === 'wallet' || paymentMethod === 'subscription') ? paymentMethod : 'cash',
@@ -1540,13 +1808,15 @@
 
     document.getElementById('btn-cancel-search')?.addEventListener('click', async () => {
       stopRideWatchers();
+      stopRideSimulation();
+      const isHt = window.i18n?.getLang() === 'ht';
       if (window.db && activeRideId) {
-        try { await window.db.from('rides').update({ status: 'cancelled' }).eq('id', activeRideId); } catch (e) {}
+        try { await window.db.from('rides').update({ status: 'cancelled_by_rider' }).eq('id', activeRideId); } catch (e) {}
       }
       activeRideId = null;
       lastKnownStatus = null;
       showStep('step-categories', 'full');
-      showToast('info', 'Demann Anile', 'Demann kous la anile.');
+      showToast('info', isHt ? 'Demann Anile' : 'Demande Annulée', isHt ? 'Demann kous la anile.' : 'Votre demande de course a été annulée.');
     });
 
     // Share ride link
@@ -1580,7 +1850,8 @@
     });
 
     document.getElementById('btn-finish-rating')?.addEventListener('click', () => {
-      showToast('success', 'Mèsi!', 'Evalyasyon ou anrejistre avèk siksè.');
+      const isHt = window.i18n?.getLang() === 'ht';
+      showToast('success', isHt ? 'Mèsi!' : 'Merci !', isHt ? 'Evalyasyon ou anrejistre avèk siksè.' : 'Votre évaluation a été enregistrée avec succès.');
       showStep('step-location', 'half');
       updateRouteAndMap();
     });

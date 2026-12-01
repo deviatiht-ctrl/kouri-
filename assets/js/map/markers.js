@@ -74,7 +74,7 @@ export function createMapCenterPin(container) {
     pin = document.createElement('div');
     pin.className = 'map-center-pin';
     pin.innerHTML = `
-      <div class="map-center-pin-bubble" id="center-pin-text">Chwazi kote sa a</div>
+      <div class="map-center-pin-bubble" id="center-pin-text">Déplacer la carte ici</div>
       <svg class="map-center-pin-svg" viewBox="0 0 24 24" fill="none">
         <path d="M12 2C8.13 2 5 5.13 5 9C5 14.25 12 22 12 22C12 22 19 14.25 19 9C19 5.13 15.87 2 12 2Z" fill="#0B0F1A"/>
         <circle cx="12" cy="9" r="3.5" fill="#2563EB"/>

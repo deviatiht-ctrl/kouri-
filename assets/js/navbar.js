@@ -124,6 +124,7 @@ class NavigationBar {
       links = `
         <a href="/" class="navbar-link ${currentPath === '/' || currentPath === '/index.html' ? 'active' : ''}" data-i18n="nav_home">Accueil</a>
         <a href="/pages/rider/home.html" class="navbar-link ${currentPath.includes('/rider/home') ? 'active' : ''}" data-i18n="nav_order">Commander</a>
+        <a href="/pages/rider/subscription.html" class="navbar-link ${currentPath.includes('/rider/subscription') ? 'active' : ''}" data-i18n="nav_subscription">Abonnements</a>
         <a href="/pages/driver/home.html" class="navbar-link ${currentPath.includes('/driver/home') ? 'active' : ''}" data-i18n="nav_driver_portal">Espace Chauffeur</a>
       `;
     } else {
@@ -131,6 +132,7 @@ class NavigationBar {
       links = `
         <a href="/" class="navbar-link ${currentPath === '/' || currentPath === '/index.html' ? 'active' : ''}" data-i18n="nav_home">Accueil</a>
         <a href="/pages/rider/home.html" class="navbar-link ${currentPath.includes('/rider/home') ? 'active' : ''}" data-i18n="nav_order">Commander</a>
+        <a href="/pages/rider/subscription.html" class="navbar-link ${currentPath.includes('/rider/subscription') ? 'active' : ''}" data-i18n="nav_subscription">Abonnements</a>
         <a href="/pages/account/trips.html" class="navbar-link ${currentPath.includes('/account/trips') ? 'active' : ''}" data-i18n="nav_trips">Mes courses</a>
         <a href="/pages/account/wallet.html" class="navbar-link ${currentPath.includes('/account/wallet') ? 'active' : ''}" data-i18n="nav_wallet">Portefeuille</a>
         <a href="/pages/account/profile.html" class="navbar-link ${currentPath.includes('/account/profile') || currentPath.includes('/account/settings') ? 'active' : ''}" data-i18n="nav_account">Compte</a>
@@ -189,6 +191,10 @@ class NavigationBar {
         <a href="/pages/rider/home.html" class="drawer-link ${currentPath.includes('/rider/home') || currentPath === '/' ? 'active' : ''}">
           <span class="drawer-link-left"><i data-lucide="navigation"></i> <span>Commander une course</span></span>
           <i data-lucide="chevron-right" style="width:14px; height:14px; color:var(--text-muted);"></i>
+        </a>
+        <a href="/pages/rider/subscription.html" class="drawer-link ${currentPath.includes('/rider/subscription') ? 'active' : ''}">
+          <span class="drawer-link-left"><i data-lucide="crown"></i> <span>Abonnements & Pass</span></span>
+          <span class="badge badge-accent" style="font-size:10px;">Pass</span>
         </a>
         <a href="/pages/account/trips.html" class="drawer-link ${currentPath.includes('/account/trips') ? 'active' : ''}">
           <span class="drawer-link-left"><i data-lucide="clock"></i> <span>Mes Courses</span></span>
@@ -420,39 +426,47 @@ class NavigationBar {
         </a>
       `;
     } else if (user) {
-      // Logged in Rider - Clean 4-tab liquid dock (No crowding)
+      // Logged in Rider - Clean 5-tab liquid dock including Abonnement
       tabs = `
         <a href="/pages/rider/home.html" class="mobile-nav-item ${path.includes('/rider/home') || path === '/' ? 'active' : ''}">
           <i data-lucide="navigation"></i>
-          <span class="mobile-nav-label" data-i18n="nav_order">Kòmande</span>
+          <span class="mobile-nav-label" data-i18n="nav_order">Commander</span>
         </a>
         <a href="/pages/account/trips.html" class="mobile-nav-item ${path.includes('/account/trips') ? 'active' : ''}">
           <i data-lucide="clock"></i>
-          <span class="mobile-nav-label" data-i18n="nav_trips">Kous</span>
+          <span class="mobile-nav-label" data-i18n="nav_driver_trips">Courses</span>
+        </a>
+        <a href="/pages/rider/subscription.html" class="mobile-nav-item ${path.includes('/rider/subscription') ? 'active' : ''}">
+          <i data-lucide="crown"></i>
+          <span class="mobile-nav-label" data-i18n="nav_subscription">Abonnement</span>
         </a>
         <a href="/pages/account/wallet.html" class="mobile-nav-item ${path.includes('/account/wallet') || path.includes('/rider/wallet') ? 'active' : ''}">
           <i data-lucide="wallet"></i>
-          <span class="mobile-nav-label" data-i18n="nav_wallet">Bous</span>
+          <span class="mobile-nav-label" data-i18n="nav_wallet">Portefeuille</span>
         </a>
         <a href="/pages/account/profile.html" class="mobile-nav-item ${path.includes('/account/profile') || path.includes('/account/settings') ? 'active' : ''}">
           <i data-lucide="user"></i>
-          <span class="mobile-nav-label" data-i18n="nav_account">Kont</span>
+          <span class="mobile-nav-label" data-i18n="nav_account_short">Compte</span>
         </a>
       `;
     } else {
-      // Visitor / Not logged in - Clean 3-tab liquid dock
+      // Visitor / Not logged in - Clean 4-tab liquid dock
       tabs = `
         <a href="/pages/rider/home.html" class="mobile-nav-item ${path.includes('/rider/home') || path === '/' ? 'active' : ''}">
           <i data-lucide="navigation"></i>
-          <span class="mobile-nav-label" data-i18n="nav_order">Kòmande</span>
+          <span class="mobile-nav-label" data-i18n="nav_order">Commander</span>
+        </a>
+        <a href="/pages/rider/subscription.html" class="mobile-nav-item ${path.includes('/rider/subscription') ? 'active' : ''}">
+          <i data-lucide="crown"></i>
+          <span class="mobile-nav-label" data-i18n="nav_subscription">Abonnement</span>
         </a>
         <a href="/pages/driver/home.html" class="mobile-nav-item ${path.includes('/driver/home') ? 'active' : ''}">
           <i data-lucide="car"></i>
-          <span class="mobile-nav-label" data-i18n="nav_driver_portal">Chofè</span>
+          <span class="mobile-nav-label" data-i18n="nav_driver_portal">Chauffeur</span>
         </a>
         <a href="/login.html" class="mobile-nav-item ${path.includes('login') ? 'active' : ''}">
           <i data-lucide="user"></i>
-          <span class="mobile-nav-label" data-i18n="nav_login">Konekte</span>
+          <span class="mobile-nav-label" data-i18n="nav_login">Connexion</span>
         </a>
       `;
     }

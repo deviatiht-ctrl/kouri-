@@ -274,7 +274,7 @@ module.exports = async (req, res) => {
       }
 
       const validMethod = (method.toLowerCase().includes('nat')) ? 'natcash' : 'moncash';
-      const validPurpose = purpose === 'topup' ? 'topup' : (ride_id ? 'ride' : 'topup');
+      const validPurpose = purpose === 'subscription' ? 'subscription' : (purpose === 'topup' ? 'topup' : (ride_id ? 'ride' : 'topup'));
       const referenceId = `KP-${Date.now().toString().slice(-6)}-${Math.floor(1000 + Math.random() * 9000)}`;
 
       const payload = {
