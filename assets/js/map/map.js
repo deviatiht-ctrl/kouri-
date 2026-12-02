@@ -28,11 +28,11 @@ const TILES = {
     }
   },
   light: {
-    url: 'https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',
+    url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
     options: {
       maxZoom: 20,
-      subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
-      attribution: '&copy; Google Maps'
+      subdomains: 'abcd',
+      attribution: '&copy; CARTO &copy; OpenStreetMap'
     }
   },
   osm: {
@@ -43,11 +43,11 @@ const TILES = {
     }
   },
   satellite: {
-    url: 'https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}',
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    overlayUrl: 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
     options: {
-      maxZoom: 20,
-      subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
-      attribution: '&copy; Google Maps Satellite'
+      maxZoom: 19,
+      attribution: '&copy; Esri World Imagery'
     }
   }
 };
@@ -184,6 +184,9 @@ export class KouriMap {
     }
     const cfg = TILES[key];
     this.tileLayer = window.L.tileLayer(cfg.url, cfg.options).addTo(this.map);
+    if (typeof this.tileLayer.bringToBack === 'function') {
+      this.tileLayer.bringToBack();
+    }
     if (key === 'satellite' && cfg.overlayUrl) {
       this.satelliteOverlayLayer = window.L.tileLayer(cfg.overlayUrl, { maxZoom: 19 }).addTo(this.map);
     }
@@ -197,7 +200,7 @@ export class KouriMap {
     loader.innerHTML = `
       <div style="display:flex; flex-direction:column; align-items:center; gap:10px;">
         <div class="map-spinner"></div>
-        <span style="font-size:0.8rem; font-weight:600; color:var(--text-muted);">Chaje kat KOURI...</span>
+        <span style="font-size:0.8rem; font-weight:600; color:var(--text-muted);">Chargement de la carte KOURI...</span>
       </div>
     `;
     this.container.appendChild(loader);
@@ -216,8 +219,8 @@ export class KouriMap {
     this.container.innerHTML = `
       <div class="map-webgl-error">
         <i data-lucide="map-pin-off" style="width:48px; height:48px; color:#DC2626; margin-bottom:12px;"></i>
-        <h3 style="margin-bottom:8px;">Kat la pa ka louvri</h3>
-        <p style="max-width:400px; color:#64748B;">Tanpri verifye koneksyon ou oswa rafrechi navigatè w la.</p>
+        <h3 style="margin-bottom:8px;">La carte n'a pas pu se charger</h3>
+        <p style="max-width:400px; color:#64748B;">Veuillez vérifier votre connexion internet et actualiser votre navigateur.</p>
       </div>
     `;
     if (window.lucide) window.lucide.createIcons();
@@ -226,6 +229,7 @@ export class KouriMap {
   setupControls() {
     // 1. Floating Controls Container
     let ctrlGroup = this.container.querySelector('.map-controls-group');
+    let layerMenu = this.container.querySelector('#map-layers-menu');
     if (!ctrlGroup) {
       const isFr = (window.i18n?.getLang?.() || 'fr') === 'fr';
       const isEn = window.i18n?.getLang?.() === 'en';
@@ -258,7 +262,7 @@ export class KouriMap {
       this.container.appendChild(ctrlGroup);
 
       // Layer Menu Dropdown
-      const layerMenu = document.createElement('div');
+      layerMenu = document.createElement('div');
       layerMenu.className = 'map-layers-menu';
       layerMenu.id = 'map-layers-menu';
       layerMenu.innerHTML = `
@@ -277,23 +281,33 @@ export class KouriMap {
       `;
       this.container.appendChild(layerMenu);
 
+      if (window.L?.DomEvent) {
+        window.L.DomEvent.disableClickPropagation(ctrlGroup);
+        window.L.DomEvent.disableScrollPropagation(ctrlGroup);
+        window.L.DomEvent.disableClickPropagation(layerMenu);
+        window.L.DomEvent.disableScrollPropagation(layerMenu);
+      }
+
       if (window.lucide) window.lucide.createIcons({ root: this.container });
     }
 
     // Event Listeners for Controls
     const btnLayer = this.container.querySelector('#btn-layer-switch');
-    const layerMenu = this.container.querySelector('#map-layers-menu');
+    layerMenu = this.container.querySelector('#map-layers-menu');
     const btnLocate = this.container.querySelector('#btn-locate-me');
     const btnZoomIn = this.container.querySelector('#btn-zoom-in');
     const btnZoomOut = this.container.querySelector('#btn-zoom-out');
 
     btnLayer?.addEventListener('click', (e) => {
+      e.preventDefault();
       e.stopPropagation();
       layerMenu?.classList.toggle('active');
     });
 
     layerMenu?.querySelectorAll('.map-layer-opt').forEach(opt => {
-      opt.addEventListener('click', () => {
+      opt.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
         const layerKey = opt.getAttribute('data-layer');
         this.switchBaseLayer(layerKey);
         layerMenu.classList.remove('active');
@@ -304,9 +318,18 @@ export class KouriMap {
 
     document.addEventListener('click', () => layerMenu?.classList.remove('active'));
 
-    btnLocate?.addEventListener('click', () => this.locateUser());
-    btnZoomIn?.addEventListener('click', () => this.map.zoomIn());
-    btnZoomOut?.addEventListener('click', () => this.map.zoomOut());
+    btnLocate?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.locateUser();
+    });
+    btnZoomIn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.map.zoomIn();
+    });
+    btnZoomOut?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.map.zoomOut();
+    });
   }
 
   switchBaseLayer(layerKey) {

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="ht">
+<html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
-  
-  <title>Paramèt — KOURI</title>
+
+  <title>Paramètres — KOURI +</title>
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
@@ -16,8 +16,6 @@
   <meta name="theme-color" content="#0B0F1A">
   <link rel="manifest" href="/manifest.json">
 
-  
-  
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -27,16 +25,28 @@
   <link rel="stylesheet" href="/assets/css/navbar.css">
   <link rel="stylesheet" href="/assets/css/mobile-nav.css">
 
+  <style>
+    @media (max-width: 900px) {
+      .account-desktop-header,
+      .account-tabs {
+        display: none !important;
+      }
+      .account-main {
+        padding: 16px 0 100px 0 !important;
+      }
+    }
+  </style>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
 </head>
-<body style="background:#FFFFFF; min-height:100dvh; display:flex; flex-direction:column;">
+<body style="background:#F8FAFC; min-height:100dvh; display:flex; flex-direction:column;">
 
-  <!-- Header -->
-  <header style="border-bottom:1px solid var(--border); padding:16px 0; background:#FFFFFF; position:sticky; top:0; z-index:20;">
+  <!-- Desktop Header (Hidden on Mobile) -->
+  <header class="account-desktop-header" style="border-bottom:1px solid var(--border); padding:16px 0; background:#FFFFFF; position:sticky; top:0; z-index:20;">
     <div class="container" style="display:flex; align-items:center; justify-content:space-between;">
       <div style="display:flex; align-items:center; gap:14px;">
-        <a href="/pages/rider/home.html" class="btn btn-ghost btn-sm" style="width:38px; height:38px; padding:0; border-radius:50%; display:flex; align-items:center; justify-content:center; border:1px solid var(--border);" title="Retounen">
+        <a href="/pages/rider/home.html" class="btn btn-ghost btn-sm" style="width:38px; height:38px; padding:0; border-radius:50%; display:flex; align-items:center; justify-content:center; border:1px solid var(--border);" title="Retour">
           <i data-lucide="arrow-left" style="width:18px; height:18px;"></i>
         </a>
         <div data-kouri-logo data-logo-height="28">
@@ -51,79 +61,79 @@
     </div>
   </header>
 
-  <main style="flex:1; padding:24px 0 96px 0;">
+  <main class="account-main" style="flex:1; padding:24px 0 96px 0;">
     <div class="container" style="max-width:680px;">
-      
-      <!-- Nav Tabs -->
-      <div class="account-tabs">
+
+      <!-- Desktop Account Nav Tabs -->
+      <div class="account-tabs" style="margin-bottom:24px; display:flex; align-items:center; gap:6px; flex-wrap:nowrap; overflow-x:auto;">
         <a href="/pages/account/profile.html" class="btn btn-ghost btn-sm btn-pill">
-          <i data-lucide="user" style="width:15px; height:15px;"></i> <span data-i18n="nav_account">Pwofil</span>
+          <i data-lucide="user" style="width:15px; height:15px;"></i> Profil
         </a>
         <a href="/pages/account/wallet.html" class="btn btn-ghost btn-sm btn-pill">
-          <i data-lucide="wallet" style="width:15px; height:15px;"></i> <span data-i18n="nav_wallet">Bous</span>
+          <i data-lucide="wallet" style="width:15px; height:15px;"></i> Portefeuille
         </a>
         <a href="/pages/account/trips.html" class="btn btn-ghost btn-sm btn-pill">
-          <i data-lucide="clock" style="width:15px; height:15px;"></i> <span data-i18n="nav_trips">Kous Mwen</span>
+          <i data-lucide="clock" style="width:15px; height:15px;"></i> Mes courses
         </a>
         <a href="/pages/rider/subscription.html" class="btn btn-ghost btn-sm btn-pill">
-          <i data-lucide="crown" style="width:15px; height:15px;"></i> <span data-i18n="nav_subscription">Abonnements</span>
+          <i data-lucide="crown" style="width:15px; height:15px;"></i> Abonnements
         </a>
         <a href="/pages/account/settings.html" class="btn btn-sm btn-pill" style="background:var(--ink); color:#FFF;">
-          <i data-lucide="settings" style="width:15px; height:15px;"></i> <span data-i18n="admin_settings">Paramèt</span>
+          <i data-lucide="settings" style="width:15px; height:15px;"></i> Paramètres
         </a>
       </div>
 
-      <div style="margin-bottom:24px;">
-        <h1 style="font-size:1.8rem; margin-bottom:4px;" data-i18n="admin_settings">Paramèt Aplikasyon</h1>
-        <p style="color:var(--text-muted); font-size:0.95rem;">Pèsonalize eksperyans ou sou KOURI.</p>
+      <div style="margin-bottom:20px;">
+        <h1 style="font-size:1.75rem; font-weight:800; margin-bottom:4px;">Paramètres de l'Application</h1>
+        <p style="color:var(--text-muted); font-size:0.92rem;">Personnalisez votre expérience sur KOURI +.</p>
       </div>
 
       <!-- Preferences Card -->
-      <div class="card" style="padding:24px; margin-bottom:24px;">
-        <h3 style="font-size:1.15rem; margin-bottom:16px;">Preférans</h3>
+      <div class="card" style="padding:20px; margin-bottom:20px; border-radius:20px;">
+        <h3 style="font-size:1.1rem; margin-bottom:14px;">Préférences</h3>
 
         <div class="form-group">
-          <label class="form-label" for="setting-lang">Lang Aplikasyon an</label>
+          <label class="form-label" for="setting-lang">Langue de l'application</label>
           <select id="setting-lang" class="form-select">
-            <option value="ht">Kreyòl Ayisyen (Defo)</option>
-            <option value="fr">Français</option>
+            <option value="fr">Français (Par défaut)</option>
+            <option value="ht">Créole Haïtien</option>
             <option value="en">English</option>
           </select>
         </div>
 
         <div class="form-group" style="margin-bottom:0;">
-          <label class="form-label" for="setting-currency">Lajan Prensipal</label>
+          <label class="form-label" for="setting-currency">Devise Principale</label>
           <select id="setting-currency" class="form-select">
-            <option value="HTG">Goud Ayisyen (HTG)</option>
-            <option value="USD">Dola Ameriken (USD)</option>
+            <option value="HTG">Gourde Haïtienne (HTG)</option>
+            <option value="USD">Dollar Américain (USD)</option>
           </select>
         </div>
       </div>
 
       <!-- Notifications Card -->
-      <div class="card" style="padding:24px; margin-bottom:24px;">
-        <h3 style="font-size:1.15rem; margin-bottom:16px;">Notifikasyon WhatsApp & SMS</h3>
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid var(--border);">
+      <div class="card" style="padding:20px; margin-bottom:20px; border-radius:20px;">
+        <h3 style="font-size:1.1rem; margin-bottom:14px;">Notifications WhatsApp & SMS</h3>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; padding:8px 0;">
           <div>
-            <div style="font-weight:700; font-size:0.95rem;">Notifikasyon Kous sou WhatsApp</div>
-            <div style="font-size:0.8rem; color:var(--text-muted);">Resevwa PIN sekirite, notifikasyon chofè ak resi otomatik.</div>
+            <div style="font-weight:700; font-size:0.92rem;">Notifications de Course sur WhatsApp</div>
+            <div style="font-size:0.8rem; color:var(--text-muted);">Recevez votre code PIN, les alertes chauffeur et vos reçus automatiques.</div>
           </div>
-          <input type="checkbox" checked style="width:20px; height:20px; accent-color:var(--accent);">
+          <input type="checkbox" checked style="width:20px; height:20px; accent-color:var(--accent); flex-shrink:0;">
         </div>
       </div>
 
       <!-- Account Actions -->
-      <div class="card" style="padding:24px; margin-bottom:24px;">
-        <h3 style="font-size:1.15rem; margin-bottom:16px;">Aksyon Kont</h3>
-        <div style="display:flex; flex-direction:column; gap:12px;">
-          <button type="button" id="btn-settings-logout" class="btn btn-outline" style="justify-content:flex-start;">
+      <div class="card" style="padding:20px; margin-bottom:24px; border-radius:20px;">
+        <h3 style="font-size:1.1rem; margin-bottom:14px;">Actions du Compte</h3>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <button type="button" id="btn-settings-logout" class="btn btn-outline btn-pill" style="justify-content:flex-start;">
             <i data-lucide="log-out"></i>
-            <span data-i18n="nav_logout">Dekonekte nan Kont la</span>
+            <span>Se déconnecter du compte</span>
           </button>
 
-          <button type="button" id="btn-settings-delete" class="btn btn-danger" style="justify-content:flex-start;">
+          <button type="button" id="btn-settings-delete" class="btn btn-danger btn-pill" style="justify-content:flex-start;">
             <i data-lucide="trash-2"></i>
-            <span data-i18n="drawer_delete">Suprime Kont Mwen</span>
+            <span>Supprimer mon Compte</span>
           </button>
         </div>
       </div>
@@ -137,17 +147,17 @@
       <div style="width:52px; height:52px; border-radius:50%; background:var(--danger-subtle); color:var(--danger); display:flex; align-items:center; justify-content:center; margin:0 auto 16px auto;">
         <i data-lucide="trash-2" style="width:26px; height:26px;"></i>
       </div>
-      <h3 style="margin-bottom:8px;">Èske w sèten ou vle suprime kont ou?</h3>
+      <h3 style="margin-bottom:8px;">Êtes-vous sûr de vouloir supprimer votre compte ?</h3>
       <p style="font-size:0.875rem; color:var(--text-muted); margin-bottom:24px;">
-        Aksyon sa a ap efase tout done ou, bous ou ak istwa kous ou nèt. Aksyon sa a irevokab.
+        Cette action effacera définitivement toutes vos données, votre portefeuille et votre historique de courses.
       </p>
 
       <div style="display:flex; gap:12px;">
         <button type="button" id="btn-cancel-settings-delete" class="btn btn-outline" style="flex:1;">
-          Anile
+          Annuler
         </button>
         <button type="button" id="btn-confirm-settings-delete" class="btn btn-danger" style="flex:1;">
-          Wi, Suprime Kont Mwen
+          Oui, Supprimer
         </button>
       </div>
     </div>
@@ -169,8 +179,7 @@
       const langSelect = document.getElementById('setting-lang');
       const curSelect = document.getElementById('setting-currency');
 
-      // Get current settings
-      const currentLang = localStorage.getItem('kouri_lang') || (window.i18n && window.i18n.getLang()) || 'ht';
+      const currentLang = localStorage.getItem('kouri_lang') || (window.i18n && window.i18n.getLang()) || 'fr';
       const currentCur = localStorage.getItem('kouri_currency') || (window.i18n && window.i18n.getCurrency()) || 'HTG';
 
       if (langSelect) langSelect.value = currentLang;
@@ -185,8 +194,8 @@
           await window.authService.updateProfile({ language: newLang });
         } catch(err) {}
 
-        const msg = newLang === 'fr' ? 'Langue changée en Français.' : (newLang === 'en' ? 'Language switched to English.' : 'Lang chanje an Kreyòl Ayisyen.');
-        showToast('success', newLang === 'fr' ? 'Langue' : 'Lang', msg);
+        const msg = newLang === 'fr' ? 'Langue changée en Français.' : (newLang === 'en' ? 'Language switched to English.' : 'Langue changée en Créole Haïtien.');
+        showToast('success', 'Langue mise à jour', msg);
       });
 
       // Handle currency change
@@ -197,7 +206,7 @@
         try {
           await window.authService.updateProfile({ currency: newCur });
         } catch(err) {}
-        showToast('success', 'Lajan', `Lajan prensipal chanje an ${newCur}.`);
+        showToast('success', 'Devise mise à jour', `Devise principale changée en ${newCur}.`);
       });
 
       document.getElementById('btn-settings-logout')?.addEventListener('click', async () => {
@@ -214,7 +223,7 @@
       });
 
       document.getElementById('btn-confirm-settings-delete')?.addEventListener('click', async () => {
-        showToast('info', 'Sipresyon Kont', 'N ap efase done ou yo...');
+        showToast('info', 'Suppression du compte', 'Suppression de vos données en cours...');
         await window.authService.deleteAccount();
       });
     });

@@ -104,6 +104,52 @@
       border-color: var(--ink);
       background-color: var(--surface-alt);
     }
+    /* Responsive Delivery (Colis) Layout */
+    .delivery-rec-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .delivery-rec-grid > * { min-width: 0; }
+    .pkg-type-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .pkg-type-grid button {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 8px 4px !important;
+      font-size: 0.72rem !important;
+      min-width: 0;
+      text-align: center;
+      border-radius: 12px;
+    }
+    .pkg-type-grid button.active {
+      background: var(--ink) !important;
+      color: #FFFFFF !important;
+      border-color: var(--ink) !important;
+    }
+    .delivery-veh-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 420px) {
+      .delivery-rec-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .pkg-type-grid button {
+        font-size: 0.68rem !important;
+        padding: 7px 2px !important;
+      }
+    }
   </style>
 </head>
 <body style="overflow:hidden;">
@@ -260,27 +306,27 @@
           </div>
         </div>
 
-        <!-- NEW STEP: DELIVERY / COLIS REQUEST (Uber Connect Style) -->
+        <!-- NEW STEP: DELIVERY / COLIS REQUEST (Responsive French UI) -->
         <div id="step-delivery" class="step-panel" style="display:none;">
-          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
             <div>
-              <h3 style="font-size:1.15rem; margin:0;" data-i18n="delivery_title">Livraison de Colis & Paquets</h3>
-              <small style="color:var(--text-muted);" data-i18n="delivery_subtitle">Envoyez des documents ou colis rapidement dans toute la ville.</small>
+              <h3 style="font-size:1.08rem; margin:0; font-weight:800;">Livraison de Colis</h3>
+              <small style="color:var(--text-muted); font-size:0.76rem;">Envoyez documents et colis rapidement en ville.</small>
             </div>
-            <span class="badge badge-accent"><i data-lucide="package"></i> KOURI Express</span>
+            <span class="badge badge-accent" style="font-size:0.72rem; white-space:nowrap;"><i data-lucide="package"></i> KOURI Express</span>
           </div>
 
           <!-- Pickup & Destination for Delivery -->
-          <div style="background:var(--surface-alt); border:1.5px solid var(--border); border-radius:var(--radius-lg); padding:10px; margin-bottom:12px;">
+          <div style="background:var(--surface-alt); border:1.5px solid var(--border); border-radius:var(--radius-lg); padding:10px; margin-bottom:10px;">
             <div class="form-group" style="margin-bottom:8px;">
-              <label class="form-label" style="font-size:0.72rem;" data-i18n="delivery_pickup_label">Lieu de ramassage (Expéditeur)</label>
+              <label class="form-label" style="font-size:0.72rem;">Lieu de ramassage (Expéditeur)</label>
               <div class="input-with-icon">
                 <i data-lucide="circle-dot" class="input-icon" style="color:var(--accent);"></i>
                 <input type="text" id="delivery-pickup" class="form-input" placeholder="Lieu de ramassage" value="Ma Position (GPS)">
               </div>
             </div>
             <div class="form-group" style="margin-bottom:0;">
-              <label class="form-label" style="font-size:0.72rem;" data-i18n="delivery_dest_label">Lieu de livraison (Destinataire)</label>
+              <label class="form-label" style="font-size:0.72rem;">Lieu de livraison (Destinataire)</label>
               <div class="input-with-icon">
                 <i data-lucide="map-pin" class="input-icon" style="color:var(--ink);"></i>
                 <input type="text" id="delivery-dest" class="form-input" placeholder="Lieu de livraison" value="Delmas 33, Port-au-Prince">
@@ -289,51 +335,51 @@
           </div>
 
           <!-- Recipient info -->
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
+          <div class="delivery-rec-grid">
             <div class="form-group" style="margin-bottom:0;">
-              <label class="form-label" style="font-size:0.72rem;" data-i18n="delivery_rec_name">Nom du destinataire</label>
+              <label class="form-label" style="font-size:0.72rem;">Nom du destinataire</label>
               <input type="text" id="delivery-rec-name" class="form-input form-input-sm" placeholder="Ex: Jean Pierre">
             </div>
             <div class="form-group" style="margin-bottom:0;">
-              <label class="form-label" style="font-size:0.72rem;" data-i18n="delivery_rec_phone">Téléphone du destinataire *</label>
+              <label class="form-label" style="font-size:0.72rem;">Téléphone destinataire *</label>
               <input type="tel" id="delivery-rec-phone" class="form-input form-input-sm" placeholder="509 3700-0000" required>
             </div>
           </div>
 
           <!-- Package Category Selector -->
-          <div class="form-group" style="margin-bottom:12px;">
-            <label class="form-label" style="font-size:0.75rem;" data-i18n="delivery_pkg_type">Type de colis</label>
-            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px;" id="package-type-selector">
-              <button type="button" class="btn btn-outline btn-sm active" data-type="doc" style="padding:6px 4px; font-size:0.75rem;">
-                <i data-lucide="file-text" style="width:14px; height:14px;"></i> <span data-i18n="pkg_doc">Documents</span>
+          <div class="form-group" style="margin-bottom:10px;">
+            <label class="form-label" style="font-size:0.74rem;">Type de colis</label>
+            <div class="pkg-type-grid" id="package-type-selector">
+              <button type="button" class="btn btn-outline btn-sm active" data-type="doc">
+                <i data-lucide="file-text" style="width:15px; height:15px;"></i> <span>Documents</span>
               </button>
-              <button type="button" class="btn btn-outline btn-sm" data-type="box" style="padding:6px 4px; font-size:0.75rem;">
-                <i data-lucide="package" style="width:14px; height:14px;"></i> <span data-i18n="pkg_box">Petit Colis</span>
+              <button type="button" class="btn btn-outline btn-sm" data-type="box">
+                <i data-lucide="package" style="width:15px; height:15px;"></i> <span>Petit Colis</span>
               </button>
-              <button type="button" class="btn btn-outline btn-sm" data-type="food" style="padding:6px 4px; font-size:0.75rem;">
-                <i data-lucide="utensils" style="width:14px; height:14px;"></i> <span data-i18n="pkg_food">Nourriture / Fragile</span>
+              <button type="button" class="btn btn-outline btn-sm" data-type="food">
+                <i data-lucide="utensils" style="width:15px; height:15px;"></i> <span>Repas / Fragile</span>
               </button>
             </div>
           </div>
 
           <!-- Delivery Vehicle Selection Cards -->
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
-            <div class="card delivery-veh-card selected" data-cat="moto" style="padding:12px; border:2px solid var(--ink); cursor:pointer; text-align:center; border-radius:var(--radius-lg);">
-              <i data-lucide="bike" style="width:26px; height:26px; margin:0 auto 4px auto; color:var(--accent);"></i>
-              <div style="font-weight:700; font-size:0.88rem;" data-i18n="veh_moto_koli">Moto Colis</div>
-              <div style="font-size:0.72rem; color:var(--text-muted); margin-bottom:4px;" data-i18n="moto_koli_desc">Plus rapide • Max 10kg</div>
-              <strong style="color:var(--ink); font-size:1.05rem;" id="delivery-moto-fare">250 HTG</strong>
+          <div class="delivery-veh-grid">
+            <div class="card delivery-veh-card selected" data-cat="moto" style="padding:10px; border:2px solid var(--ink); cursor:pointer; text-align:center; border-radius:var(--radius-lg);">
+              <i data-lucide="bike" style="width:22px; height:22px; margin:0 auto 4px auto; color:var(--accent);"></i>
+              <div style="font-weight:700; font-size:0.84rem;">Moto Colis</div>
+              <div style="font-size:0.7rem; color:var(--text-muted); margin-bottom:4px;">Rapide • Max 10 kg</div>
+              <strong style="color:var(--ink); font-size:0.98rem;" id="delivery-moto-fare">250 HTG</strong>
             </div>
-            <div class="card delivery-veh-card" data-cat="van" style="padding:12px; border:1.5px solid var(--border); cursor:pointer; text-align:center; border-radius:var(--radius-lg);">
-              <i data-lucide="truck" style="width:26px; height:26px; margin:0 auto 4px auto; color:var(--ink);"></i>
-              <div style="font-weight:700; font-size:0.88rem;" data-i18n="veh_van_koli">Van Colis</div>
-              <div style="font-size:0.72rem; color:var(--text-muted); margin-bottom:4px;" data-i18n="van_koli_desc">Grand volume • Max 80kg</div>
-              <strong style="color:var(--ink); font-size:1.05rem;" id="delivery-van-fare">650 HTG</strong>
+            <div class="card delivery-veh-card" data-cat="van" style="padding:10px; border:1.5px solid var(--border); cursor:pointer; text-align:center; border-radius:var(--radius-lg);">
+              <i data-lucide="truck" style="width:22px; height:22px; margin:0 auto 4px auto; color:var(--ink);"></i>
+              <div style="font-weight:700; font-size:0.84rem;">Van Colis</div>
+              <div style="font-size:0.7rem; color:var(--text-muted); margin-bottom:4px;">Grand • Max 80 kg</div>
+              <strong style="color:var(--ink); font-size:0.98rem;" id="delivery-van-fare">650 HTG</strong>
             </div>
           </div>
 
           <button type="button" id="btn-submit-delivery" class="btn btn-primary btn-block btn-lg" style="border-radius:9999px;">
-            <i data-lucide="send"></i> <span data-i18n="btn_submit_delivery">Commander la livraison</span>
+            <i data-lucide="send"></i> <span>Commander la livraison</span>
           </button>
         </div>
 
@@ -708,23 +754,23 @@
     <div class="modal-card-glass">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
         <h3 style="margin:0; font-size:1.15rem; display:flex; align-items:center; gap:8px;">
-          <i data-lucide="map-pin" style="color:var(--accent);"></i> Anrejistre yon Nouvo Kote
+          <i data-lucide="map-pin" style="color:var(--accent);"></i> Enregistrer un Nouveau Lieu
         </h3>
         <button type="button" class="btn btn-ghost btn-sm" id="btn-close-add-place" style="padding:4px; border-radius:50%;"><i data-lucide="x"></i></button>
       </div>
 
       <div class="form-group" style="margin-bottom:12px;">
-        <label class="form-label" style="font-size:0.75rem;">Non Kote a (ex: Kay Mwen, Gym, Legliz, Travay...)</label>
-        <input type="text" id="new-place-name" class="form-input" placeholder="Ex: Kay Mwen" required>
+        <label class="form-label" style="font-size:0.75rem;">Nom du lieu (ex: Maison, Bureau, Gym...)</label>
+        <input type="text" id="new-place-name" class="form-input" placeholder="Ex: Maison" required>
       </div>
 
       <div class="form-group" style="margin-bottom:16px;">
-        <label class="form-label" style="font-size:0.75rem;">Adrès oswa Zòn</label>
+        <label class="form-label" style="font-size:0.75rem;">Adresse ou Quartier</label>
         <input type="text" id="new-place-address" class="form-input" placeholder="Ex: Delmas 33, Rue Panaméricaine..." required>
       </div>
 
       <div class="form-group" style="margin-bottom:20px;">
-        <label class="form-label" style="font-size:0.75rem;">Chwazi yon Ikòn</label>
+        <label class="form-label" style="font-size:0.75rem;">Choisir une icône</label>
         <div style="display:flex; gap:10px;" id="new-place-icons">
           <button type="button" class="btn btn-outline btn-sm place-icon-choice active" data-icon="home" style="border-radius:50%; width:38px; height:38px; padding:0;"><i data-lucide="home"></i></button>
           <button type="button" class="btn btn-outline btn-sm place-icon-choice" data-icon="briefcase" style="border-radius:50%; width:38px; height:38px; padding:0;"><i data-lucide="briefcase"></i></button>
@@ -735,7 +781,7 @@
       </div>
 
       <button type="button" id="btn-save-new-place" class="btn btn-primary btn-block btn-lg" style="border-radius:9999px;">
-        <i data-lucide="save"></i> Anrejistre Kote Sa A
+        <i data-lucide="save"></i> Enregistrer ce Lieu
       </button>
     </div>
   </div>
@@ -1249,7 +1295,7 @@
     document.getElementById('btn-submit-delivery')?.addEventListener('click', async () => {
       const recPhone = document.getElementById('delivery-rec-phone')?.value;
       if (!recPhone) {
-        showToast('error', 'Enfòmasyon Manke', 'Tanpri mete nimewo telefòn moun k ap resevwa koli a.');
+        showToast('error', 'Informations manquantes', 'Veuillez saisir le numéro de téléphone du destinataire.');
         return;
       }
       const selVeh = document.querySelector('.delivery-veh-card.selected');
@@ -1268,9 +1314,9 @@
     // Saved Places System with Persistence & Modal
     // -------------------------------------------------------------
     const DEFAULT_SAVED_PLACES = [
-      { id: '1', name: 'Biwo / Travay', desc: 'Rue Pan Américaine, Pétion-Ville', icon: 'briefcase', lat: 18.5144, lng: -72.2858 },
-      { id: '2', name: 'Aewopò Mais Gâté', desc: 'Boulevard Toussaint Louverture', icon: 'plane', lat: 18.5796, lng: -72.2926 },
-      { id: '3', name: 'Kay Mwen (Maison)', desc: 'Delmas 33, Port-au-Prince', icon: 'home', lat: 18.5432, lng: -72.3012 }
+      { id: '1', name: 'Bureau / Travail', desc: 'Rue Pan Américaine, Pétion-Ville', icon: 'briefcase', lat: 18.5144, lng: -72.2858 },
+      { id: '2', name: 'Aéroport Mais Gâté', desc: 'Boulevard Toussaint Louverture', icon: 'plane', lat: 18.5796, lng: -72.2926 },
+      { id: '3', name: 'Maison', desc: 'Delmas 33, Port-au-Prince', icon: 'home', lat: 18.5432, lng: -72.3012 }
     ];
 
     function getSavedPlaces() {
@@ -1311,7 +1357,7 @@
           if (destInput) destInput.value = name;
 
           destCoord = [lng, lat];
-          showToast('info', 'Destinasyon Chwazi', name);
+          showToast('info', 'Destination sélectionnée', name);
           updateRouteAndMap();
         });
       });
@@ -1343,7 +1389,7 @@
       const name = document.getElementById('new-place-name')?.value.trim();
       const addr = document.getElementById('new-place-address')?.value.trim();
       if (!name || !addr) {
-        showToast('error', 'Enfòmasyon Manke', 'Tanpri mete non an ak adrès la.');
+        showToast('error', 'Informations manquantes', 'Veuillez saisir le nom et l\'adresse.');
         return;
       }
 
@@ -1371,7 +1417,7 @@
       localStorage.setItem('kouri_saved_places', JSON.stringify(places));
       renderSavedPlaces();
       if (modalAddPlace) modalAddPlace.style.display = 'none';
-      showToast('success', 'Kote Anrejistre!', `${name} ajoute nan kote ou anrejistre yo.`);
+      showToast('success', 'Lieu enregistré !', `${name} a été ajouté à vos lieux favoris.`);
     });
 
     // -------------------------------------------------------------
@@ -1545,11 +1591,11 @@
         const b = document.getElementById('promo-discount-badge');
         const t = document.getElementById('promo-discount-text');
         if (b) b.style.display = 'block';
-        if (t) t.textContent = `20% Rabè Aplike pou ${code}!`;
+        if (t) t.textContent = `20% de réduction appliquée (${code})`;
         updateCategoryPrices(currentTripRoute?.distanceKm || 5);
-        showToast('success', 'Kòd Promo Valide!', '20% rabè dedwi sou tout tarif yo.');
+        showToast('success', 'Code promo validé !', '20% de réduction déduite sur votre trajet.');
       } else {
-        showToast('error', 'Kòd Envalid', 'Kòd promo sa a pa egziste oswa li ekspire.');
+        showToast('error', 'Code invalide', 'Ce code promo n\'existe pas ou est expiré.');
       }
     });
 

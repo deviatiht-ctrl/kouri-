@@ -72,18 +72,26 @@
 /* Layer Switcher Dropdown Modal */
 .map-layers-menu {
   position: absolute;
-  top: 70px;
-  right: 20px;
-  z-index: var(--z-map-controls);
-  background: #FFFFFF;
+  top: 20px;
+  right: 72px;
+  z-index: 1005 !important;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(16px);
   border-radius: var(--radius-lg);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-float);
   padding: 8px;
-  width: 220px;
+  width: 200px;
   display: none;
   flex-direction: column;
   gap: 4px;
+}
+
+@media (max-width: 768px) {
+  .map-layers-menu {
+    top: 76px;
+    right: 64px;
+  }
 }
 
 .map-layers-menu.active {
