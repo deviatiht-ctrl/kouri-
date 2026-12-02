@@ -43,14 +43,14 @@
         <div>
           <div class="badge badge-success" style="margin-bottom:8px;">Finances Chauffeur</div>
           <h1 style="font-size: clamp(1.75rem, 3.5vw, 2.5rem);">Revenus et Paiements</h1>
-          <p>Suivez vos gains nets, la commission de la plateforme et vos demandes de retrait.</p>
+          <p>Suivez vos gains nets par course et effectuez vos retraits totaux.</p>
         </div>
         <button type="button" id="btn-request-payout" class="btn btn-primary btn-md btn-pill">
-          <i data-lucide="arrow-up-right"></i> Demander un virement
+          <i data-lucide="arrow-up-right"></i> Demander un retrait total
         </button>
       </div>
 
-      <!-- KPI Summary Cards -->
+      <!-- KPI Summary Cards (Zero Commission Shown) -->
       <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:16px; margin-bottom:28px;">
         <div class="card">
           <div style="font-size:0.8rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px;">Aujourd'hui</div>
@@ -67,20 +67,20 @@
         <div class="card">
           <div style="font-size:0.8rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px;">Solde Disponible</div>
           <div style="font-size:1.8rem; font-weight:800; font-family:var(--font-heading); color:var(--success);" id="earn-avail-amt" data-money-htg="0">0 HTG</div>
-          <div style="font-size:0.775rem; color:var(--text-muted); margin-top:4px;">Disponible pour virement</div>
+          <div style="font-size:0.775rem; color:var(--text-muted); margin-top:4px;">Retrait total uniquement</div>
         </div>
 
         <div class="card">
-          <div style="font-size:0.8rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px;">Commission Plateforme</div>
-          <div style="font-size:1.8rem; font-weight:800; font-family:var(--font-heading); color:var(--ink);">15%</div>
-          <div style="font-size:0.775rem; color:var(--text-muted); margin-top:4px;">Vous conservez 85% du tarif</div>
+          <div style="font-size:0.8rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px;">Points & Discipline</div>
+          <div style="font-size:1.8rem; font-weight:800; font-family:var(--font-heading); color:var(--accent);" id="earn-points-val">100 pts</div>
+          <div style="font-size:0.775rem; color:var(--text-muted); margin-top:4px;" id="earn-discipline-val">Discipline : 100%</div>
         </div>
       </div>
 
       <!-- Chart.js Graph -->
       <div class="card" style="margin-bottom:28px;">
         <div class="card-header">
-          <h3 style="font-size:1.2rem;">Évolution des Revenus (7 derniers jours)</h3>
+          <h3 style="font-size:1.2rem;">Évolution des Revenus Nets (7 derniers jours)</h3>
           <span class="badge badge-primary" id="earn-driver-badge">Semaine en cours</span>
         </div>
         <div style="height:280px; position:relative;">
@@ -88,36 +88,76 @@
         </div>
       </div>
 
-      <!-- Payout Request Modal / Collapsible -->
+      <!-- Total Withdrawal Request Box -->
       <div id="payout-box" class="card" style="display:none; margin-bottom:28px; border:2px solid var(--accent);">
         <div class="card-header">
-          <h3 style="font-size:1.2rem;">Demander un Retrait de vos Revenus</h3>
+          <h3 style="font-size:1.2rem;">Demande de Retrait Total</h3>
           <button type="button" class="btn btn-ghost btn-sm" id="btn-close-payout"><i data-lucide="x"></i></button>
         </div>
-        <p style="font-size:0.85rem; margin-bottom:16px;">Les virements sont traités directement vers votre compte MonCash ou NatCash en moins de 24 heures.</p>
-        
+        <p style="font-size:0.85rem; margin-bottom:16px; color:var(--text-muted);">
+          Conformément à la politique KOURI +, les retraits portent obligatoirement sur la <strong>totalité de votre solde disponible</strong> (cycle hebdomadaire ou mensuel).
+        </p>
+
         <form id="payout-form">
-          <div class="form-group">
-            <label class="form-label">Mode de retrait</label>
-            <select class="form-select" id="payout-method">
-              <option value="moncash" id="opt-moncash">MonCash</option>
-              <option value="natcash" id="opt-natcash">NatCash</option>
-              <option value="bank">Virement Bancaire (Sogebank / Unibank)</option>
-            </select>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:12px;">
+            <div class="form-group">
+              <label class="form-label">Périodicité</label>
+              <select class="form-select" id="payout-cycle">
+                <option value="weekly">Cycle Hebdomadaire (Chaque semaine)</option>
+                <option value="monthly">Cycle Mensuel (Chaque mois)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Canal de retrait</label>
+              <select class="form-select" id="payout-method">
+                <option value="moncash" id="opt-moncash">MonCash (frais de transfert à votre charge)</option>
+                <option value="natcash" id="opt-natcash">NatCash (frais de transfert à votre charge)</option>
+                <option value="pos" id="opt-pos">Point de Vente (POS — Max 10 000 HTG)</option>
+                <option value="bureau" id="opt-bureau">Bureau KOURI + (Sans frais)</option>
+              </select>
+            </div>
           </div>
 
           <div class="form-group">
-            <label class="form-label" id="payout-max-label">Montant à retirer (Disponible : 0 HTG)</label>
-            <input type="number" class="form-input" id="payout-amount" placeholder="Ex: 5000" min="500" max="0" required>
+            <label class="form-label" id="payout-max-label">Montant du retrait total</label>
+            <input type="text" class="form-input" id="payout-amount-display" value="0 HTG" readonly style="font-weight:800; font-size:1.1rem; background:var(--surface-alt);">
+          </div>
+
+          <div id="payout-pos-warning" style="display:none; padding:10px 12px; border-radius:var(--radius-md); background:rgba(220,38,38,0.08); border:1px solid rgba(220,38,38,0.3); color:#B91C1C; font-size:0.82rem; font-weight:600; margin-bottom:12px;">
+            Le retrait en Point de Vente est plafonné à <span id="pos-limit-val">10 000</span> HTG. Votre solde dépasse cette limite : sélectionnez MonCash, NatCash ou le Bureau KOURI +.
+          </div>
+
+          <div style="padding:12px 14px; background:var(--surface-alt); border-radius:var(--radius-md); margin-bottom:16px; font-size:0.86rem;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+              <span>Solde total retiré :</span>
+              <strong id="preview-gross">0 HTG</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:4px; color:var(--text-muted);">
+              <span>Frais de transfert (<span id="preview-fee-label">0%</span>) :</span>
+              <strong id="preview-fee">0 HTG</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding-top:6px; border-top:1px solid var(--border); font-size:0.95rem; color:var(--success); font-weight:800;">
+              <span>Montant net que vous recevrez :</span>
+              <span id="preview-net">0 HTG</span>
+            </div>
           </div>
 
           <button type="submit" id="btn-submit-payout" class="btn btn-primary btn-block btn-lg">
-            <i data-lucide="send"></i> Confirmer la demande de retrait
+            <i data-lucide="send"></i> Confirmer le retrait total
           </button>
         </form>
       </div>
 
-      <!-- Recent Trips Breakdown -->
+      <!-- Withdrawal History -->
+      <div style="margin-bottom:28px;">
+        <h3 style="font-size:1.25rem; margin-bottom:14px;">Historique de vos Retraits</h3>
+        <div id="withdrawals-history-list" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="card" style="padding:16px; text-align:center; color:var(--text-muted); font-size:0.86rem;">Chargement de l'historique...</div>
+        </div>
+      </div>
+
+      <!-- Recent Trips Breakdown (Net Only) -->
       <div>
         <h3 style="font-size:1.25rem; margin-bottom:16px;">Détails des Dernières Courses</h3>
         <div id="earn-trips-list" style="display:flex; flex-direction:column; gap:12px;">
@@ -142,6 +182,52 @@
   <script>
     let earningsChartInstance = null;
     let availableBalanceHtg = 0;
+    let currentDriverObj = null;
+    let withdrawalSettings = {
+      cycle: 'weekly',
+      pos_max_htg: 10000,
+      moncash_fee_rate: 0.02,
+      natcash_fee_rate: 0.02,
+      bureau_fee_rate: 0
+    };
+
+    function getNetFare(ride) {
+      if (ride.driver_net_fare != null && Number(ride.driver_net_fare) > 0) {
+        return Math.round(Number(ride.driver_net_fare));
+      }
+      const gross = Number(ride.fare ?? ride.estimated_fare ?? 0);
+      const commRate = Number(ride.commission_rate ?? 0.20);
+      return Math.max(0, Math.round(gross * (1 - commRate)));
+    }
+
+    function updatePayoutPreview() {
+      const method = document.getElementById('payout-method')?.value || 'moncash';
+      const posMax = Number(withdrawalSettings.pos_max_htg ?? 10000);
+      const rateMap = {
+        moncash: Number(withdrawalSettings.moncash_fee_rate ?? 0.02),
+        natcash: Number(withdrawalSettings.natcash_fee_rate ?? 0.02),
+        pos: 0,
+        bureau: Number(withdrawalSettings.bureau_fee_rate ?? 0)
+      };
+      const feeRate = rateMap[method] ?? 0;
+      const fee = Math.round(availableBalanceHtg * feeRate);
+      const netPayout = Math.max(0, availableBalanceHtg - fee);
+
+      document.getElementById('preview-gross').textContent = `${availableBalanceHtg.toLocaleString('fr-FR')} HTG`;
+      document.getElementById('preview-fee-label').textContent = `${(feeRate * 100).toFixed(1).replace('.0', '')}%`;
+      document.getElementById('preview-fee').textContent = fee > 0 ? `-${fee.toLocaleString('fr-FR')} HTG` : '0 HTG';
+      document.getElementById('preview-net').textContent = `${netPayout.toLocaleString('fr-FR')} HTG`;
+
+      const posWarn = document.getElementById('payout-pos-warning');
+      const submitBtn = document.getElementById('btn-submit-payout');
+      const overPos = method === 'pos' && availableBalanceHtg > posMax;
+      if (posWarn) {
+        posWarn.style.display = overPos ? 'block' : 'none';
+        const limitSpan = document.getElementById('pos-limit-val');
+        if (limitSpan) limitSpan.textContent = posMax.toLocaleString('fr-FR');
+      }
+      if (submitBtn) submitBtn.disabled = overPos || availableBalanceHtg < 500;
+    }
 
     function renderEarningsChart(dayValues) {
       const ctx = document.getElementById('earningsChart').getContext('2d');
@@ -151,7 +237,7 @@
         data: {
           labels: ['J-6', 'J-5', 'J-4', 'J-3', 'J-2', 'Hier', "Aujourd'hui"],
           datasets: [{
-            label: 'Revenus (HTG)',
+            label: 'Gains nets (HTG)',
             data: dayValues,
             backgroundColor: '#0B0F1A',
             borderRadius: 8,
@@ -172,33 +258,58 @@
 
     async function loadDriverEarnings() {
       const listEl = document.getElementById('earn-trips-list');
+      const wListEl = document.getElementById('withdrawals-history-list');
       try {
         const { user, driver } = await window.authService.getCurrentDriver();
         if (!user) {
           window.location.href = '/login.html?redirect=' + encodeURIComponent(window.location.pathname);
           return;
         }
+        currentDriverObj = driver || user;
 
         const badge = document.getElementById('earn-driver-badge');
         if (badge) badge.textContent = driver?.full_name || user.full_name || 'Mon Compte';
 
+        const pts = Number(driver?.points ?? 100);
+        const disc = Number(driver?.discipline_score ?? 100);
+        document.getElementById('earn-points-val').textContent = `${pts} pts`;
+        document.getElementById('earn-discipline-val').textContent = `Discipline : ${disc}%`;
+
+        // Load platform withdrawal settings
+        if (window.db) {
+          try {
+            const { data: setRow } = await window.db
+              .from('kouriplus_platform_settings')
+              .select('setting_value')
+              .eq('setting_key', 'withdrawals')
+              .single();
+            if (setRow?.setting_value) {
+              withdrawalSettings = { ...withdrawalSettings, ...setRow.setting_value };
+            }
+          } catch (e) {}
+        }
+
         const phone = driver?.phone || user.phone || '';
-        if (phone) {
-          document.getElementById('opt-moncash').textContent = `MonCash (${phone})`;
-          document.getElementById('opt-natcash').textContent = `NatCash (${phone})`;
+        const mcPct = Math.round((withdrawalSettings.moncash_fee_rate ?? 0.02) * 100);
+        const ncPct = Math.round((withdrawalSettings.natcash_fee_rate ?? 0.02) * 100);
+        const posMax = Number(withdrawalSettings.pos_max_htg ?? 10000).toLocaleString('fr-FR');
+        document.getElementById('opt-moncash').textContent = `MonCash${phone ? ` (${phone})` : ''} — Frais ${mcPct}% à votre charge`;
+        document.getElementById('opt-natcash').textContent = `NatCash${phone ? ` (${phone})` : ''} — Frais ${ncPct}% à votre charge`;
+        document.getElementById('opt-pos').textContent = `Point de Vente (POS — Max ${posMax} HTG)`;
+        if (withdrawalSettings.cycle) {
+          document.getElementById('payout-cycle').value = withdrawalSettings.cycle;
         }
 
         const drvId = driver?.id || user.id;
         let completedRides = [];
+        let withdrawals = [];
         if (window.db && drvId) {
-          const { data } = await window.db
-            .from('rides')
-            .select('*')
-            .eq('driver_id', drvId)
-            .eq('status', 'completed')
-            .order('created_at', { ascending: false })
-            .limit(50);
-          completedRides = data || [];
+          const [{ data: ridesRes }, { data: wRes }] = await Promise.all([
+            window.db.from('rides').select('*').eq('driver_id', drvId).eq('status', 'completed').order('created_at', { ascending: false }).limit(50),
+            window.db.from('kouriplus_withdrawals').select('*').eq('driver_id', drvId).order('created_at', { ascending: false }).limit(20)
+          ]);
+          completedRides = ridesRes || [];
+          withdrawals = wRes || [];
         }
 
         const now = new Date();
@@ -211,8 +322,7 @@
         let totalAmt = 0;
 
         completedRides.forEach(r => {
-          const gross = Number(r.fare ?? r.estimated_fare ?? 0);
-          const net = gross * 0.85;
+          const net = getNetFare(r);
           totalAmt += net;
           const ts = new Date(r.created_at || Date.now()).getTime();
           if (ts >= startOfToday) {
@@ -227,7 +337,11 @@
           }
         });
 
-        availableBalanceHtg = Math.round(totalAmt);
+        const totalWithdrawnOrPending = withdrawals
+          .filter(w => ['pending', 'approved', 'paid'].includes(w.status))
+          .reduce((acc, w) => acc + Number(w.gross_amount || 0), 0);
+
+        availableBalanceHtg = Math.max(0, Math.round(totalAmt - totalWithdrawnOrPending));
         const fmt = (n) => Math.round(n).toLocaleString('fr-FR') + ' HTG';
 
         document.getElementById('earn-today-amt').textContent = fmt(todayAmt);
@@ -241,24 +355,46 @@
         document.getElementById('earn-avail-amt').textContent = fmt(availableBalanceHtg);
         document.getElementById('earn-avail-amt').setAttribute('data-money-htg', String(availableBalanceHtg));
 
-        document.getElementById('payout-max-label').textContent = `Montant à retirer (Disponible : ${fmt(availableBalanceHtg)})`;
-        document.getElementById('payout-amount').max = String(availableBalanceHtg);
+        document.getElementById('payout-max-label').textContent = `Montant du retrait total (Solde disponible : ${fmt(availableBalanceHtg)})`;
+        document.getElementById('payout-amount-display').value = fmt(availableBalanceHtg);
+        updatePayoutPreview();
 
         renderEarningsChart(dailyBuckets);
+
+        if (withdrawals.length === 0) {
+          wListEl.innerHTML = `<div class="card" style="padding:16px; text-align:center; color:var(--text-muted); font-size:0.86rem;">Aucune demande de retrait enregistrée.</div>`;
+        } else {
+          const chLabels = { moncash: 'MonCash', natcash: 'NatCash', pos: 'Point de Vente (POS)', bureau: 'Bureau KOURI +' };
+          const stLabels = { pending: 'En attente', approved: 'Approuvé', paid: 'Payé', rejected: 'Refusé' };
+          const stBadges = { pending: 'badge-warning', approved: 'badge-accent', paid: 'badge-success', rejected: 'badge-danger' };
+          wListEl.innerHTML = withdrawals.map(w => `
+            <div class="card" style="padding:12px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <div>
+                <div style="font-weight:700; font-size:0.9rem;">${chLabels[w.channel] || w.channel} • Cycle ${w.cycle_type === 'monthly' ? 'Mensuel' : 'Hebdomadaire'}</div>
+                <div style="font-size:0.78rem; color:var(--text-muted);">${new Date(w.created_at).toLocaleString('fr-FR')} • Frais : ${Number(w.transfer_fee || 0).toLocaleString('fr-FR')} HTG</div>
+              </div>
+              <div style="text-align:right; display:flex; align-items:center; gap:10px;">
+                <div>
+                  <div style="font-weight:800; color:var(--ink);">${Number(w.net_payout || w.gross_amount || 0).toLocaleString('fr-FR')} HTG</div>
+                  <div style="font-size:0.72rem; color:var(--text-muted);">Net perçu</div>
+                </div>
+                <span class="badge ${stBadges[w.status] || 'badge-primary'}">${stLabels[w.status] || w.status}</span>
+              </div>
+            </div>
+          `).join('');
+        }
 
         if (completedRides.length === 0) {
           listEl.innerHTML = `
             <div class="card" style="padding:28px; text-align:center;">
               <i data-lucide="wallet" style="width:32px; height:32px; color:var(--text-muted); margin-bottom:8px;"></i>
               <div style="font-weight:700; margin-bottom:4px;">Aucune course terminée pour le moment</div>
-              <div style="font-size:0.85rem; color:var(--text-muted);">Vos revenus apparaîtront ici automatiquement dès votre première course effectuée.</div>
+              <div style="font-size:0.85rem; color:var(--text-muted);">Vos gains nets apparaîtront ici automatiquement dès votre première course effectuée.</div>
             </div>
           `;
         } else {
           listEl.innerHTML = completedRides.slice(0, 15).map(r => {
-            const gross = Number(r.fare ?? r.estimated_fare ?? 0);
-            const net = (gross * 0.85).toFixed(2);
-            const comm = (gross * 0.15).toFixed(2);
+            const net = getNetFare(r);
             const dt = new Date(r.created_at).toLocaleString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
             return `
               <div class="card" style="padding:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
@@ -267,8 +403,8 @@
                   <div style="font-size:0.8rem; color:var(--text-muted);">${dt} • ${r.distance_km || '0'} km</div>
                 </div>
                 <div style="text-align:right;">
-                  <div style="font-weight:800; font-size:1.15rem; color:var(--success);">${net} HTG</div>
-                  <div style="font-size:0.75rem; color:var(--text-muted);">Total course: ${gross} HTG (Commission: ${comm} HTG)</div>
+                  <div style="font-weight:800; font-size:1.15rem; color:var(--success);">${net.toLocaleString('fr-FR')} HTG</div>
+                  <div style="font-size:0.75rem; color:var(--text-muted);">Gain net crédité</div>
                 </div>
               </div>
             `;
@@ -281,37 +417,72 @@
       }
     }
 
+    document.getElementById('payout-method')?.addEventListener('change', updatePayoutPreview);
+
     const payoutBox = document.getElementById('payout-box');
     document.getElementById('btn-request-payout')?.addEventListener('click', () => {
       if (availableBalanceHtg < 500) {
-        showToast('info', 'Solde insuffisant', 'Un minimum de 500 HTG est requis pour demander un virement.');
+        showToast('info', 'Solde insuffisant', 'Un minimum de 500 HTG est requis pour demander un retrait total.');
         return;
       }
       payoutBox.style.display = 'block';
+      updatePayoutPreview();
       payoutBox.scrollIntoView({ behavior: 'smooth' });
     });
     document.getElementById('btn-close-payout')?.addEventListener('click', () => {
       payoutBox.style.display = 'none';
     });
 
-    document.getElementById('payout-form')?.addEventListener('submit', (e) => {
+    document.getElementById('payout-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const amount = Number(document.getElementById('payout-amount').value || 0);
-      if (amount > availableBalanceHtg || amount < 500) {
-        showToast('error', 'Montant invalide', 'Veuillez saisir un montant compris entre 500 HTG et votre solde disponible.');
+      if (availableBalanceHtg < 500) {
+        showToast('error', 'Solde insuffisant', 'Votre solde disponible doit être d\'au moins 500 HTG.');
         return;
       }
+      const method = document.getElementById('payout-method').value;
+      const cycle = document.getElementById('payout-cycle').value;
+      const posMax = Number(withdrawalSettings.pos_max_htg ?? 10000);
+      if (method === 'pos' && availableBalanceHtg > posMax) {
+        showToast('error', 'Plafond POS dépassé', `Le retrait en Point de Vente ne peut pas dépasser ${posMax.toLocaleString('fr-FR')} HTG.`);
+        return;
+      }
+
+      const feeRate = method === 'moncash'
+        ? Number(withdrawalSettings.moncash_fee_rate ?? 0.02)
+        : (method === 'natcash' ? Number(withdrawalSettings.natcash_fee_rate ?? 0.02) : Number(withdrawalSettings.bureau_fee_rate ?? 0));
+      const fee = Math.round(availableBalanceHtg * feeRate);
+      const netPayout = Math.max(0, availableBalanceHtg - fee);
+
       const btn = document.getElementById('btn-submit-payout');
       btn.disabled = true;
       btn.innerHTML = `<span class="skeleton-text" style="width:80px; height:18px;"></span>`;
 
-      setTimeout(() => {
-        showToast('success', 'Demande Enregistrée', `Votre demande de retrait de ${amount} HTG a été enregistrée avec succès. Le virement sera traité sous 24h.`);
+      try {
+        if (window.db && currentDriverObj?.id) {
+          const { error } = await window.db.from('kouriplus_withdrawals').insert({
+            driver_id: currentDriverObj.id,
+            driver_name: currentDriverObj.full_name || 'Chauffeur',
+            driver_phone: currentDriverObj.phone || '',
+            gross_amount: availableBalanceHtg,
+            transfer_fee: fee,
+            net_payout: netPayout,
+            channel: method,
+            cycle_type: cycle,
+            status: 'pending',
+            notes: `Retrait total (${cycle}) via ${method.toUpperCase()}`
+          });
+          if (error) throw error;
+        }
+        showToast('success', 'Demande Enregistrée', `Retrait total de ${netPayout.toLocaleString('fr-FR')} HTG net soumis au service comptable.`);
         payoutBox.style.display = 'none';
+        await loadDriverEarnings();
+      } catch (err) {
+        showToast('error', 'Erreur', err.message || 'Impossible d\'enregistrer la demande de retrait.');
+      } finally {
         btn.disabled = false;
-        btn.innerHTML = `<i data-lucide="send"></i> Confirmer la demande de retrait`;
+        btn.innerHTML = `<i data-lucide="send"></i> Confirmer le retrait total`;
         if (window.lucide) window.lucide.createIcons();
-      }, 900);
+      }
     });
 
     document.addEventListener('DOMContentLoaded', loadDriverEarnings);

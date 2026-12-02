@@ -157,6 +157,11 @@ class WhatsAppClient {
       }));
     }
     if (driverPhone) {
+      const commRate = Number(ride.commission_rate ?? 0.20);
+      const grossFare = Number(ride.fare || ride.estimated_fare || 0);
+      const netEarnings = ride.driver_net_fare != null && Number(ride.driver_net_fare) > 0
+        ? Math.round(Number(ride.driver_net_fare))
+        : (grossFare > 0 ? Math.round(grossFare * (1 - commRate)) : '');
       calls.push(this.sendEvent('driver_ride_accepted', {
         phone: driverPhone,
         driverName,
@@ -166,7 +171,7 @@ class WhatsAppClient {
         destination: ride.destination_address || '',
         pickupLat: ride.pickup_lat,
         pickupLng: ride.pickup_lng,
-        fare: ride.fare || ride.estimated_fare || ''
+        netEarnings
       }));
     }
     return Promise.allSettled(calls);
@@ -190,10 +195,13 @@ class WhatsAppClient {
     });
   }
 
-  // 11. Trip Completed & Receipt (Notifies BOTH Client & Driver)
+  // 11. Trip Completed & Receipt (Notifies BOTH Client & Driver — net-only to driver)
   async notifyRideCompleted(ride = {}, driver = {}) {
     const fare = Number(ride.fare || ride.estimated_fare || 0);
-    const netEarnings = Math.round(fare * 0.85);
+    const commRate = Number(ride.commission_rate ?? 0.20);
+    const netEarnings = ride.driver_net_fare != null && Number(ride.driver_net_fare) > 0
+      ? Math.round(Number(ride.driver_net_fare))
+      : Math.round(fare * (1 - commRate));
     const driverPhone = driver.phone || ride.driver_phone || '';
 
     const calls = [];
@@ -209,7 +217,6 @@ class WhatsAppClient {
       calls.push(this.sendEvent('driver_ride_completed', {
         phone: driverPhone,
         driverName: driver.full_name || ride.driver_name || 'Chauffeur',
-        fare,
         netEarnings
       }));
     }

@@ -50,6 +50,7 @@
             <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
               <span class="badge badge-warning" id="driver-verif-badge">Chargement...</span>
               <span class="badge badge-primary" id="driver-rating-badge"><i data-lucide="star" style="width:12px; height:12px; fill:#FFF;"></i> 5.0</span>
+              <span class="badge badge-accent" id="driver-points-badge">100 pts • 100% Discipline</span>
             </div>
             <h2 style="font-size:1.5rem; margin-bottom:2px;" id="driver-full-name">Chargement...</h2>
             <div style="color:var(--text-muted); font-size:0.875rem;" id="driver-contact-line">--</div>
@@ -151,7 +152,7 @@
               </div>
               <div>
                 <div style="font-weight:700; font-size:0.95rem;">Mes Revenus & Retraits</div>
-                <div style="font-size:0.75rem; color:var(--text-muted);">Gains nets, commissions et virement MonCash/NatCash</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">Gains nets et retraits totaux (POS, MonCash, NatCash, Bureau)</div>
               </div>
             </div>
             <div style="display:flex; align-items:center; gap:8px;">
@@ -273,13 +274,16 @@
 
         const ratingVal = Number(driver?.rating ?? 5.0).toFixed(driver?.rating && Number(driver.rating) % 1 !== 0 ? 2 : 1);
         const totalRides = Number(driver?.total_rides || 0);
+        const pts = Number(driver?.points ?? 100);
+        const disc = Number(driver?.discipline_score ?? 100);
         document.getElementById('driver-rating-badge').innerHTML = `<i data-lucide="star" style="width:12px; height:12px; fill:#FFF;"></i> ${ratingVal}`;
+        document.getElementById('driver-points-badge').textContent = `${pts} pts • ${disc}% Discipline`;
         document.getElementById('hub-rating-badge').textContent = `${ratingVal} ★`;
-        document.getElementById('hub-rating-desc').textContent = `Note moyenne • ${totalRides} course${totalRides > 1 ? 's' : ''}`;
+        document.getElementById('hub-rating-desc').textContent = `Note moyenne • ${pts} pts • ${disc}% Discipline`;
         document.getElementById('hub-trips-desc').textContent = `${totalRides} trajet${totalRides > 1 ? 's' : ''} enregistré${totalRides > 1 ? 's' : ''}`;
 
         if (driver) {
-          document.getElementById('driver-veh-cat').textContent = `Kouri ${(driver.category || 'Standard').charAt(0).toUpperCase() + (driver.category || 'standard').slice(1)}`;
+          document.getElementById('driver-veh-cat').textContent = `Kouri ${(driver.category || 'Moto').charAt(0).toUpperCase() + (driver.category || 'moto').slice(1)}`;
           document.getElementById('driver-veh-make-model').textContent = `${driver.vehicle_make || '-'} ${driver.vehicle_model || ''}`.trim();
           document.getElementById('driver-veh-year').textContent = driver.vehicle_year || 'Non renseignée';
           document.getElementById('driver-veh-color').textContent = driver.vehicle_color || 'Standard';
@@ -291,14 +295,18 @@
           const drvId = driver?.id || user.id;
           let netBalance = 0;
           try {
-            const { data: ridesData } = await window.db
-              .from('rides')
-              .select('fare, estimated_fare, status')
-              .eq('driver_id', drvId)
-              .eq('status', 'completed');
-            if (ridesData && ridesData.length > 0) {
-              netBalance = Math.round(ridesData.reduce((sum, r) => sum + (Number(r.fare ?? r.estimated_fare ?? 0) * 0.85), 0));
-            }
+            const [{ data: ridesData }, { data: wData }] = await Promise.all([
+              window.db.from('rides').select('driver_net_fare, fare, estimated_fare, commission_rate').eq('driver_id', drvId).eq('status', 'completed'),
+              window.db.from('kouriplus_withdrawals').select('gross_amount, status').eq('driver_id', drvId).in('status', ['pending', 'approved', 'paid'])
+            ]);
+            const earned = (ridesData || []).reduce((sum, r) => {
+              const net = (r.driver_net_fare != null && Number(r.driver_net_fare) > 0)
+                ? Number(r.driver_net_fare)
+                : Number(r.fare ?? r.estimated_fare ?? 0) * (1 - Number(r.commission_rate ?? 0.20));
+              return sum + net;
+            }, 0);
+            const withdrawn = (wData || []).reduce((sum, w) => sum + Number(w.gross_amount || 0), 0);
+            netBalance = Math.max(0, Math.round(earned - withdrawn));
           } catch (e) {}
           document.getElementById('hub-balance-badge').textContent = `${netBalance.toLocaleString('fr-FR')} G`;
 

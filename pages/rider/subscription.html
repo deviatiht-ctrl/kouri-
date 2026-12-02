@@ -133,40 +133,18 @@
             <div style="display:flex; align-items:center; gap:10px;">
               <i data-lucide="wallet" style="width:18px; height:18px; color:var(--accent);"></i>
               <div>
-                <div style="font-weight:700; font-size:0.9rem;">Portefeuille KOURI</div>
+                <div style="font-weight:700; font-size:0.9rem;">Portefeuille KOURI +</div>
                 <div style="font-size:0.75rem; color:var(--text-muted);" id="sub-modal-wallet-info">Solde : 0 HTG</div>
               </div>
             </div>
             <span class="badge badge-primary">Instantané</span>
           </div>
 
-          <div class="sub-method-card" data-sub-method="moncash">
-            <div style="display:flex; align-items:center; gap:10px;">
-              <img src="/assets/img/moncash-logo.svg" alt="MonCash" style="width:24px; height:24px; border-radius:6px; object-fit:contain;">
-              <div>
-                <div style="font-weight:700; font-size:0.9rem;">MonCash</div>
-                <div style="font-size:0.75rem; color:var(--text-muted);">Paiement sécurisé In-App</div>
-              </div>
-            </div>
-            <i data-lucide="chevron-right" style="width:16px; height:16px; color:var(--text-muted);"></i>
-          </div>
-
-          <div class="sub-method-card" data-sub-method="natcash">
-            <div style="display:flex; align-items:center; gap:10px;">
-              <img src="/assets/img/natcash-logo.svg" alt="NatCash" style="width:24px; height:24px; border-radius:6px; object-fit:contain;">
-              <div>
-                <div style="font-weight:700; font-size:0.9rem;">NatCash</div>
-                <div style="font-size:0.75rem; color:var(--text-muted);">Paiement mobile Natcom</div>
-              </div>
-            </div>
-            <i data-lucide="chevron-right" style="width:16px; height:16px; color:var(--text-muted);"></i>
-          </div>
-
           <div class="sub-method-card" data-sub-method="pos_request">
             <div style="display:flex; align-items:center; gap:10px;">
               <i data-lucide="store" style="width:18px; height:18px; color:var(--success);"></i>
               <div>
-                <div style="font-weight:700; font-size:0.9rem;">Demande / Paiement en Point de Vente</div>
+                <div style="font-weight:700; font-size:0.9rem;">Demande en Point de Vente (Espèces)</div>
                 <div style="font-size:0.75rem; color:var(--text-muted);">En attente de validation Admin / POS</div>
               </div>
             </div>
@@ -176,7 +154,7 @@
       </div>
 
       <div id="sub-wallet-warning" style="display:none; padding:10px 12px; background:rgba(220,38,38,0.06); border:1px solid rgba(220,38,38,0.2); border-radius:var(--radius-md); margin-bottom:14px; font-size:0.82rem; color:var(--danger);">
-        Solde insuffisant dans votre portefeuille. <a href="/pages/account/wallet.html" style="font-weight:700; text-decoration:underline; color:var(--danger);">Recharger mon portefeuille</a> ou choisissez MonCash / NatCash.
+        Solde insuffisant dans votre portefeuille. <a href="/pages/account/wallet.html" style="font-weight:700; text-decoration:underline; color:var(--danger);">Recharger via MonCash / NatCash</a>.
       </div>
 
       <button type="button" id="btn-confirm-subscribe" class="btn btn-primary btn-block btn-lg">
@@ -393,21 +371,23 @@
 
       plansGrid.innerHTML = currentPlans.map(p => {
         const isCurrentPlan = currentSubscription && currentSubscription.plan_id === p.id;
-        const durationLabel = p.duration_type === 'weekly' ? 'par semaine' : 'par mois';
+        const isBulk = p.plan_type === 'bulk_pack' || p.duration_type === 'custom';
+        const durationLabel = isBulk ? 'Pack prépayé' : (p.duration_type === 'weekly' ? 'par semaine' : 'par mois');
         const ridesLabel = p.rides_count >= 900 ? 'Courses illimitées' : `${p.rides_count} courses incluses`;
 
         return `
           <div class="card" style="background:#FFFFFF; ${isCurrentPlan ? 'border: 2px solid var(--accent);' : ''}">
             <div class="card-header" style="align-items:flex-start;">
               <div>
-                <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px; flex-wrap:wrap;">
+                  <span class="badge ${isBulk ? 'badge-warning' : 'badge-accent'}">${isBulk ? 'Pack en Gros / Spécial' : 'Abonnement'}</span>
                   <h3 style="font-size:1.15rem; margin:0;">${p.name}</h3>
-                  ${isCurrentPlan ? '<span class="badge badge-success">Forfait Actuel</span>' : ''}
+                  ${isCurrentPlan ? '<span class="badge badge-success">Forfait Actif</span>' : ''}
                 </div>
                 <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:8px;">${p.description || ''}</p>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
                   <span class="badge badge-primary">${ridesLabel}</span>
-                  <span class="badge badge-accent">Chauffeur dédié</span>
+                  ${!isBulk ? '<span class="badge badge-accent">Chauffeur dédié</span>' : '<span class="badge badge-success">Tarif réduit en gros</span>'}
                 </div>
               </div>
               <div style="text-align:right; flex-shrink:0;">

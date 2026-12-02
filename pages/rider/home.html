@@ -337,133 +337,136 @@
           </button>
         </div>
 
-        <!-- 2. STEP: CATEGORY & PAYMENT SELECTION (MODERN VEHICLES) -->
+        <!-- 2. STEP: CATEGORY & PAYMENT SELECTION (PROGRESSIVE DISCLOSURE UX) -->
         <div id="step-categories" class="step-panel" style="display:none;">
-          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
-            <button type="button" id="btn-back-to-location" class="btn btn-ghost btn-sm" style="padding:0; font-weight:600;">
-              <i data-lucide="arrow-left"></i> <span data-i18n="action_back">Retounen</span>
-            </button>
-            <div id="trip-metrics-badge" class="badge badge-accent" style="font-size:0.82rem; font-weight:700; padding:4px 10px;">
+          <!-- Single-Line Top Bar -->
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; gap:8px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button type="button" id="btn-back-to-location" class="btn btn-ghost btn-sm" style="padding:4px 8px 4px 0; font-weight:700; min-height:28px;">
+                <i data-lucide="arrow-left" style="width:17px; height:17px;"></i>
+              </button>
+              <h3 style="font-size:1.08rem; margin:0; font-weight:800;">Choisir un trajet</h3>
+            </div>
+            <div id="trip-metrics-badge" class="badge badge-accent" style="font-size:0.78rem; font-weight:700; padding:4px 10px; white-space:nowrap;">
               <span id="trip-distance-val">8.4 km</span> • <span id="trip-duration-val">22 min</span>
             </div>
           </div>
 
-          <div style="margin-bottom:10px;">
-            <h3 style="font-size:1.15rem; margin:0;" data-i18n="choose_vehicle">Chwazi kategori machin</h3>
+          <!-- Compact Tap-to-Expand Zone & Surge Pill -->
+          <div id="rider-zone-summary" style="margin-bottom:10px; background:var(--surface-alt); border:1px solid var(--border); border-radius:12px; padding:8px 11px; font-size:0.78rem;">
+            <div id="btn-toggle-fare-details" role="button" tabindex="0" style="display:flex; justify-content:space-between; align-items:center; gap:6px; cursor:pointer;">
+              <div style="display:flex; align-items:center; gap:6px; min-width:0; flex-wrap:wrap;">
+                <i data-lucide="map-pin" style="width:13px; height:13px; color:var(--accent); flex-shrink:0;"></i>
+                <span style="font-weight:700; color:var(--ink);" id="rider-trip-scope-badge">Zone en cours...</span>
+                <span id="rider-surge-badge" class="badge badge-warning" style="display:none; font-size:0.68rem; padding:1px 7px;">Majoration</span>
+              </div>
+              <span style="font-size:0.72rem; font-weight:700; color:var(--accent); white-space:nowrap; display:inline-flex; align-items:center; gap:2px;">
+                Détails <i data-lucide="chevron-down" id="zone-details-chevron" style="width:13px; height:13px; transition:transform 0.2s;"></i>
+              </span>
+            </div>
+            <div id="rider-zone-summary-details" style="display:none; margin-top:8px; padding-top:8px; border-top:1px dashed var(--border);">
+              <div style="color:var(--ink); font-weight:600; margin-bottom:2px;" id="rider-zone-path">Analyse des zones de départ et d'arrivée...</div>
+              <div style="color:var(--text-muted); font-size:0.73rem;" id="rider-zone-rule">Tarification selon quartier, ville et kilométrage</div>
+            </div>
           </div>
 
-          <!-- Ultra-Modern Vehicle Cards (Lucide SVG Icons only — NO Emojis) -->
+          <!-- Active Vehicles First + Grouped Unavailable Row -->
           <div id="categories-list">
-            <div class="vehicle-card-modern" data-cat="moto" data-base="150" data-perkm="35">
+            <div class="vehicle-card-modern selected" data-cat="moto">
               <div class="vehicle-card-left">
                 <div class="vehicle-icon-circle">
                   <i data-lucide="bike" style="width:24px; height:24px;"></i>
                 </div>
                 <div>
                   <div class="vehicle-info-title">
-                    <span data-i18n="cat_moto">Kouri Moto</span>
+                    <span>Kouri Moto</span>
                     <span class="vehicle-capacity-badge"><i data-lucide="user" style="width:11px; height:11px;"></i> 1</span>
                   </div>
-                  <div class="vehicle-info-desc" data-i18n="cat_moto_desc">ETA 3-5 min • Ekonomik nan anbouteyaj</div>
+                  <div class="vehicle-info-desc">Rapide • 1 passager</div>
                 </div>
               </div>
               <div class="vehicle-price-box">
-                <div class="vehicle-price-val cat-price" data-money-htg="350">350 HTG</div>
+                <div class="vehicle-price-val cat-price" data-money-htg="150">150 HTG</div>
               </div>
             </div>
+          </div>
 
-            <div class="vehicle-card-modern selected" data-cat="standard" data-base="250" data-perkm="65">
-              <div class="vehicle-card-left">
-                <div class="vehicle-icon-circle">
-                  <i data-lucide="car" style="width:24px; height:24px;"></i>
-                </div>
-                <div>
-                  <div class="vehicle-info-title">
-                    <span data-i18n="cat_standard">Kouri Klasik</span>
-                    <span class="vehicle-capacity-badge"><i data-lucide="users" style="width:11px; height:11px;"></i> 4</span>
-                    <span class="badge badge-primary" style="font-size:9px; padding:1px 6px;" data-i18n="fixed_zone_badge">Fiks Zòn</span>
-                  </div>
-                  <div class="vehicle-info-desc" data-i18n="cat_standard_desc">ETA 5-7 min • Sedan 4 plas ak klima</div>
-                </div>
+          <!-- Compact 1-Line Optional Accident Insurance (+10%) with (?) Details -->
+          <div id="rider-insurance-card" style="padding:9px 12px; margin:8px 0; border-radius:12px; border:1px solid var(--border); background:#FFFFFF;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+              <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                <input type="checkbox" id="chk-ride-insurance" style="width:17px; height:17px; accent-color:var(--accent); cursor:pointer; flex-shrink:0;">
+                <label for="chk-ride-insurance" style="font-weight:700; font-size:0.82rem; color:var(--ink); display:flex; align-items:center; gap:5px; cursor:pointer; margin:0;">
+                  <i data-lucide="shield-plus" style="width:14px; height:14px; color:var(--accent); flex-shrink:0;"></i>
+                  <span>Assurance accident (+10%)</span>
+                </label>
+                <button type="button" id="btn-insurance-info" aria-label="Info assurance" style="width:18px; height:18px; border-radius:50%; border:1px solid var(--border); background:var(--surface-alt); color:var(--text-muted); font-size:0.68rem; font-weight:800; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; padding:0; flex-shrink:0;">?</button>
               </div>
-              <div class="vehicle-price-box">
-                <div class="vehicle-price-val cat-price" data-money-htg="650">650 HTG</div>
-              </div>
+              <strong style="font-size:0.83rem; color:var(--accent); white-space:nowrap;" id="rider-insurance-fee">+0 HTG</strong>
             </div>
-
-            <div class="vehicle-card-modern" data-cat="comfort" data-base="450" data-perkm="95">
-              <div class="vehicle-card-left">
-                <div class="vehicle-icon-circle">
-                  <i data-lucide="sparkles" style="width:24px; height:24px;"></i>
-                </div>
-                <div>
-                  <div class="vehicle-info-title">
-                    <span data-i18n="cat_comfort">Kouri Konfò VIP</span>
-                    <span class="vehicle-capacity-badge"><i data-lucide="shield-check" style="width:11px; height:11px;"></i> VIP</span>
-                  </div>
-                  <div class="vehicle-info-desc" data-i18n="cat_comfort_desc">ETA 6-8 min • SUV modèn, chofè verifye</div>
-                </div>
-              </div>
-              <div class="vehicle-price-box">
-                <div class="vehicle-price-val cat-price" data-money-htg="1100">1,100 HTG</div>
-              </div>
+            <div id="rider-insurance-desc" style="display:none; font-size:0.73rem; color:var(--text-muted); line-height:1.35; margin-top:6px; padding-top:6px; border-top:1px dashed var(--border);">
+              Couvre une partie des frais médicaux et dommages en cas d'accident durant votre course.
             </div>
           </div>
 
           <!-- Subscription Badge Notification if active -->
-          <div id="sub-active-banner" style="display:none; align-items:center; gap:8px; padding:10px 14px; background:var(--success-subtle); border-radius:var(--radius-md); border:1px solid rgba(5,150,105,0.25); margin:12px 0;">
-            <i data-lucide="check-circle" style="width:18px; height:18px; color:var(--success);"></i>
-            <div style="font-size:0.85rem; font-weight:700; color:var(--success);" data-i18n="subscription_applied">
-              Abònman w ap aplike (0 HTG kous sa)
+          <div id="sub-active-banner" style="display:none; align-items:center; gap:8px; padding:8px 12px; background:var(--success-subtle); border-radius:12px; border:1px solid rgba(5,150,105,0.25); margin:8px 0;">
+            <i data-lucide="check-circle" style="width:16px; height:16px; color:var(--success);"></i>
+            <div style="font-size:0.8rem; font-weight:700; color:var(--success);" data-i18n="subscription_applied">
+              Abonnement / Pack actif appliqué (0 HTG)
             </div>
           </div>
 
-          <!-- Glassmorphic Payment Method Cards -->
-          <div style="margin: 14px 0 6px 0;">
-            <label class="form-label" style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--text-muted);" data-i18n="payment_method_label">Moyen de paiement</label>
-          </div>
-          <div class="payment-methods-grid">
-            <div class="pay-card-option selected" data-pay="moncash">
-              <div class="pay-card-icon" style="background:#FEE2E2; color:#DC2626;">
-                <img src="/assets/img/moncash-logo.svg" alt="MonCash" class="pay-logo-moncash" style="width:24px; height:24px; object-fit:contain; border-radius:6px;" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
-                <i data-lucide="smartphone" style="width:16px; height:16px; display:none;"></i>
+          <!-- Compact Wallet Payment Bar -->
+          <div class="payment-methods-grid" style="grid-template-columns: 1fr; margin-top:8px;">
+            <div class="pay-card-option selected" data-pay="wallet" style="display:flex; align-items:center; justify-content:space-between; padding:10px 12px; text-align:left; border-radius:12px;">
+              <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+                <div class="pay-card-icon" style="width:32px; height:32px; background:#D1FAE5; color:#059669; margin:0; flex-shrink:0;">
+                  <i data-lucide="wallet" style="width:16px; height:16px;"></i>
+                </div>
+                <div style="min-width:0;">
+                  <div class="pay-card-label" style="color:#059669; font-size:0.84rem;" data-i18n="wallet_kouri">Portefeuille KOURI +</div>
+                  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <span class="pay-card-sub" id="pay-card-wallet-sub" style="font-size:0.73rem;">Solde : 0 HTG</span>
+                    <a href="/pages/account/wallet.html" style="font-size:0.72rem; font-weight:700; color:var(--accent); text-decoration:none;">Recharger</a>
+                  </div>
+                </div>
               </div>
-              <div class="pay-card-label" style="color:#DC2626;">MonCash</div>
-              <div class="pay-card-sub">Digicel</div>
-            </div>
-            <div class="pay-card-option" data-pay="natcash">
-              <div class="pay-card-icon" style="background:#DBEAFE; color:#2563EB;">
-                <img src="/assets/img/natcash-logo.svg" alt="NatCash" class="pay-logo-natcash" style="width:24px; height:24px; object-fit:contain; border-radius:6px;" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
-                <i data-lucide="smartphone" style="width:16px; height:16px; display:none;"></i>
+              <div style="text-align:right; flex-shrink:0;">
+                <span class="badge badge-success" style="font-size:9px; padding:2px 6px;">Unique mode</span>
+                <div style="font-size:0.82rem; font-weight:800; color:var(--ink); margin-top:2px;" id="rider-total-summary-label">Total : 150 HTG</div>
               </div>
-              <div class="pay-card-label" style="color:#2563EB;">NatCash</div>
-              <div class="pay-card-sub">Natcom</div>
-            </div>
-            <div class="pay-card-option" data-pay="wallet">
-              <div class="pay-card-icon" style="background:#D1FAE5; color:#059669;">
-                <img src="/assets/logo-circle.png" alt="Portefeuille KOURI" class="pay-logo-wallet" style="width:24px; height:24px; object-fit:contain; border-radius:50%;" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
-                <i data-lucide="wallet" style="width:16px; height:16px; display:none;"></i>
-              </div>
-              <div class="pay-card-label" style="color:#059669;" data-i18n="wallet_kouri">Portefeuille KOURI</div>
-              <div class="pay-card-sub" id="pay-card-wallet-sub">0 HTG</div>
             </div>
           </div>
 
-          <!-- Promo Code Box -->
-          <div class="promo-box-container">
-            <i data-lucide="ticket" style="width:18px; height:18px; color:var(--text-muted); margin-left:4px;"></i>
-            <input type="text" id="input-promo-code" class="promo-input" placeholder="Code promo (ex: KOURI)" data-i18n-placeholder="promo_code_placeholder">
-            <button type="button" id="btn-apply-promo" class="promo-btn-apply" data-i18n="btn_apply_promo">Appliquer</button>
+          <label id="rider-credit-opt" style="display:none; align-items:center; gap:8px; margin-top:6px; padding:7px 10px; background:rgba(37,99,235,0.06); border:1px solid rgba(37,99,235,0.25); border-radius:10px; font-size:0.75rem; cursor:pointer;">
+            <input type="checkbox" id="chk-use-credit" style="width:15px; height:15px; accent-color:var(--accent);">
+            <span id="rider-credit-opt-label">Utiliser mon Crédit KOURI si le solde est insuffisant</span>
+          </label>
+
+          <!-- Collapsible Promo Code Toggle -->
+          <div style="margin-top:8px;">
+            <button type="button" id="btn-toggle-promo" style="background:none; border:none; padding:2px 0; font-size:0.76rem; font-weight:700; color:var(--accent); cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
+              <i data-lucide="ticket" style="width:13px; height:13px;"></i>
+              <span>+ Ajouter un code promo</span>
+            </button>
+            <div id="promo-box-wrapper" style="display:none; margin-top:6px;">
+              <div class="promo-box-container" style="margin:0;">
+                <i data-lucide="ticket" style="width:17px; height:17px; color:var(--text-muted); margin-left:4px;"></i>
+                <input type="text" id="input-promo-code" class="promo-input" placeholder="Code promo (ex: KOURI)" data-i18n-placeholder="promo_code_placeholder">
+                <button type="button" id="btn-apply-promo" class="promo-btn-apply" data-i18n="btn_apply_promo">Appliquer</button>
+              </div>
+            </div>
           </div>
-          <div id="promo-discount-badge" style="display:none; margin-bottom:12px; font-size:0.8rem; font-weight:700; color:var(--success);">
+          <div id="promo-discount-badge" style="display:none; margin-top:6px; font-size:0.78rem; font-weight:700; color:var(--success);">
             <i data-lucide="check-circle" style="width:14px; height:14px; display:inline-block; vertical-align:middle;"></i> <span id="promo-discount-text" data-i18n="promo_applied">Réduction appliquée !</span>
           </div>
 
           <!-- Telegram-Style Liquid Swipe-to-Confirm Button -->
-          <div class="liquid-swipe-container" id="liquid-order-swipe" style="margin-top:12px;">
-            <div class="liquid-swipe-track-text" id="swipe-track-text">
-              <span id="swipe-action-label" data-i18n="btn_request_kouri">Glisser pour Commander</span>
-              <i data-lucide="chevrons-right" style="width:20px; height:20px;"></i>
+          <div class="liquid-swipe-container" id="liquid-order-swipe" style="margin-top:10px;">
+            <div class="liquid-swipe-track-text" id="swipe-track-text" style="padding-left:48px; padding-right:12px; font-size:0.88rem;">
+              <span id="swipe-action-label">Commander • 150 HTG</span>
+              <i data-lucide="chevrons-right" style="width:18px; height:18px; flex-shrink:0;"></i>
             </div>
             <div class="liquid-swipe-slider" id="liquid-swipe-thumb">
               <i data-lucide="arrow-right" style="width:20px; height:20px;"></i>
@@ -471,7 +474,7 @@
           </div>
 
           <!-- Instant Test Ride Simulator (Localhost Only) -->
-          <button type="button" id="btn-simulate-rider-trip" class="btn btn-outline btn-block btn-sm" style="display:none; margin-top:10px; border-radius:9999px;">
+          <button type="button" id="btn-simulate-rider-trip" class="btn btn-outline btn-block btn-sm" style="display:none; margin-top:8px; border-radius:9999px;">
             <i data-lucide="play-circle"></i>
             <span>Simuler une course complète (Test)</span>
           </button>
@@ -746,6 +749,7 @@
   <script src="/assets/js/components/payment-modal.js"></script>
   <script src="/assets/js/payment-branding.js"></script>
   <script src="/assets/js/auth.js"></script>
+  <script src="/assets/js/pricing-engine.js"></script>
   <script src="/assets/js/navbar.js"></script>
   <script src="/assets/js/offline/db.js"></script>
   <script src="/assets/js/offline/outbox.js"></script>
@@ -781,10 +785,14 @@
     let pickupCoord = [-72.2926, 18.5796]; // Default: Port-au-Prince
     let destCoord = [-72.2858, 18.5144];   // Petion-Ville
     let currentTripRoute = null;
-    let selectedPaymentMethod = 'moncash';
+    let selectedPaymentMethod = 'wallet';
     let appliedDiscountPercent = 0;
     let appliedPromoCode = null;
     let activeService = 'ride'; // 'ride' or 'delivery'
+    let lastPricingCalc = null;
+    let selectedCategoryId = 'moto';
+    let selectedRatingStars = 5;
+    let activeRideDriverId = null;
 
     // Animation intervals
     let approachInterval = null;
@@ -975,8 +983,8 @@
           if (distEl) distEl.textContent = `${route.distanceKm} km`;
           if (durEl) durEl.textContent = `${route.durationMin} min`;
 
-          // Update category prices dynamically
-          updateCategoryPrices(route.distanceKm);
+          // Update category prices dynamically via Geo-Zone & Surge Engine
+          await updateCategoryPrices(route.distanceKm, route.durationMin);
 
           // Update delivery fares
           const delivMoto = document.getElementById('delivery-moto-fare');
@@ -994,30 +1002,190 @@
       }
     }
 
-    function updateCategoryPrices(distanceKm) {
-      document.querySelectorAll('.vehicle-card-modern').forEach(card => {
-        const cat = card.getAttribute('data-cat');
-        let baseFare = 350;
-        if (cat === 'moto') baseFare = Math.max(150, Math.round(100 + (distanceKm * 25)));
-        else if (cat === 'comfort') baseFare = Math.max(600, Math.round(350 + (distanceKm * 65)));
-        else baseFare = Math.max(350, Math.round(200 + (distanceKm * 40)));
+    async function updateCategoryPrices(distanceKm, durationMin = 12) {
+      if (window.kouriPricingEngine) {
+        await window.kouriPricingEngine.loadConfig();
+      }
+      const includeInsurance = Boolean(document.getElementById('chk-ride-insurance')?.checked);
+      const cats = window.kouriPricingEngine?.categories?.length
+        ? window.kouriPricingEngine.categories
+        : [
+            { id: 'moto', name: 'Kouri Moto', description: 'Rapide et économique', icon: 'bike', capacity: 1, is_active: true },
+            { id: 'standard', name: 'Kouri Voiture Classic', description: 'Indisponible pour le moment', icon: 'car', capacity: 4, is_active: false },
+            { id: 'comfort', name: 'Kouri Confort VIP', description: 'Indisponible pour le moment', icon: 'sparkles', capacity: 4, is_active: false },
+            { id: 'van', name: 'Kouri Van', description: 'Indisponible pour le moment', icon: 'truck', capacity: 7, is_active: false }
+          ];
 
-        let finalFare = baseFare;
-        if (appliedDiscountPercent > 0) {
-          finalFare = Math.max(100, Math.round(baseFare * (1 - appliedDiscountPercent / 100)));
-        }
+      // Ensure selectedCategoryId points to an active category
+      const activeCats = cats.filter(c => c.is_active);
+      if (activeCats.length > 0 && !activeCats.some(c => c.id === selectedCategoryId)) {
+        selectedCategoryId = activeCats[0].id;
+      }
 
-        const priceEl = card.querySelector('.cat-price');
-        if (priceEl) {
+      const listEl = document.getElementById('categories-list');
+      if (listEl) {
+        const renderVehicleCard = (c) => {
+          const calc = window.kouriPricingEngine
+            ? window.kouriPricingEngine.calculateTripFare({
+                pickupCoord,
+                destCoord,
+                distanceKm,
+                durationMin,
+                categoryId: c.id,
+                includeInsurance
+              })
+            : { grossFare: 150, insuranceFee: 0, clientTotal: 150 };
+
+          let finalGross = calc.grossFare;
           if (appliedDiscountPercent > 0) {
-            priceEl.innerHTML = `<span style="text-decoration:line-through; font-size:0.85rem; color:#94A3B8; margin-right:4px;">${baseFare}</span>${finalFare.toLocaleString()} HTG`;
-          } else {
-            priceEl.textContent = `${finalFare.toLocaleString()} HTG`;
+            finalGross = appliedDiscountPercent >= 100 ? 0 : Math.max(100, Math.round(calc.grossFare * (1 - appliedDiscountPercent / 100)));
           }
-          priceEl.setAttribute('data-money-htg', finalFare);
+          const isSelected = c.is_active && c.id === selectedCategoryId;
+          if (isSelected) {
+            lastPricingCalc = { ...calc, grossFare: finalGross };
+          }
+          const iconName = c.id === 'moto' ? 'bike' : (c.id === 'comfort' ? 'sparkles' : (c.id === 'van' ? 'truck' : 'car'));
+          const cap = c.capacity || 1;
+          const shortDesc = c.is_active ? `Rapide • ${cap} passager${cap > 1 ? 's' : ''}` : 'Indisponible pour le moment';
+
+          return `
+            <div class="vehicle-card-modern ${isSelected ? 'selected' : ''} ${!c.is_active ? 'disabled' : ''}"
+                 data-cat="${c.id}"
+                 data-active="${c.is_active ? '1' : '0'}"
+                 style="${!c.is_active ? 'opacity:0.58; cursor:not-allowed; background:#F8FAFC; padding:10px 12px;' : ''}">
+              <div class="vehicle-card-left">
+                <div class="vehicle-icon-circle">
+                  <i data-lucide="${iconName}" style="width:22px; height:22px;"></i>
+                </div>
+                <div>
+                  <div class="vehicle-info-title">
+                    <span>${c.name}</span>
+                    <span class="vehicle-capacity-badge"><i data-lucide="user" style="width:11px; height:11px;"></i> ${cap}</span>
+                  </div>
+                  <div class="vehicle-info-desc">${shortDesc}</div>
+                </div>
+              </div>
+              <div class="vehicle-price-box">
+                ${c.is_active
+                  ? `<div class="vehicle-price-val cat-price" data-money-htg="${finalGross}">${appliedDiscountPercent > 0 && calc.grossFare > finalGross ? `<span style="text-decoration:line-through; font-size:0.8rem; color:#94A3B8; margin-right:4px;">${calc.grossFare}</span>` : ''}${finalGross.toLocaleString('fr-FR')} HTG</div>`
+                  : `<span class="badge badge-warning" style="font-size:10px; padding:2px 7px;">Fermé</span>`}
+              </div>
+            </div>
+          `;
+        };
+
+        const activeHtml = activeCats.map(renderVehicleCard).join('');
+        const inactiveCats = cats.filter(c => !c.is_active);
+        const inactiveGroupHtml = inactiveCats.length > 0 ? `
+          <div style="margin-top:8px; border:1px solid var(--border); border-radius:12px; background:#F8FAFC; overflow:hidden;">
+            <button type="button" id="unavailable-cats-toggle" style="width:100%; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 12px; background:transparent; border:none; cursor:pointer; text-align:left; font-size:0.78rem; color:var(--text-muted);">
+              <span style="display:flex; align-items:center; gap:6px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                <i data-lucide="car" style="width:14px; height:14px; flex-shrink:0;"></i>
+                <strong style="color:var(--ink);">Autres véhicules</strong>
+                <span>(${inactiveCats.map(c => c.name.replace('Kouri ', '').replace('Voiture ', '')).join(', ')})</span>
+              </span>
+              <span style="display:inline-flex; align-items:center; gap:5px; flex-shrink:0;">
+                <span class="badge badge-warning" style="font-size:9px; padding:1px 6px;">Bientôt</span>
+                <i data-lucide="chevron-down" id="unavailable-cats-chevron" style="width:14px; height:14px; transition:transform 0.2s;"></i>
+              </span>
+            </button>
+            <div id="unavailable-cats-drawer" style="display:none; padding:0 10px 10px 10px; border-top:1px dashed var(--border);">
+              <div style="display:flex; flex-direction:column; gap:6px; padding-top:8px;">
+                ${inactiveCats.map(renderVehicleCard).join('')}
+              </div>
+            </div>
+          </div>
+        ` : '';
+
+        listEl.innerHTML = activeHtml + inactiveGroupHtml;
+
+        document.getElementById('unavailable-cats-toggle')?.addEventListener('click', () => {
+          const drawer = document.getElementById('unavailable-cats-drawer');
+          const chev = document.getElementById('unavailable-cats-chevron');
+          if (!drawer) return;
+          const isOpen = drawer.style.display !== 'none';
+          drawer.style.display = isOpen ? 'none' : 'block';
+          if (chev) chev.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+        });
+
+        // Rebind selection handlers ONLY for active categories
+        listEl.querySelectorAll('.vehicle-card-modern').forEach(card => {
+          card.addEventListener('click', async () => {
+            if (card.getAttribute('data-active') !== '1') {
+              showToast('info', 'Mode indisponible', 'Seule Kouri Moto est ouverte pour le moment.');
+              return;
+            }
+            selectedCategoryId = card.getAttribute('data-cat');
+            await updateCategoryPrices(currentTripRoute?.distanceKm || 3.5, currentTripRoute?.durationMin || 12);
+          });
+        });
+      }
+
+      // Update Geo-Zone Summary, Surge, Insurance & Swipe CTA
+      if (lastPricingCalc) {
+        const scopeBadge = document.getElementById('rider-trip-scope-badge');
+        const surgeBadge = document.getElementById('rider-surge-badge');
+        const zonePath = document.getElementById('rider-zone-path');
+        const zoneRule = document.getElementById('rider-zone-rule');
+        const insCard = document.getElementById('rider-insurance-card');
+        const insFeeEl = document.getElementById('rider-insurance-fee');
+        const totalLbl = document.getElementById('rider-total-summary-label');
+        const swipeLabel = document.getElementById('swipe-action-label');
+
+        const insCfg = window.kouriPricingEngine?.settings?.insurance || { enabled: true, rate: 0.10 };
+        if (insCard) insCard.style.display = insCfg.enabled ? 'block' : 'none';
+        const insPctFee = (insCfg.enabled && lastPricingCalc.grossFare > 0) ? Math.round(lastPricingCalc.grossFare * Number(insCfg.rate || 0.10)) : 0;
+        const appliedInsFee = includeInsurance ? insPctFee : 0;
+        lastPricingCalc.insuranceFee = appliedInsFee;
+        lastPricingCalc.clientTotal = lastPricingCalc.grossFare + appliedInsFee;
+
+        if (scopeBadge) scopeBadge.textContent = `${lastPricingCalc.tripScopeLabel} • ${lastPricingCalc.distanceKm.toFixed(1)} km`;
+        if (zonePath) zonePath.textContent = `${lastPricingCalc.pickupZoneName} (${lastPricingCalc.pickupZoneTypeLabel}) → ${lastPricingCalc.destZoneName} (${lastPricingCalc.destZoneTypeLabel})`;
+        if (zoneRule) zoneRule.textContent = lastPricingCalc.ruleLabel;
+
+        if (surgeBadge) {
+          if (lastPricingCalc.surgeMultiplier > 1 && lastPricingCalc.surgeReasons.length > 0) {
+            surgeBadge.style.display = 'inline-flex';
+            surgeBadge.textContent = `${lastPricingCalc.surgeMultiplier.toFixed(2)}x • ${lastPricingCalc.surgeReasons.join(', ')}`;
+          } else {
+            surgeBadge.style.display = 'none';
+          }
         }
-      });
+
+        if (insFeeEl) insFeeEl.textContent = `+${insPctFee.toLocaleString('fr-FR')} HTG`;
+        if (totalLbl) totalLbl.textContent = `Total : ${lastPricingCalc.clientTotal.toLocaleString('fr-FR')} HTG`;
+        if (swipeLabel) swipeLabel.textContent = `Commander • ${lastPricingCalc.clientTotal.toLocaleString('fr-FR')} HTG`;
+      }
+      if (window.lucide) window.lucide.createIcons();
     }
+
+    document.getElementById('chk-ride-insurance')?.addEventListener('change', () => {
+      updateCategoryPrices(currentTripRoute?.distanceKm || 3.5, currentTripRoute?.durationMin || 12);
+    });
+
+    // Progressive-Disclosure Toggles (Zone Details, Insurance Info, Promo Code)
+    document.getElementById('btn-toggle-fare-details')?.addEventListener('click', () => {
+      const details = document.getElementById('rider-zone-summary-details');
+      const chev = document.getElementById('zone-details-chevron');
+      if (!details) return;
+      const isOpen = details.style.display !== 'none';
+      details.style.display = isOpen ? 'none' : 'block';
+      if (chev) chev.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+    });
+
+    document.getElementById('btn-insurance-info')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const desc = document.getElementById('rider-insurance-desc');
+      if (desc) desc.style.display = desc.style.display === 'none' ? 'block' : 'none';
+    });
+
+    document.getElementById('btn-toggle-promo')?.addEventListener('click', () => {
+      const wrap = document.getElementById('promo-box-wrapper');
+      if (!wrap) return;
+      const isOpen = wrap.style.display !== 'none';
+      wrap.style.display = isOpen ? 'none' : 'block';
+    });
 
     kmap.onReady(async () => {
       if (hasPrefilledHeroTrip) {
@@ -1441,95 +1609,88 @@
     }
 
     function triggerRideBooking() {
-      const selectedCard = document.querySelector('.vehicle-card-modern.selected') || document.querySelector('.category-card.selected');
-      const category = selectedCard?.getAttribute('data-cat') || 'standard';
-      const priceEl = selectedCard?.querySelector('.cat-price');
-      const fare = Number(priceEl?.getAttribute('data-money-htg')) || 350;
+      const selectedCard = document.querySelector('.vehicle-card-modern.selected[data-active="1"]');
+      if (!selectedCard) {
+        showToast('warning', 'Mode indisponible', 'Veuillez sélectionner un mode de transport disponible (Kouri Moto).');
+        if (swipeThumb) {
+          swipeThumb.style.transition = 'transform 0.25s ease';
+          swipeThumb.style.transform = 'translateX(0px)';
+        }
+        return;
+      }
+      const category = selectedCard.getAttribute('data-cat') || selectedCategoryId || 'moto';
+      const calc = lastPricingCalc || {
+        grossFare: Number(selectedCard.querySelector('.cat-price')?.getAttribute('data-money-htg')) || 150,
+        insuranceFee: 0,
+        clientTotal: Number(selectedCard.querySelector('.cat-price')?.getAttribute('data-money-htg')) || 150,
+        commissionRate: 0.20,
+        commissionAmount: 30,
+        driverNetFare: 120
+      };
+      const totalToPay = calc.clientTotal ?? calc.grossFare;
 
-      processRidePaymentAndDispatch(fare, category, selectedPaymentMethod);
+      processRidePaymentAndDispatch(totalToPay, category, selectedPaymentMethod || 'wallet', calc);
     }
 
-    async function processRidePaymentAndDispatch(fare, category, paymentMethod) {
-      const isHt = window.i18n?.getLang() === 'ht';
+    async function processRidePaymentAndDispatch(totalToPay, category, paymentMethod, calc = {}) {
       const userSession = await window.authService.getCurrentUser();
       const userId = userSession?.profile?.id || userSession?.user?.id || null;
-      const userPhone = userSession?.profile?.phone || null;
 
       if (paymentMethod === 'subscription') {
-        await dispatchRealRide({ fare: 0, category, paymentMethod: 'subscription', paymentStatus: 'paid' });
+        await dispatchRealRide({ fare: 0, clientTotal: 0, category, paymentMethod: 'subscription', paymentStatus: 'paid', calc });
         return;
       }
 
-      if (paymentMethod === 'moncash' || paymentMethod === 'natcash') {
-        window.openKouriPaymentModal({
-          amount: fare,
-          method: paymentMethod,
-          purpose: 'ride',
-          user_id: userId,
-          phone: userPhone,
-          onSuccess: async (pData) => {
-            await dispatchRealRide({
-              fare,
-              category,
-              paymentMethod,
-              paymentStatus: 'paid',
-              paymentRef: pData.reference_id,
-              paymentTx: pData.transaction_id
-            });
-          },
-          onCancel: () => {
-            showToast('info', isHt ? 'Peman Anile' : 'Paiement Annulé', isHt ? 'Kous la pa voye paske peman an poko fèt.' : 'Course non envoyée car le paiement n\'a pas été complété.');
-            if (swipeThumb) {
-              swipeThumb.style.transition = 'transform 0.25s ease';
-              swipeThumb.style.transform = 'translateX(0px)';
-            }
-          }
+      // Wallet-Only Ride Payment (+ optional Credit KOURI if eligible)
+      if (!userId) {
+        showToast('error', 'Connexion requise', 'Veuillez vous connecter pour régler votre course avec votre Portefeuille KOURI +.');
+        if (swipeThumb) {
+          swipeThumb.style.transition = 'transform 0.25s ease';
+          swipeThumb.style.transform = 'translateX(0px)';
+        }
+        return;
+      }
+
+      const allowCredit = Boolean(document.getElementById('chk-use-credit')?.checked);
+      try {
+        const res = await fetch('/api/payment/debit_wallet', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user_id: userId, amount: totalToPay, allow_credit: allowCredit })
         });
-        return;
-      }
-
-      if (paymentMethod === 'wallet') {
-        if (!userId) {
-          showToast('error', isHt ? 'Koneksyon' : 'Connexion requise', isHt ? 'Ou dwe konekte pou peye ak Bous KOURI.' : 'Veuillez vous connecter pour payer avec le Portefeuille KOURI.');
+        const j = await res.json();
+        if (!res.ok || !j.ok) {
+          showToast('error', 'Solde insuffisant', j.error || 'Veuillez recharger votre Portefeuille KOURI + via MonCash ou NatCash.');
           if (swipeThumb) {
             swipeThumb.style.transition = 'transform 0.25s ease';
             swipeThumb.style.transform = 'translateX(0px)';
           }
           return;
         }
-        try {
-          const res = await fetch('/api/payment/debit_wallet', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ user_id: userId, amount: fare })
-          });
-          const j = await res.json();
-          if (!res.ok || !j.ok) {
-            showToast('error', isHt ? 'Balans Ensifizan' : 'Solde insuffisant', isHt ? 'Rechaje bous ou nan yon Pwen de Vant oswa peye ak MonCash/NatCash.' : 'Veuillez recharger votre portefeuille dans un Point de Vente ou payer par MonCash/NatCash.');
-            if (swipeThumb) {
-              swipeThumb.style.transition = 'transform 0.25s ease';
-              swipeThumb.style.transform = 'translateX(0px)';
-            }
-            return;
-          }
-          const bal = typeof j.wallet_balance === 'number' ? j.wallet_balance : 0;
-          const hb = document.getElementById('rider-header-bal');
-          if (hb) hb.textContent = `${bal.toLocaleString()} G`;
-          const wbSub = document.getElementById('pay-card-wallet-sub');
-          if (wbSub) wbSub.textContent = `${bal.toLocaleString()} HTG`;
-          await dispatchRealRide({ fare, category, paymentMethod: 'wallet', paymentStatus: 'paid' });
-        } catch (err) {
-          showToast('error', isHt ? 'Erè' : 'Erreur', isHt ? 'Pa t kapab verifye balans bous la.' : 'Impossible de vérifier le solde du portefeuille.');
-          if (swipeThumb) {
-            swipeThumb.style.transition = 'transform 0.25s ease';
-            swipeThumb.style.transform = 'translateX(0px)';
-          }
+        const bal = typeof j.wallet_balance === 'number' ? j.wallet_balance : 0;
+        const hb = document.getElementById('rider-header-bal');
+        if (hb) hb.textContent = `${bal.toLocaleString('fr-FR')} G`;
+        const wbSub = document.getElementById('pay-card-wallet-sub');
+        if (wbSub) wbSub.textContent = `Solde : ${bal.toLocaleString('fr-FR')} HTG`;
+        if (j.paid_via_credit > 0) {
+          showToast('info', 'Crédit KOURI utilisé', `${j.paid_via_credit.toLocaleString('fr-FR')} HTG avancés sur votre crédit fiable.`);
         }
-        return;
+        await dispatchRealRide({
+          fare: calc.grossFare ?? totalToPay,
+          clientTotal: totalToPay,
+          category,
+          paymentMethod: 'wallet',
+          paymentStatus: 'paid',
+          paidViaCredit: j.paid_via_credit || 0,
+          calc
+        });
+      } catch (err) {
+        showToast('error', 'Erreur', 'Impossible de vérifier votre Portefeuille KOURI +.');
+        if (swipeThumb) {
+          swipeThumb.style.transition = 'transform 0.25s ease';
+          swipeThumb.style.transform = 'translateX(0px)';
+        }
       }
-
-      // Default fallback
-      await dispatchRealRide({ fare, category, paymentMethod: 'moncash', paymentStatus: 'paid' });
     }
 
     // -------------------------------------------------------------
@@ -1554,6 +1715,7 @@
       const isHt = window.i18n?.getLang() === 'ht';
 
       if (updated.status === 'accepted') {
+        if (updated.driver_id) activeRideDriverId = updated.driver_id;
         document.getElementById('driver-name').textContent = updated.driver_name || (isHt ? 'Chofè KOURI' : 'Chauffeur KOURI');
         document.getElementById('driver-plate').textContent = updated.vehicle_info || 'KOURI +';
         const callBtn = document.getElementById('btn-call-driver');
@@ -1711,18 +1873,18 @@
       simBtn.addEventListener('click', () => window.simulateRiderTrip());
     }
 
-    async function dispatchRealRide({ fare, category, paymentMethod, paymentStatus, paymentRef = null, paymentTx = null }) {
+    async function dispatchRealRide({ fare, clientTotal = null, category, paymentMethod, paymentStatus, paymentRef = null, paymentTx = null, paidViaCredit = 0, calc = {} }) {
       showStep('step-searching', 'half');
       lastKnownStatus = 'requested';
 
       const isHt = window.i18n?.getLang() === 'ht';
       const userSession = await window.authService.getCurrentUser();
       const userPhone = userSession?.profile?.phone || '50937123456';
-      const userFullName = userSession?.profile?.full_name || (isHt ? 'Pasaje KOURI' : 'Passager KOURI');
+      const userFullName = userSession?.profile?.full_name || 'Passager KOURI';
       const riderId = userSession?.profile?.id || userSession?.user?.id || '74afdb7f-d581-4cda-8054-97a5483f7dd7';
 
       const isDelivery = activeService === 'delivery';
-      const pickupAddress = (isDelivery ? document.getElementById('delivery-pickup')?.value : document.getElementById('input-pickup')?.value) || (isHt ? 'Pozisyon Mwen (GPS)' : 'Ma Position (GPS)');
+      const pickupAddress = (isDelivery ? document.getElementById('delivery-pickup')?.value : document.getElementById('input-pickup')?.value) || 'Ma Position (GPS)';
       const destAddress = (isDelivery ? document.getElementById('delivery-dest')?.value : document.getElementById('input-destination')?.value) || 'Place Saint-Pierre, Pétion-Ville';
       const otpCode = String(Math.floor(100000 + Math.random() * 900000));
 
@@ -1730,12 +1892,18 @@
       if (codeEl) codeEl.textContent = `${otpCode.slice(0, 3)} ${otpCode.slice(3)}`;
 
       if (!window.db) {
-        showToast('error', isHt ? 'Erè' : 'Erreur', isHt ? 'Koneksyon sèvè a pa disponib.' : 'Connexion au serveur non disponible.');
+        showToast('error', 'Erreur', 'Connexion au serveur non disponible.');
         showStep('step-categories', 'full');
         return;
       }
 
       const catId = (category === 'moto') ? 'moto' : ((category === 'comfort') ? 'comfort' : ((category === 'van') ? 'van' : 'standard'));
+      const grossFare = Number(fare || 0);
+      const commRate = Number(calc.commissionRate ?? 0.20);
+      const commAmount = calc.commissionAmount != null ? Number(calc.commissionAmount) : Math.round(grossFare * commRate);
+      const driverNetFare = calc.driverNetFare != null ? Number(calc.driverNetFare) : Math.max(0, grossFare - commAmount);
+      const insFee = Number(calc.insuranceFee || 0);
+      const insSelected = insFee > 0 || Boolean(document.getElementById('chk-ride-insurance')?.checked);
 
       try {
         const { data: newRide, error: rideErr } = await window.db.from('rides').insert({
@@ -1750,14 +1918,27 @@
           destination_address: destAddress,
           destination_lat: Number(destCoord[1]),
           destination_lng: Number(destCoord[0]),
-          fare: Number(fare),
-          estimated_fare: Number(fare),
+          fare: grossFare,
+          estimated_fare: grossFare,
+          driver_net_fare: driverNetFare,
+          commission_amount: commAmount,
+          commission_rate: commRate,
+          insurance_selected: insSelected,
+          insurance_fee: insFee,
+          pickup_zone_name: calc.pickupZoneName || null,
+          pickup_zone_type: calc.pickupZoneType || null,
+          dest_zone_name: calc.destZoneName || null,
+          dest_zone_type: calc.destZoneType || null,
+          pricing_rule_applied: calc.ruleLabel || null,
+          surge_multiplier: Number(calc.surgeMultiplier || 1.0),
+          surge_reasons: Array.isArray(calc.surgeReasons) ? calc.surgeReasons.join(', ') : null,
+          paid_via_credit: Number(paidViaCredit || 0),
           distance_km: Number(currentTripRoute?.distanceKm || 3.5),
           duration_min: Number(currentTripRoute?.durationMin || 12),
           trip_code: otpCode,
           otp_code: otpCode,
-          payment_method: (paymentMethod === 'moncash' || paymentMethod === 'natcash' || paymentMethod === 'wallet' || paymentMethod === 'subscription') ? paymentMethod : 'cash',
-          payment_status: paymentStatus || 'pending',
+          payment_method: paymentMethod === 'subscription' ? 'subscription' : 'wallet',
+          payment_status: paymentStatus || 'paid',
           reference_id: paymentRef,
           transaction_id: paymentTx
         }).select().single();
@@ -1841,20 +2022,31 @@
     document.querySelectorAll('#star-rating-box button').forEach(btn => {
       btn.addEventListener('click', () => {
         const star = parseInt(btn.getAttribute('data-star'));
+        selectedRatingStars = star;
         document.querySelectorAll('#star-rating-box button').forEach((b, idx) => {
           const svg = b.querySelector('svg');
-          if (idx < star) {
-            svg.style.fill = '#D97706';
-          } else {
-            svg.style.fill = 'none';
-          }
+          if (svg) svg.style.fill = (idx < star) ? '#D97706' : 'none';
         });
       });
     });
 
-    document.getElementById('btn-finish-rating')?.addEventListener('click', () => {
-      const isHt = window.i18n?.getLang() === 'ht';
-      showToast('success', isHt ? 'Mèsi!' : 'Merci !', isHt ? 'Evalyasyon ou anrejistre avèk siksè.' : 'Votre évaluation a été enregistrée avec succès.');
+    document.getElementById('btn-finish-rating')?.addEventListener('click', async () => {
+      if (window.db && activeRideId && !String(activeRideId).startsWith('sim_ride_')) {
+        try {
+          await window.db.from('rides').update({ rating: selectedRatingStars }).eq('id', activeRideId);
+          if (activeRideDriverId) {
+            const ptsMap = { 5: 10, 4: 5, 3: 1, 2: -5, 1: -10 };
+            const delta = ptsMap[selectedRatingStars] ?? 0;
+            const { data: drv } = await window.db.from('kouriplus_drivers').select('id, points').eq('id', activeRideDriverId).maybeSingle();
+            if (drv) {
+              await window.db.from('kouriplus_drivers').update({
+                points: Math.max(0, Number(drv.points ?? 100) + delta)
+              }).eq('id', drv.id);
+            }
+          }
+        } catch (e) {}
+      }
+      showToast('success', 'Merci !', `Votre note (${selectedRatingStars}/5) a été enregistrée avec succès.`);
       showStep('step-location', 'half');
       updateRouteAndMap();
     });
@@ -1865,11 +2057,11 @@
     const drawer = document.getElementById('rider-account-drawer');
     const deleteModal = document.getElementById('rider-delete-modal');
 
-    // Populate user profile info in drawer
+    // Populate user profile & credit info in drawer and checkout
     (async () => {
       try {
         const session = await window.authService.getCurrentUser();
-        const profile = session?.profile || { full_name: 'Pasaje KOURI', phone: '509 3123-4567' };
+        const profile = session?.profile || { full_name: 'Passager KOURI', phone: '509 3123-4567' };
         if (profile.full_name) {
           document.getElementById('drawer-user-name').textContent = profile.full_name;
         }
@@ -1880,13 +2072,31 @@
           const av = document.getElementById('drawer-user-avatar');
           if (av) av.src = profile.avatar_url;
         }
-        const balStr = `${Number(profile.wallet_balance || 0).toLocaleString()} G`;
+        let walletBal = Number(profile.wallet_balance || 0);
+        if (window.db && profile.email) {
+          const { data: fresh } = await window.db
+            .from('kouriplus_profiles')
+            .select('wallet_balance, credit_eligible, credit_limit, credit_used')
+            .ilike('email', profile.email.trim().toLowerCase())
+            .maybeSingle();
+          if (fresh) {
+            walletBal = Number(fresh.wallet_balance || 0);
+            const creditAvail = Math.max(0, Number(fresh.credit_limit || 0) - Number(fresh.credit_used || 0));
+            const creditOpt = document.getElementById('rider-credit-opt');
+            const creditLbl = document.getElementById('rider-credit-opt-label');
+            if (fresh.credit_eligible && creditAvail > 0 && creditOpt) {
+              creditOpt.style.display = 'flex';
+              if (creditLbl) creditLbl.textContent = `Utiliser mon Crédit KOURI (${Math.round(creditAvail).toLocaleString('fr-FR')} HTG dispo) si solde insuffisant`;
+            }
+          }
+        }
+        const balStr = `${walletBal.toLocaleString('fr-FR')} G`;
         const wb = document.getElementById('drawer-wallet-badge');
         if (wb) wb.textContent = balStr;
         const hb = document.getElementById('rider-header-bal');
         if (hb) hb.textContent = balStr;
         const payCardWalletSub = document.getElementById('pay-card-wallet-sub');
-        if (payCardWalletSub) payCardWalletSub.textContent = `${Number(profile.wallet_balance || 0).toLocaleString()} HTG`;
+        if (payCardWalletSub) payCardWalletSub.textContent = `Solde : ${walletBal.toLocaleString('fr-FR')} HTG`;
       } catch(e) {}
     })();
 

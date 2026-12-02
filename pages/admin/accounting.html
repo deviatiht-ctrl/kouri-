@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <meta name="admin-page-title" content="Comptabilité & Gestion Financière">
+  <title>Comptabilité — KOURI + Admin</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#0B0F1A">
+  <link rel="manifest" href="/manifest.json">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="/assets/css/variables.css">
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/assets/css/admin.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <div class="admin-layout">
+    <aside class="admin-sidebar" id="admin-sidebar"></aside>
+
+    <main class="admin-main">
+      <header class="admin-header" id="admin-header"></header>
+
+      <div class="admin-body">
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:12px;">
+          <div>
+            <h2 style="font-size:1.5rem; margin-bottom:4px;">Direction Comptable & Flux Financiers</h2>
+            <p style="font-size:0.875rem; color:var(--text-muted);">Suivi intégral des entrées (courses, recharges, abonnements, packs, assurance 10%), calcul des commissions et virements chauffeurs.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" id="btn-refresh-accounting"><i data-lucide="refresh-cw"></i> Actualiser</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-export-csv"><i data-lucide="download"></i> Exporter Grand Livre (CSV)</button>
+          </div>
+        </div>
+
+        <!-- Primary Financial KPIs -->
+        <div class="kpi-grid" style="margin-bottom:24px;">
+          <div class="kpi-card">
+            <div class="kpi-header"><span class="kpi-label">Volume Brut Courses</span><div class="kpi-icon"><i data-lucide="trending-up"></i></div></div>
+            <div class="kpi-value" id="acc-gross-rides">0 HTG</div>
+            <div class="kpi-trend" id="acc-rides-count">0 course(s) terminée(s)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-header"><span class="kpi-label">Commissions Plateforme</span><div class="kpi-icon" style="background:var(--success-subtle); color:var(--success);"><i data-lucide="percent"></i></div></div>
+            <div class="kpi-value" id="acc-commissions" style="color:var(--success);">0 HTG</div>
+            <div class="kpi-trend">Revenu net plateforme sur courses</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-header"><span class="kpi-label">Fonds Assurance (10%)</span><div class="kpi-icon" style="background:var(--accent-subtle); color:var(--accent);"><i data-lucide="shield-check"></i></div></div>
+            <div class="kpi-value" id="acc-insurance-pool">0 HTG</div>
+            <div class="kpi-trend" id="acc-insurance-count">0 course(s) assurée(s)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-header"><span class="kpi-label">Recharges & Abonnements</span><div class="kpi-icon"><i data-lucide="wallet"></i></div></div>
+            <div class="kpi-value" id="acc-topups-subs">0 HTG</div>
+            <div class="kpi-trend" id="acc-topups-detail">MonCash / NatCash / Packs</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-header"><span class="kpi-label">Dû aux Chauffeurs (À virer)</span><div class="kpi-icon" style="background:rgba(217,119,6,0.12); color:#D97706;"><i data-lucide="banknote"></i></div></div>
+            <div class="kpi-value" id="acc-driver-payable">0 HTG</div>
+            <div class="kpi-trend" id="acc-pending-wd-count">0 demande(s) en attente</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-header"><span class="kpi-label">Crédits Clients En Cours</span><div class="kpi-icon"><i data-lucide="credit-card"></i></div></div>
+            <div class="kpi-value" id="acc-credit-open">0 HTG</div>
+            <div class="kpi-trend">Avances accordées aux clients fiables</div>
+          </div>
+        </div>
+
+        <!-- Chart + Integrated Accounting Calculator -->
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap:20px; margin-bottom:24px;">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Répartition des Entrées par Source</h3>
+              <span class="badge badge-primary">Live Supabase</span>
+            </div>
+            <div style="height:260px; position:relative;">
+              <canvas id="accountingChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Calculateur Comptable KOURI +</h3>
+              <span class="badge badge-accent">Simulation Nette</span>
+            </div>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:12px;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">Tarif Brut Course (HTG)</label>
+                <input type="number" id="calc-fare" class="form-input" value="500" min="0">
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">Commission (%)</label>
+                <input type="number" id="calc-comm-pct" class="form-input" value="20" min="0" max="80">
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">Assurance Client (%)</label>
+                <input type="number" id="calc-ins-pct" class="form-input" value="10" min="0" max="50">
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">Frais Retrait Chauffeur (%)</label>
+                <input type="number" id="calc-wd-fee-pct" class="form-input" value="2" min="0" max="20">
+              </div>
+            </div>
+            <div style="background:var(--surface-alt); border:1px solid var(--border); border-radius:var(--radius-md); padding:12px; font-size:0.84rem; display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <div>Total Payé Client : <strong id="calc-out-client">550 HTG</strong></div>
+              <div>Commission KOURI : <strong id="calc-out-comm" style="color:var(--success);">100 HTG</strong></div>
+              <div>Prime Assurance : <strong id="calc-out-ins" style="color:var(--accent);">50 HTG</strong></div>
+              <div>Net Crédité Chauffeur : <strong id="calc-out-drv">400 HTG</strong></div>
+              <div style="grid-column:span 2; padding-top:6px; border-top:1px solid var(--border);">
+                Si retrait MonCash/NatCash (frais déduits du chauffeur) : <strong id="calc-out-net-wd">392 HTG net versé</strong> (Frais : <span id="calc-out-fee">8 HTG</span>)
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Withdrawal Rules & Cycle Configuration -->
+        <div class="card" style="margin-bottom:24px;">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Paramètres des Virements & Retraits Chauffeurs</h3>
+              <p style="font-size:0.8rem; color:var(--text-muted); margin:0;">Retrait total uniquement (hebdomadaire/mensuel), plafond Point de Vente, et frais MonCash/NatCash à la charge du chauffeur.</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-save-wd-settings"><i data-lucide="save"></i> Enregistrer Règles</button>
+          </div>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:12px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">Cycle par défaut</label>
+              <select id="wd-cfg-cycle" class="form-select">
+                <option value="weekly">Hebdomadaire (1 semaine)</option>
+                <option value="monthly">Mensuel (1 mois)</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">Plafond Point de Vente (HTG)</label>
+              <input type="number" id="wd-cfg-pos-max" class="form-input" value="10000" min="1000">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">Frais MonCash (%)</label>
+              <input type="number" id="wd-cfg-mc-fee" class="form-input" value="2" step="0.5" min="0">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">Frais NatCash (%)</label>
+              <input type="number" id="wd-cfg-nc-fee" class="form-input" value="2" step="0.5" min="0">
+            </div>
+          </div>
+        </div>
+
+        <!-- Pending & Historical Driver Withdrawals -->
+        <div class="data-table-container" style="margin-bottom:24px;">
+          <div class="table-toolbar">
+            <h3 class="card-title">Demandes de Virement / Retrait Total des Chauffeurs</h3>
+            <span style="font-size:0.8rem; color:var(--text-muted);" id="wd-list-count">0 demande(s)</span>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Chauffeur</th>
+                <th>Canal & Cycle</th>
+                <th>Montant Brut</th>
+                <th>Frais (Chauffeur)</th>
+                <th>Net à Verser</th>
+                <th>Statut</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="wd-tbody">
+              <tr><td colspan="7" style="text-align:center; padding:24px; color:var(--text-muted);">Chargement...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Per-Driver Balance Summary -->
+        <div class="data-table-container" style="margin-bottom:24px;">
+          <div class="table-toolbar">
+            <h3 class="card-title">Situation Financière par Chauffeur</h3>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Chauffeur</th>
+                <th>Courses Terminées</th>
+                <th>Volume Brut</th>
+                <th>Commission KOURI</th>
+                <th>Gains Nets Chauffeur</th>
+                <th>Déjà Versé</th>
+                <th>Solde À Virer</th>
+              </tr>
+            </thead>
+            <tbody id="drv-balances-tbody">
+              <tr><td colspan="7" style="text-align:center; padding:24px; color:var(--text-muted);">Calcul en cours...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Complete Cashflow Ledger -->
+        <div class="data-table-container">
+          <div class="table-toolbar">
+            <h3 class="card-title">Grand Livre des Mouvements (Entrées & Sorties)</h3>
+            <span style="font-size:0.8rem; color:var(--text-muted);" id="ledger-count">0 écriture(s)</span>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Origine / Source</th>
+                <th>Tiers (Client / Chauffeur)</th>
+                <th>Montant Brut</th>
+                <th>Part Plateforme / Frais</th>
+                <th>Statut</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-tbody">
+              <tr><td colspan="6" style="text-align:center; padding:24px; color:var(--text-muted);">Chargement...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="/assets/js/supabase.js"></script>
+  <script src="/assets/js/i18n.js"></script>
+  <script src="/assets/js/components/toast.js"></script>
+  <script src="/assets/js/components/logo.js"></script>
+  <script src="/assets/js/auth.js"></script>
+  <script src="/assets/js/admin/admin-nav.js"></script>
+
+  <script>
+    let accChart = null;
+    let ledgerExportRows = [];
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    const fmt = (n) => `${Math.round(Number(n || 0)).toLocaleString('fr-FR')} HTG`;
+
+    function updateCalculator() {
+      const fare = Number(document.getElementById('calc-fare').value || 0);
+      const commPct = Number(document.getElementById('calc-comm-pct').value || 0) / 100;
+      const insPct = Number(document.getElementById('calc-ins-pct').value || 0) / 100;
+      const wdFeePct = Number(document.getElementById('calc-wd-fee-pct').value || 0) / 100;
+
+      const comm = Math.round(fare * commPct);
+      const ins = Math.round(fare * insPct);
+      const clientTotal = fare + ins;
+      const drvNet = Math.max(0, fare - comm);
+      const wdFee = Math.round(drvNet * wdFeePct);
+      const netPaid = Math.max(0, drvNet - wdFee);
+
+      document.getElementById('calc-out-client').textContent = fmt(clientTotal);
+      document.getElementById('calc-out-comm').textContent = fmt(comm);
+      document.getElementById('calc-out-ins').textContent = fmt(ins);
+      document.getElementById('calc-out-drv').textContent = fmt(drvNet);
+      document.getElementById('calc-out-fee').textContent = fmt(wdFee);
+      document.getElementById('calc-out-net-wd').textContent = `${fmt(netPaid)} net versé`;
+    }
+    ['calc-fare', 'calc-comm-pct', 'calc-ins-pct', 'calc-wd-fee-pct'].forEach(id => {
+      document.getElementById(id)?.addEventListener('input', updateCalculator);
+    });
+    updateCalculator();
+
+    function renderAccChart(values) {
+      const ctx = document.getElementById('accountingChart').getContext('2d');
+      if (accChart) accChart.destroy();
+      accChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Commissions Courses', 'Assurance (10%)', 'Recharges Portefeuille', 'Abonnements & Packs'],
+          datasets: [{
+            data: values,
+            backgroundColor: ['#059669', '#2563EB', '#0B0F1A', '#7C3AED'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom' } }
+        }
+      });
+    }
+
+    async function loadAccountingData() {
+      if (!window.db) return;
+      try {
+        const [ridesRes, paysRes, subsRes, wdRes, drvRes, profRes, setRes] = await Promise.all([
+          window.db.from('rides').select('*').order('created_at', { ascending: false }).limit(500),
+          window.db.from('kouriplus_payments').select('*').order('created_at', { ascending: false }).limit(300),
+          window.db.from('kouriplus_subscriptions').select('*').order('created_at', { ascending: false }).limit(200),
+          window.db.from('kouriplus_withdrawals').select('*').order('created_at', { ascending: false }).limit(200),
+          window.db.from('kouriplus_drivers').select('*'),
+          window.db.from('kouriplus_profiles').select('id, email, credit_used'),
+          window.db.from('kouriplus_platform_settings').select('*').eq('setting_key', 'withdrawals').maybeSingle()
+        ]);
+
+        const rides = ridesRes.data || [];
+        const payments = paysRes.data || [];
+        const subs = subsRes.data || [];
+        const withdrawals = wdRes.data || [];
+        const drivers = drvRes.data || [];
+        const profiles = profRes.data || [];
+
+        if (setRes.data?.setting_value) {
+          const sv = setRes.data.setting_value;
+          document.getElementById('wd-cfg-cycle').value = sv.cycle || 'weekly';
+          document.getElementById('wd-cfg-pos-max').value = sv.pos_max_htg ?? 10000;
+          document.getElementById('wd-cfg-mc-fee').value = Math.round((sv.moncash_fee_rate ?? 0.02) * 1000) / 10;
+          document.getElementById('wd-cfg-nc-fee').value = Math.round((sv.natcash_fee_rate ?? 0.02) * 1000) / 10;
+        }
+
+        const completedRides = rides.filter(r => r.status === 'completed' || r.status === 'paid' || r.payment_status === 'paid');
+        let grossRides = 0, totalComm = 0, totalIns = 0, insuredCount = 0;
+
+        const drvStats = {};
+        drivers.forEach(d => {
+          drvStats[d.id] = { id: d.id, name: d.full_name, phone: d.phone, count: 0, gross: 0, comm: 0, net: 0, paidOut: 0 };
+        });
+
+        completedRides.forEach(r => {
+          const fare = Number(r.fare ?? r.estimated_fare ?? 0);
+          const rate = Number(r.commission_rate ?? 0.20);
+          const comm = r.commission_amount != null ? Number(r.commission_amount) : Math.round(fare * rate);
+          const net = r.driver_net_fare != null ? Number(r.driver_net_fare) : Math.max(0, fare - comm);
+          const ins = Number(r.insurance_fee || 0);
+          grossRides += fare;
+          totalComm += comm;
+          totalIns += ins;
+          if (r.insurance_selected || ins > 0) insuredCount++;
+
+          if (r.driver_id && drvStats[r.driver_id]) {
+            drvStats[r.driver_id].count++;
+            drvStats[r.driver_id].gross += fare;
+            drvStats[r.driver_id].comm += comm;
+            drvStats[r.driver_id].net += net;
+          }
+        });
+
+        withdrawals.filter(w => w.status === 'paid').forEach(w => {
+          if (w.driver_id && drvStats[w.driver_id]) {
+            drvStats[w.driver_id].paidOut += Number(w.gross_amount || 0);
+          }
+        });
+
+        const completedTopups = payments
+          .filter(p => p.status === 'completed')
+          .reduce((s, p) => s + Number(p.amount || 0), 0);
+
+        const activeSubsRev = subs
+          .filter(s => s.status !== 'cancelled')
+          .reduce((s, sub) => s + Number(sub.plan_price || 0), 0);
+
+        const pendingWithdrawals = withdrawals.filter(w => w.status === 'pending' || w.status === 'approved');
+        const totalDriverPayable = Object.values(drvStats).reduce((s, d) => s + Math.max(0, d.net - d.paidOut), 0);
+        const totalOpenCredit = profiles.reduce((s, p) => s + Number(p.credit_used || 0), 0);
+
+        document.getElementById('acc-gross-rides').textContent = fmt(grossRides);
+        document.getElementById('acc-rides-count').textContent = `${completedRides.length} course(s) comptabilisée(s)`;
+        document.getElementById('acc-commissions').textContent = fmt(totalComm);
+        document.getElementById('acc-insurance-pool').textContent = fmt(totalIns);
+        document.getElementById('acc-insurance-count').textContent = `${insuredCount} course(s) assurée(s)`;
+        document.getElementById('acc-topups-subs').textContent = fmt(completedTopups + activeSubsRev);
+        document.getElementById('acc-topups-detail').textContent = `Recharges: ${fmt(completedTopups)} • Abos/Packs: ${fmt(activeSubsRev)}`;
+        document.getElementById('acc-driver-payable').textContent = fmt(totalDriverPayable);
+        document.getElementById('acc-pending-wd-count').textContent = `${pendingWithdrawals.length} demande(s) en attente`;
+        document.getElementById('acc-credit-open').textContent = fmt(totalOpenCredit);
+
+        renderAccChart([totalComm || 1, totalIns, completedTopups, activeSubsRev]);
+
+        // Withdrawals Table
+        document.getElementById('wd-list-count').textContent = `${withdrawals.length} demande(s)`;
+        const wdTbody = document.getElementById('wd-tbody');
+        if (withdrawals.length === 0) {
+          wdTbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:24px; color:var(--text-muted);">Aucune demande de retrait enregistrée.</td></tr>`;
+        } else {
+          wdTbody.innerHTML = withdrawals.map(w => {
+            const stBadge = w.status === 'paid' ? 'badge-success' : (w.status === 'rejected' ? 'badge-danger' : 'badge-warning');
+            const stLabel = w.status === 'paid' ? 'Payé' : (w.status === 'approved' ? 'Approuvé' : (w.status === 'rejected' ? 'Rejeté' : 'En attente'));
+            const chanLabel = { pos: 'Point de Vente (POS)', moncash: 'MonCash', natcash: 'NatCash', bureau: 'Bureau KOURI' }[w.channel] || w.channel;
+            return `
+              <tr>
+                <td data-label="Chauffeur"><strong>${esc(w.driver_name)}</strong><div style="font-size:0.74rem; color:var(--text-muted);">${esc(w.driver_phone)}</div></td>
+                <td data-label="Canal">${esc(chanLabel)}<div style="font-size:0.74rem; color:var(--text-muted);">Cycle : ${w.cycle_type === 'monthly' ? 'Mensuel' : 'Hebdomadaire'}</div></td>
+                <td data-label="Brut"><strong>${fmt(w.gross_amount)}</strong></td>
+                <td data-label="Frais">${fmt(w.transfer_fee)}</td>
+                <td data-label="Net à Verser"><strong style="color:var(--success);">${fmt(w.net_payout)}</strong></td>
+                <td data-label="Statut"><span class="badge ${stBadge}">${stLabel}</span></td>
+                <td data-label="Actions">
+                  ${(w.status === 'pending' || w.status === 'approved') ? `
+                    <div style="display:flex; gap:6px;">
+                      <button type="button" class="btn btn-primary btn-sm" onclick="processWithdrawal('${w.id}', 'paid')">Marquer Payé</button>
+                      <button type="button" class="btn btn-danger btn-sm" onclick="processWithdrawal('${w.id}', 'rejected')">Rejeter</button>
+                    </div>
+                  ` : `<span style="font-size:0.76rem; color:var(--text-muted);">${w.paid_at ? new Date(w.paid_at).toLocaleDateString('fr-FR') : 'Traité'}</span>`}
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+
+        // Driver Balances Table
+        const drvRows = Object.values(drvStats);
+        document.getElementById('drv-balances-tbody').innerHTML = drvRows.length === 0
+          ? `<tr><td colspan="7" style="text-align:center; padding:24px; color:var(--text-muted);">Aucun chauffeur enregistré.</td></tr>`
+          : drvRows.map(d => {
+            const avail = Math.max(0, d.net - d.paidOut);
+            return `
+              <tr>
+                <td data-label="Chauffeur"><strong>${esc(d.name)}</strong><div style="font-size:0.74rem; color:var(--text-muted);">${esc(d.phone)}</div></td>
+                <td data-label="Courses">${d.count}</td>
+                <td data-label="Brut">${fmt(d.gross)}</td>
+                <td data-label="Commission">${fmt(d.comm)}</td>
+                <td data-label="Net Chauffeur"><strong>${fmt(d.net)}</strong></td>
+                <td data-label="Déjà Versé">${fmt(d.paidOut)}</td>
+                <td data-label="Solde À Virer"><strong style="color:${avail > 0 ? 'var(--accent)' : 'var(--text-muted)'};">${fmt(avail)}</strong></td>
+              </tr>
+            `;
+          }).join('');
+
+        // Unified Ledger
+        const ledger = [];
+        completedRides.forEach(r => {
+          const fare = Number(r.fare ?? r.estimated_fare ?? 0);
+          const comm = r.commission_amount != null ? Number(r.commission_amount) : Math.round(fare * 0.2);
+          const ins = Number(r.insurance_fee || 0);
+          ledger.push({
+            date: r.created_at,
+            source: 'Course KOURI +',
+            party: `${r.rider_name || 'Passager'} → ${r.driver_name || 'Chauffeur'}`,
+            amount: fare + ins,
+            platformPart: `Comm: ${fmt(comm)}${ins > 0 ? ` • Assur: ${fmt(ins)}` : ''}`,
+            status: 'Encaissé'
+          });
+        });
+        payments.forEach(p => {
+          ledger.push({
+            date: p.created_at,
+            source: `Paiement ${(p.method || '').toUpperCase()} (${p.purpose || 'topup'})`,
+            party: p.phone || p.reference_id,
+            amount: Number(p.amount || 0),
+            platformPart: p.status === 'completed' ? 'Crédité Portefeuille' : 'En attente',
+            status: p.status === 'completed' ? 'Confirmé' : 'En attente'
+          });
+        });
+        subs.forEach(s => {
+          ledger.push({
+            date: s.created_at,
+            source: `Abonnement / Pack`,
+            party: `${s.rider_name || s.rider_email} (${s.plan_name})`,
+            amount: Number(s.plan_price || 0),
+            platformPart: s.payment_method || 'wallet',
+            status: s.status
+          });
+        });
+        withdrawals.forEach(w => {
+          ledger.push({
+            date: w.created_at,
+            source: `Virement Chauffeur (${w.channel})`,
+            party: w.driver_name,
+            amount: -Number(w.net_payout || 0),
+            platformPart: `Frais: ${fmt(w.transfer_fee)}`,
+            status: w.status
+          });
+        });
+
+        ledger.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+        ledgerExportRows = ledger;
+        document.getElementById('ledger-count').textContent = `${ledger.length} écriture(s)`;
+        document.getElementById('ledger-tbody').innerHTML = ledger.slice(0, 60).map(item => `
+          <tr>
+            <td data-label="Date">${item.date ? new Date(item.date).toLocaleString('fr-FR', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }) : '-'}</td>
+            <td data-label="Source"><strong>${esc(item.source)}</strong></td>
+            <td data-label="Tiers">${esc(item.party)}</td>
+            <td data-label="Montant"><strong style="color:${item.amount < 0 ? 'var(--danger)' : 'var(--success)'};">${item.amount < 0 ? '-' : '+'}${fmt(Math.abs(item.amount))}</strong></td>
+            <td data-label="Détail">${esc(item.platformPart)}</td>
+            <td data-label="Statut"><span class="badge badge-primary">${esc(item.status)}</span></td>
+          </tr>
+        `).join('') || `<tr><td colspan="6" style="text-align:center; padding:24px;">Aucun mouvement enregistré.</td></tr>`;
+
+        if (window.lucide) window.lucide.createIcons();
+      } catch (err) {
+        console.error('Accounting load error:', err);
+        showToast('error', 'Erreur Comptabilité', err.message);
+      }
+    }
+
+    async function processWithdrawal(wdId, nextStatus) {
+      if (!window.db) return;
+      const update = {
+        status: nextStatus,
+        processed_by: window.adminNav?.currentUser?.email || 'comptable'
+      };
+      if (nextStatus === 'paid') update.paid_at = new Date().toISOString();
+      const { error } = await window.db.from('kouriplus_withdrawals').update(update).eq('id', wdId);
+      if (error) {
+        showToast('error', 'Erreur', error.message);
+        return;
+      }
+      showToast('success', nextStatus === 'paid' ? 'Virement Effectué' : 'Demande Rejetée', 'Le grand livre comptable a été mis à jour.');
+      loadAccountingData();
+    }
+
+    document.getElementById('btn-save-wd-settings')?.addEventListener('click', async () => {
+      const payload = {
+        cycle: document.getElementById('wd-cfg-cycle').value,
+        pos_max_htg: Number(document.getElementById('wd-cfg-pos-max').value || 10000),
+        moncash_fee_rate: Number(document.getElementById('wd-cfg-mc-fee').value || 2) / 100,
+        natcash_fee_rate: Number(document.getElementById('wd-cfg-nc-fee').value || 2) / 100,
+        bureau_fee_rate: 0
+      };
+      const { error } = await window.db.from('kouriplus_platform_settings').upsert({
+        setting_key: 'withdrawals',
+        setting_value: payload,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'setting_key' });
+      if (error) showToast('error', 'Erreur', error.message);
+      else showToast('success', 'Règles Enregistrées', 'Les paramètres de retrait chauffeur ont été mis à jour.');
+    });
+
+    document.getElementById('btn-export-csv')?.addEventListener('click', () => {
+      if (!ledgerExportRows.length) return showToast('info', 'Vide', 'Aucune écriture à exporter.');
+      const header = ['Date', 'Source', 'Tiers', 'Montant_HTG', 'Detail', 'Statut'];
+      const lines = [header.join(';')].concat(ledgerExportRows.map(r =>
+        [r.date, r.source, r.party, r.amount, r.platformPart, r.status].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')
+      ));
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `KOURI_Grand_Livre_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('btn-refresh-accounting')?.addEventListener('click', loadAccountingData);
+    document.addEventListener('DOMContentLoaded', loadAccountingData);
+  </script>
+</body>
+</html>

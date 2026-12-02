@@ -98,7 +98,9 @@
           `;
         } else {
           container.innerHTML = rides.map(r => {
-            const net = (Number(r.fare ?? r.estimated_fare ?? 0) * 0.85).toFixed(2);
+            const net = r.driver_net_fare != null && Number(r.driver_net_fare) > 0
+              ? Math.round(Number(r.driver_net_fare))
+              : Math.round(Number(r.fare ?? r.estimated_fare ?? 0) * (1 - Number(r.commission_rate ?? 0.20)));
             const dt = new Date(r.created_at).toLocaleString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
             const stBadge = r.status === 'completed'
               ? '<span class="badge badge-success">Terminée</span>'
@@ -108,15 +110,16 @@
                 <div class="card-header">
                   <div>
                     <div style="font-weight:700; font-size:1.05rem;">${r.pickup_address || 'Point de départ'} → ${r.destination_address || 'Destination'}</div>
-                    <div style="font-size:0.8rem; color:var(--text-muted);">${dt} • ${(r.category_id || 'Standard').toUpperCase()}</div>
+                    <div style="font-size:0.8rem; color:var(--text-muted);">${dt} • ${(r.category_id || r.category || 'Moto').toUpperCase()}</div>
                   </div>
                   <div style="text-align:right;">
-                    <div style="font-weight:800; font-size:1.15rem; color:var(--success);">${net} HTG</div>
+                    <div style="font-weight:800; font-size:1.15rem; color:var(--success);">${net.toLocaleString('fr-FR')} HTG</div>
+                    <div style="font-size:0.7rem; color:var(--text-muted); margin-bottom:2px;">Gain net</div>
                     ${stBadge}
                   </div>
                 </div>
                 <div style="font-size:0.8rem; color:var(--text-muted); border-top:1px solid var(--border); padding-top:10px; margin-top:8px;">
-                  Distance : ${r.distance_km || '0'} km • Durée : ${r.duration_min || '0'} min • Paiement : ${r.payment_method || 'Espèces'}
+                  Distance : ${r.distance_km || '0'} km • Durée : ${r.duration_min || '0'} min • Paiement : ${r.payment_method || 'Portefeuille KOURI +'}
                 </div>
               </div>
             `;

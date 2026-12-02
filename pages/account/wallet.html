@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
   
-  <title>Bous Mwen — KOURI</title>
+  <title>Portefeuille — KOURI +</title>
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
@@ -75,17 +75,35 @@
       -webkit-text-fill-color: transparent;
     }
 
-    /* Method Selector Pills */
+    /* Method Selector Tiles (Compact 3-Col Grid) */
+    .wallet-methods-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
     .method-pill-btn {
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      padding: 14px 16px;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+      padding: 12px 6px;
       border-radius: 16px;
       border: 1.5px solid var(--border, #E2E8F0);
       background: #FFFFFF;
       cursor: pointer;
+      position: relative;
+      min-width: 0;
       transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .method-pill-btn .method-check {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 15px !important;
+      height: 15px !important;
     }
     .method-pill-btn:hover {
       border-color: #94A3B8;
@@ -105,6 +123,17 @@
       border-color: #10B981;
       background: rgba(16, 185, 129, 0.06);
       box-shadow: 0 4px 16px rgba(16, 185, 129, 0.14);
+    }
+
+    .wallet-hero-mobile-top { display: none; }
+    .wallet-credit-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      background: var(--surface-alt);
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 0.84rem;
     }
 
     /* Quick Amount Chips */
@@ -143,6 +172,46 @@
       display: inline-block;
       animation: pulse-ring 2s infinite ease-in-out;
     }
+
+    /* Mobile-First Wallet Framing: Hero Balance Card Right at the Top */
+    @media (max-width: 900px) {
+      .wallet-desktop-header,
+      .account-tabs,
+      .wallet-page-intro {
+        display: none !important;
+      }
+      .wallet-main {
+        padding: 14px 0 100px 0 !important;
+      }
+      .wallet-hero-card {
+        padding: 20px 18px;
+        border-radius: 22px;
+        margin-bottom: 16px;
+      }
+      .wallet-hero-mobile-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .wallet-hero-desktop-status {
+        display: none !important;
+      }
+      .wallet-credit-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (max-width: 420px) {
+      .wallet-methods-grid {
+        gap: 7px;
+      }
+      .method-pill-btn {
+        padding: 10px 4px;
+        border-radius: 14px;
+      }
+    }
   </style>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -150,11 +219,11 @@
 </head>
 <body style="background:#F8FAFC; min-height:100dvh; display:flex; flex-direction:column;">
 
-  <!-- Header -->
-  <header style="border-bottom:1px solid var(--border); padding:16px 0; background:rgba(255,255,255,0.85); backdrop-filter:blur(20px); position:sticky; top:0; z-index:30;">
+  <!-- Desktop Header (Hidden on Mobile so Wallet Hero sits right at the top) -->
+  <header class="wallet-desktop-header" style="border-bottom:1px solid var(--border); padding:16px 0; background:rgba(255,255,255,0.85); backdrop-filter:blur(20px); position:sticky; top:0; z-index:30;">
     <div class="container" style="display:flex; align-items:center; justify-content:space-between;">
       <div style="display:flex; align-items:center; gap:14px;">
-        <a href="/pages/rider/home.html" class="btn btn-ghost btn-sm" style="width:38px; height:38px; padding:0; border-radius:50%; display:flex; align-items:center; justify-content:center; border:1px solid var(--border);" title="Retounen">
+        <a href="/pages/rider/home.html" class="btn btn-ghost btn-sm" style="width:38px; height:38px; padding:0; border-radius:50%; display:flex; align-items:center; justify-content:center; border:1px solid var(--border);" title="Retour">
           <i data-lucide="arrow-left" style="width:18px; height:18px;"></i>
         </a>
         <div data-kouri-logo data-logo-height="28">
@@ -170,103 +239,142 @@
   </header>
 
   <!-- Main Wallet Content -->
-  <main style="flex:1; padding:24px 0 100px 0;">
+  <main class="wallet-main" style="flex:1; padding:24px 0 100px 0;">
     <div class="container" style="max-width:680px;">
-      
-      <!-- Account Nav Tabs -->
-      <div class="account-tabs" style="margin-bottom:24px;">
+
+      <!-- Desktop Account Nav Tabs -->
+      <div class="account-tabs" style="margin-bottom:24px; display:flex; align-items:center; gap:6px; flex-wrap:nowrap; overflow-x:auto;">
         <a href="/pages/account/profile.html" class="btn btn-ghost btn-sm btn-pill">
-          <i data-lucide="user" style="width:15px; height:15px;"></i> Pwofil
+          <i data-lucide="user" style="width:15px; height:15px;"></i> Profil
         </a>
         <a href="/pages/account/wallet.html" class="btn btn-sm btn-pill" style="background:var(--ink); color:#FFF;">
-          <i data-lucide="wallet" style="width:15px; height:15px;"></i> Bous
+          <i data-lucide="wallet" style="width:15px; height:15px;"></i> Portefeuille
         </a>
         <a href="/pages/account/trips.html" class="btn btn-ghost btn-sm btn-pill">
-          <i data-lucide="clock" style="width:15px; height:15px;"></i> Kous Mwen
+          <i data-lucide="clock" style="width:15px; height:15px;"></i> Mes courses
         </a>
         <a href="/pages/rider/subscription.html" class="btn btn-ghost btn-sm btn-pill">
           <i data-lucide="crown" style="width:15px; height:15px;"></i> Abonnements
         </a>
         <a href="/pages/account/settings.html" class="btn btn-ghost btn-sm btn-pill">
-          <i data-lucide="settings" style="width:15px; height:15px;"></i> Paramèt
+          <i data-lucide="settings" style="width:15px; height:15px;"></i> Paramètres
         </a>
       </div>
 
-      <div style="margin-bottom:20px;">
-        <h1 style="font-size:1.85rem; font-weight:800; margin-bottom:4px; color:var(--ink);">Bous KOURI</h1>
-        <p style="color:var(--text-muted); font-size:0.95rem;">Gérez votre solde numérique pour régler vos courses sans espèces directes.</p>
+      <div class="wallet-page-intro" style="margin-bottom:20px;">
+        <h1 style="font-size:1.85rem; font-weight:800; margin-bottom:4px; color:var(--ink);">Portefeuille KOURI +</h1>
+        <p style="color:var(--text-muted); font-size:0.95rem;">Rechargez votre solde via MonCash, NatCash ou Point de Vente pour régler toutes vos courses et abonnements.</p>
       </div>
 
       <!-- Liquid Glass Hero Balance Card -->
       <div class="wallet-hero-card">
+        <div class="wallet-hero-mobile-top">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <img src="/assets/logo-circle.png" alt="KOURI +" style="height:26px; width:26px; border-radius:50%; object-fit:contain; background:#FFFFFF;">
+            <span style="font-weight:700; font-size:0.95rem; letter-spacing:-0.01em;">Portefeuille KOURI +</span>
+          </div>
+          <span class="badge" style="background:rgba(16,185,129,0.2); color:#34D399; border:1px solid rgba(16,185,129,0.4); font-size:0.72rem; border-radius:9999px; padding:3px 9px; display:inline-flex; align-items:center; gap:5px;">
+            <span class="pulse-dot"></span> Actif
+          </span>
+        </div>
+
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <div style="font-size:0.8rem; text-transform:uppercase; letter-spacing:1px; opacity:0.8; font-weight:600;">Balans Disponib / Solde Disponible</div>
-          <span class="badge" style="background:rgba(16,185,129,0.2); color:#34D399; border:1px solid rgba(16,185,129,0.4); font-size:0.75rem; border-radius:9999px; padding:3px 10px; display:inline-flex; align-items:center; gap:6px;">
-            <span class="pulse-dot"></span> Aktif
+          <div style="font-size:0.78rem; text-transform:uppercase; letter-spacing:1px; opacity:0.8; font-weight:600;">Solde Disponible</div>
+          <span class="badge wallet-hero-desktop-status" style="background:rgba(16,185,129,0.2); color:#34D399; border:1px solid rgba(16,185,129,0.4); font-size:0.75rem; border-radius:9999px; padding:3px 10px; display:inline-flex; align-items:center; gap:6px;">
+            <span class="pulse-dot"></span> Actif
           </span>
         </div>
 
         <div class="balance-glow-val" id="wallet-balance-htg">0.00 HTG</div>
-        <div style="font-size:0.92rem; opacity:0.78; margin-bottom:24px;" id="wallet-balance-usd">≈ $0.00 USD (To: 132.00)</div>
+        <div style="font-size:0.88rem; opacity:0.78; margin-bottom:20px;" id="wallet-balance-usd">≈ $0.00 USD (Taux : 132.00)</div>
 
-        <div class="wallet-actions-row" style="display:flex; gap:12px; flex-wrap:wrap;">
-          <button type="button" id="btn-open-topup" class="btn btn-pill" style="background:#FFFFFF; color:var(--ink); font-weight:700; padding:12px 20px; box-shadow:0 4px 15px rgba(0,0,0,0.15); display:inline-flex; align-items:center; gap:8px;">
-            <i data-lucide="plus-circle" style="width:18px; height:18px; color:var(--accent);"></i>
-            <span>Rechaje Bous la</span>
+        <div class="wallet-actions-row" style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+          <button type="button" id="btn-open-topup" class="btn btn-pill" style="background:#FFFFFF; color:var(--ink); font-weight:700; padding:12px 14px; box-shadow:0 4px 15px rgba(0,0,0,0.15); display:inline-flex; align-items:center; justify-content:center; gap:7px; width:100%; font-size:0.9rem;">
+            <i data-lucide="plus-circle" style="width:17px; height:17px; color:var(--accent); flex-shrink:0;"></i>
+            <span>Recharger</span>
           </button>
-          <a href="/pages/rider/home.html" class="btn btn-pill" style="border:1.5px solid rgba(255,255,255,0.3); color:#FFFFFF; background:rgba(255,255,255,0.06); font-weight:600; padding:12px 20px; display:inline-flex; align-items:center; gap:8px; text-decoration:none;">
-            <i data-lucide="navigation" style="width:18px; height:18px;"></i>
-            <span>Kòmande Kous</span>
+          <a href="/pages/rider/home.html" class="btn btn-pill" style="border:1.5px solid rgba(255,255,255,0.3); color:#FFFFFF; background:rgba(255,255,255,0.08); font-weight:600; padding:12px 14px; display:inline-flex; align-items:center; justify-content:center; gap:7px; text-decoration:none; width:100%; font-size:0.9rem;">
+            <i data-lucide="navigation" style="width:17px; height:17px; flex-shrink:0;"></i>
+            <span>Commander</span>
           </a>
         </div>
       </div>
 
-      <!-- Top-up Methods Card -->
-      <div id="topup-card" class="card" style="display:none; padding:24px; margin-bottom:24px; border-radius:20px; border:1.5px solid var(--accent); background:#FFFFFF; box-shadow:0 10px 30px rgba(0,0,0,0.06);">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+      <!-- Système de Crédit Client Fiable -->
+      <div class="card" id="wallet-credit-card" style="padding:16px 18px; margin-bottom:20px; border-radius:20px; background:#FFFFFF; border:1px solid var(--border);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div style="width:34px; height:34px; border-radius:50%; background:rgba(37,99,235,0.1); color:var(--accent); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+              <i data-lucide="shield-check" style="width:17px; height:17px;"></i>
+            </div>
+            <div>
+              <h3 style="font-size:0.98rem; margin:0;">Crédit KOURI +</h3>
+              <div style="font-size:0.74rem; color:var(--text-muted);" id="credit-status-subtitle">Dès 5 000 HTG rechargés</div>
+            </div>
+          </div>
+          <span class="badge badge-primary" id="credit-badge-status" style="font-size:0.72rem;">En attente d'éligibilité</span>
+        </div>
+
+        <div class="wallet-credit-grid">
           <div>
-            <h3 style="font-size:1.2rem; font-weight:700; margin-bottom:2px;" data-i18n="topup_choose_method">Choisir le moyen de recharge</h3>
-            <p style="font-size:0.85rem; color:var(--text-muted); margin:0;" data-i18n="topup_method_desc">Choisissez le paiement mobile ou espèces en point de vente</p>
+            <div style="font-size:0.68rem; color:var(--text-muted); text-transform:uppercase;">Crédit Disponible</div>
+            <strong id="credit-avail-htg" style="color:var(--success); font-size:0.96rem;">0 HTG</strong>
+          </div>
+          <div>
+            <div style="font-size:0.68rem; color:var(--text-muted); text-transform:uppercase;">Crédit Utilisé</div>
+            <strong id="credit-used-htg" style="color:#D97706; font-size:0.96rem;">0 HTG</strong>
+          </div>
+          <div>
+            <div style="font-size:0.68rem; color:var(--text-muted); text-transform:uppercase;">Total Rechargé</div>
+            <strong id="credit-total-deposited" style="font-size:0.96rem;">0 HTG</strong>
+          </div>
+          <div>
+            <div style="font-size:0.68rem; color:var(--text-muted); text-transform:uppercase;">Score Fiabilité</div>
+            <strong id="credit-trust-score" style="font-size:0.96rem;">50 / 100</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top-up Methods Card -->
+      <div id="topup-card" class="card" style="display:none; padding:20px; margin-bottom:24px; border-radius:20px; border:1.5px solid var(--accent); background:#FFFFFF; box-shadow:0 10px 30px rgba(0,0,0,0.06);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+          <div>
+            <h3 style="font-size:1.1rem; font-weight:700; margin-bottom:2px;">Choisir le moyen de recharge</h3>
+            <p style="font-size:0.8rem; color:var(--text-muted); margin:0;">Mobile ou espèces en Point de Vente</p>
           </div>
           <button type="button" id="btn-close-topup" class="btn btn-ghost btn-sm" style="width:32px; height:32px; padding:0; border-radius:50%;"><i data-lucide="x" style="width:18px; height:18px;"></i></button>
         </div>
 
-        <!-- Method Grid -->
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:12px; margin-bottom:20px;">
+        <!-- Compact 3-Column Method Grid -->
+        <div class="wallet-methods-grid">
           <div class="method-pill-btn selected" data-method="moncash">
-            <div style="display:flex; align-items:center; gap:10px;">
-              <div style="width:34px; height:34px; border-radius:8px; background:rgba(220,38,38,0.1); color:#DC2626; display:flex; align-items:center; justify-content:center; overflow:hidden;">
-                <img src="/assets/img/moncash-logo.svg" alt="MonCash" class="pay-logo-moncash" style="width:24px; height:24px; object-fit:contain;" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
-                <i data-lucide="smartphone" style="width:18px; height:18px; display:none;"></i>
-              </div>
-              <span style="font-weight:700; color:#DC2626;">MonCash</span>
+            <i data-lucide="check-circle" class="method-check" style="color:#DC2626;"></i>
+            <div style="width:36px; height:36px; border-radius:10px; background:rgba(220,38,38,0.1); color:#DC2626; display:flex; align-items:center; justify-content:center; overflow:hidden;">
+              <img src="/assets/img/moncash-logo.svg" alt="MonCash" class="pay-logo-moncash" style="width:24px; height:24px; object-fit:contain;" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+              <i data-lucide="smartphone" style="width:18px; height:18px; display:none;"></i>
             </div>
-            <i data-lucide="check-circle" class="method-check" style="width:18px; height:18px; color:#DC2626;"></i>
+            <span style="font-weight:700; font-size:0.84rem; color:#DC2626; white-space:nowrap;">MonCash</span>
+            <span style="font-size:0.68rem; color:var(--text-muted); line-height:1;">Mobile</span>
           </div>
 
           <div class="method-pill-btn" data-method="natcash">
-            <div style="display:flex; align-items:center; gap:10px;">
-              <div style="width:34px; height:34px; border-radius:8px; background:rgba(37,99,235,0.1); color:#2563EB; display:flex; align-items:center; justify-content:center; overflow:hidden;">
-                <img src="/assets/img/natcash-logo.svg" alt="NatCash" class="pay-logo-natcash" style="width:24px; height:24px; object-fit:contain;" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
-                <i data-lucide="smartphone" style="width:18px; height:18px; display:none;"></i>
-              </div>
-              <span style="font-weight:700; color:#2563EB;">NatCash</span>
+            <i data-lucide="check-circle" class="method-check" style="color:#2563EB; display:none;"></i>
+            <div style="width:36px; height:36px; border-radius:10px; background:rgba(37,99,235,0.1); color:#2563EB; display:flex; align-items:center; justify-content:center; overflow:hidden;">
+              <img src="/assets/img/natcash-logo.svg" alt="NatCash" class="pay-logo-natcash" style="width:24px; height:24px; object-fit:contain;" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+              <i data-lucide="smartphone" style="width:18px; height:18px; display:none;"></i>
             </div>
-            <i data-lucide="check-circle" class="method-check" style="width:18px; height:18px; color:#2563EB; display:none;"></i>
+            <span style="font-weight:700; font-size:0.84rem; color:#2563EB; white-space:nowrap;">NatCash</span>
+            <span style="font-size:0.68rem; color:var(--text-muted); line-height:1;">Mobile</span>
           </div>
 
           <div class="method-pill-btn" data-method="pos_cash">
-            <div style="display:flex; align-items:center; gap:10px;">
-              <div style="width:34px; height:34px; border-radius:50%; background:rgba(16,185,129,0.1); color:#10B981; display:flex; align-items:center; justify-content:center; overflow:hidden;">
-                <img src="/assets/logo-circle.png" alt="Point de Vente" class="pay-logo-wallet" style="width:24px; height:24px; object-fit:contain;" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
-                <i data-lucide="store" style="width:18px; height:18px; display:none;"></i>
-              </div>
-              <div>
-                <span style="font-weight:700; color:#10B981; display:block; line-height:1.2;" data-i18n="recharge_pos_label">Point de Vente</span>
-                <span style="font-size:0.7rem; color:var(--text-muted);" data-i18n="pos_cash_desc">Espèces</span>
-              </div>
+            <i data-lucide="check-circle" class="method-check" style="color:#10B981; display:none;"></i>
+            <div style="width:36px; height:36px; border-radius:50%; background:rgba(16,185,129,0.1); color:#10B981; display:flex; align-items:center; justify-content:center; overflow:hidden;">
+              <img src="/assets/logo-circle.png" alt="Point de Vente" class="pay-logo-wallet" style="width:24px; height:24px; object-fit:contain;" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+              <i data-lucide="store" style="width:18px; height:18px; display:none;"></i>
             </div>
-            <i data-lucide="check-circle" class="method-check" style="width:18px; height:18px; color:#10B981; display:none;"></i>
+            <span style="font-weight:700; font-size:0.8rem; color:#10B981; white-space:nowrap;">Point de Vente</span>
+            <span style="font-size:0.68rem; color:var(--text-muted); line-height:1;">Cash</span>
           </div>
         </div>
 
@@ -309,7 +417,7 @@
         </div>
 
         <div class="form-group" id="topup-amount-group" style="margin-bottom:20px;">
-          <label class="form-label" for="topup-amount" style="font-size:0.85rem; font-weight:600;">Kantite Lajan (HTG)</label>
+          <label class="form-label" for="topup-amount" style="font-size:0.85rem; font-weight:600;">Montant (HTG)</label>
           <div style="position:relative;">
             <input type="number" id="topup-amount" class="form-input" placeholder="500" value="500" min="10" max="50000" style="padding-left:42px; font-size:1.1rem; font-weight:700; height:48px; border-radius:12px;">
             <span style="position:absolute; left:14px; top:14px; font-weight:700; color:var(--text-muted); font-size:0.9rem;">G</span>
@@ -318,7 +426,7 @@
 
         <button type="button" id="btn-confirm-topup" class="btn btn-primary btn-block btn-lg btn-pill" style="height:50px; font-weight:700; display:flex; align-items:center; justify-content:center; gap:8px;">
           <i data-lucide="arrow-right" style="width:18px; height:18px;"></i>
-          <span id="topup-btn-text">Kontinye nan Peman</span>
+          <span id="topup-btn-text">Continuer vers le paiement</span>
         </button>
       </div>
 
@@ -326,15 +434,15 @@
       <div class="card" style="padding:24px; border-radius:20px; background:#FFFFFF; border:1px solid var(--border);">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
           <div>
-            <h3 style="font-size:1.15rem; font-weight:700; margin-bottom:2px;">Dènye Tranzaksyon yo</h3>
-            <p style="font-size:0.85rem; color:var(--text-muted); margin:0;">Istorik tout rechaj ak peman kous ou yo</p>
+            <h3 style="font-size:1.15rem; font-weight:700; margin-bottom:2px;">Dernières Transactions</h3>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin:0;">Historique de vos recharges, crédits et paiements</p>
           </div>
-          <button type="button" id="btn-refresh-tx" class="btn btn-ghost btn-sm" style="width:34px; height:34px; padding:0; border-radius:50%; border:1px solid var(--border);" title="Rafrechi">
+          <button type="button" id="btn-refresh-tx" class="btn btn-ghost btn-sm" style="width:34px; height:34px; padding:0; border-radius:50%; border:1px solid var(--border);" title="Actualiser">
             <i data-lucide="refresh-cw" style="width:15px; height:15px;"></i>
           </button>
         </div>
         <div id="transactions-list">
-          <div style="font-size:0.875rem; color:var(--text-muted); padding:16px 0; text-align:center;">N ap chaje istorik tranzaksyon yo...</div>
+          <div style="font-size:0.875rem; color:var(--text-muted); padding:16px 0; text-align:center;">Chargement de l'historique des transactions...</div>
         </div>
       </div>
 
@@ -383,7 +491,7 @@
         const htgEl = document.getElementById('wallet-balance-htg');
         const usdEl = document.getElementById('wallet-balance-usd');
         if (htgEl) htgEl.textContent = `${currentBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} HTG`;
-        if (usdEl) usdEl.textContent = `≈ $${(currentBalance / 132).toFixed(2)} USD (To: 132.00)`;
+        if (usdEl) usdEl.textContent = `≈ $${(currentBalance / 132).toFixed(2)} USD (Taux : 132.00)`;
       }
 
       async function loadWalletData() {
@@ -395,7 +503,7 @@
           if (window.db && currentUser?.email) {
             const { data: prof } = await window.db
               .from('kouriplus_profiles')
-              .select('id, wallet_balance, phone, full_name')
+              .select('id, wallet_balance, phone, full_name, credit_limit, credit_used, total_deposited, trust_score, credit_eligible')
               .eq('email', currentUser.email.trim().toLowerCase())
               .maybeSingle();
             if (prof) {
@@ -403,6 +511,31 @@
               if (prof.phone) currentUser.phone = prof.phone;
               if (prof.full_name) currentUser.full_name = prof.full_name;
               updateBalanceUI(prof.wallet_balance || 0);
+
+              const limit = Number(prof.credit_limit || 0);
+              const used = Number(prof.credit_used || 0);
+              const avail = Math.max(0, limit - used);
+              const deposited = Number(prof.total_deposited || 0);
+              const trust = Number(prof.trust_score ?? 50);
+              const eligible = Boolean(prof.credit_eligible) || deposited >= 5000;
+
+              document.getElementById('credit-avail-htg').textContent = `${Math.round(avail).toLocaleString('fr-FR')} HTG`;
+              document.getElementById('credit-used-htg').textContent = `${Math.round(used).toLocaleString('fr-FR')} HTG`;
+              document.getElementById('credit-total-deposited').textContent = `${Math.round(deposited).toLocaleString('fr-FR')} HTG`;
+              document.getElementById('credit-trust-score').textContent = `${trust} / 100`;
+
+              const badge = document.getElementById('credit-badge-status');
+              const sub = document.getElementById('credit-status-subtitle');
+              if (eligible) {
+                badge.className = 'badge badge-success';
+                badge.textContent = 'Client Fiable Éligible';
+                sub.textContent = `Limite autorisée : ${Math.round(limit).toLocaleString('fr-FR')} HTG • Remboursement automatique à la prochaine recharge.`;
+              } else {
+                const rem = Math.max(0, 5000 - deposited);
+                badge.className = 'badge badge-warning';
+                badge.textContent = 'Non débloqué';
+                sub.textContent = `Rechargez encore ${Math.round(rem).toLocaleString('fr-FR')} HTG (total 5 000 HTG) pour débloquer l'avance de crédit automatique.`;
+              }
             }
           }
 
@@ -477,11 +610,11 @@
 
           if (selectedMethod === 'pos_cash') {
             if (posInfo) posInfo.style.display = 'block';
-            if (topupBtnText) topupBtnText.textContent = 'Générer Mon Code PIN Point de Vente';
+            if (topupBtnText) topupBtnText.textContent = 'Générer le Code PIN';
             await generatePosPin();
           } else {
             if (posInfo) posInfo.style.display = 'none';
-            if (topupBtnText) topupBtnText.textContent = 'Kontinye nan Peman';
+            if (topupBtnText) topupBtnText.textContent = 'Continuer vers le paiement';
             if (posPollInterval) clearInterval(posPollInterval);
           }
         });

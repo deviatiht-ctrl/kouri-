@@ -391,22 +391,36 @@ module.exports = async (req, res) => {
       });
     }
 
-    // 2b. DEBIT WALLET (Server-side ride payment via Bous KOURI)
+    // 2b. DEBIT WALLET (Supports Bous KOURI + Crédit Client Fiable when allow_credit = true)
     if (action === 'debit_wallet' && req.method === 'POST') {
-      const { user_id, amount } = req.body || {};
+      const { user_id, amount, allow_credit = false, ride_id = null } = req.body || {};
       const uid = asUuidOrNull(user_id);
       if (!uid || !amount || Number(amount) <= 0) {
-        return res.status(400).json({ ok: false, error: 'Paramèt envalid.' });
+        return res.status(400).json({ ok: false, error: 'Paramètres invalides.' });
       }
-      const rpcRes = await rpcCall('kouriplus_debit_wallet', {
+      const rpcRes = await rpcCall('kouriplus_debit_wallet_with_credit', {
         p_secret: PAYMENT_SERVER_SECRET,
         p_user_id: uid,
-        p_amount: Number(amount)
+        p_amount: Number(amount),
+        p_allow_credit: Boolean(allow_credit),
+        p_ride_id: asUuidOrNull(ride_id)
       });
-      if (rpcRes.status >= 400) {
-        return res.status(400).json({ ok: false, error: 'Balans bous la pa sifi.' });
+      if (rpcRes.status >= 400 || !rpcRes.data || rpcRes.data.message) {
+        return res.status(400).json({
+          ok: false,
+          error: allow_credit
+            ? 'Solde portefeuille et crédit disponible insuffisants.'
+            : 'Solde du portefeuille insuffisant. Veuillez recharger via MonCash ou NatCash.'
+        });
       }
-      return res.status(200).json({ ok: true, wallet_balance: rpcRes.data });
+      return res.status(200).json({
+        ok: true,
+        wallet_balance: Number(rpcRes.data.wallet_balance || 0),
+        paid_via_wallet: Number(rpcRes.data.paid_via_wallet || 0),
+        paid_via_credit: Number(rpcRes.data.paid_via_credit || 0),
+        credit_used: Number(rpcRes.data.credit_used || 0),
+        credit_limit: Number(rpcRes.data.credit_limit || 0)
+      });
     }
 
     // 3. PAYMENT SETTINGS & CHANNELS

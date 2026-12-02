@@ -1,36 +1,64 @@
 <!DOCTYPE html>
-<html lang="ht">
+<html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
-  <meta name="admin-page-title" content="Konfigirasyon Pri & Tarif">
-  <title>Konfigirasyon Pri — KOURI Admin</title>
+  <meta name="admin-page-title" content="Centre de Contrôle Tarifaire & Affluence">
+  <title>Tarifs & Affluence — KOURI + Admin</title>
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
-  <link rel="apple-touch-icon-precomposed" href="/assets/icons/apple-touch-icon.png">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="KOURI +">
-  <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#0B0F1A">
   <link rel="manifest" href="/manifest.json">
 
-  
-  
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800" rel="stylesheet">
-
-  <link href="https://unpkg.com/maplibre-gl@4.1.2/dist/maplibre-gl.css" rel="stylesheet" />
-  <script src="https://unpkg.com/maplibre-gl@4.1.2/dist/maplibre-gl.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="/assets/css/variables.css">
   <link rel="stylesheet" href="/assets/css/main.css">
   <link rel="stylesheet" href="/assets/css/admin.css">
 
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    .surge-control-hero {
+      background: linear-gradient(135deg, #0B0F1A 0%, #1E293B 100%);
+      color: #FFFFFF;
+      border-radius: var(--radius-xl);
+      padding: 22px 24px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      box-shadow: var(--shadow-md);
+    }
+    .surge-rule-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      transition: border-color 0.2s ease;
+    }
+    .surge-rule-card.active {
+      border-color: var(--accent);
+      background: #F8FAFF;
+    }
+    .cat-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 9999px;
+    }
+  </style>
 </head>
 <body>
 
@@ -41,139 +69,113 @@
       <header class="admin-header" id="admin-header"></header>
 
       <div class="admin-body">
-        
-        <div style="margin-bottom:24px;">
-          <h2 style="font-size:1.5rem; margin-bottom:4px;">Motè Kalkil Tarif KOURI</h2>
-          <p style="font-size:0.875rem;">Konfigire mòd Distans, Zòn Fiks oswa Ibrid, komisyon chofè, ak surge multipliers.</p>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
+          <div>
+            <h2 style="font-size:1.5rem; margin-bottom:4px;">Tarification, Modes & Contrôle Automatique d'Affluence</h2>
+            <p style="font-size:0.875rem; color:var(--text-muted);">Ouvrez ou fermez les modes de transport, réglez les prix kilométriques par type de zone et pilotez les variations dynamiques (Pluie, Nuit, Forte Demande).</p>
+          </div>
+          <a href="/pages/admin/zones.html" class="btn btn-outline btn-sm btn-pill">
+            <i data-lucide="map-pin"></i> Gérer les Polygones & Zones
+          </a>
         </div>
 
-        <!-- Global Mode Selector Card -->
-        <div class="card" style="margin-bottom:24px;">
-          <h3 class="card-title" style="margin-bottom:12px;">Mòd Kalkil Global</h3>
-          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:14px;">
-            <label style="cursor:pointer;">
-              <input type="radio" name="pricing_mode" value="hybrid" checked style="display:none;">
-              <div class="card" style="border:2px solid var(--ink); padding:16px;">
-                <div style="font-weight:700; font-size:1rem; margin-bottom:4px;">C) Mòd Ibrid (Hybrid - Rekòmande)</div>
-                <div style="font-size:0.8rem; color:var(--text-muted);">Pri fiks lè pwen depa ak rive nan zòn defini; distans + tan pou lòt kote.</div>
-              </div>
-            </label>
-
-            <label style="cursor:pointer;">
-              <input type="radio" name="pricing_mode" value="distance" style="display:none;">
-              <div class="card" style="border:1px solid var(--border); padding:16px;">
-                <div style="font-weight:700; font-size:1rem; margin-bottom:4px;">A) Mòd Distans Pur</div>
-                <div style="font-size:0.8rem; color:var(--text-muted);">Tarif baz + pri pa kilomèt + pri pa minit tout kote.</div>
-              </div>
-            </label>
-
-            <label style="cursor:pointer;">
-              <input type="radio" name="pricing_mode" value="zone" style="display:none;">
-              <div class="card" style="border:1px solid var(--border); padding:16px;">
-                <div style="font-weight:700; font-size:1rem; margin-bottom:4px;">B) Mòd Zòn Fiks</div>
-                <div style="font-size:0.8rem; color:var(--text-muted);">Pri matris fiks sèlman ant zòn katye yo.</div>
-              </div>
-            </label>
+        <!-- 1. SURGE & AFFLUENCE LIVE BANNER -->
+        <div class="surge-control-hero">
+          <div>
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+              <span class="badge" style="background:rgba(255,255,255,0.16); color:#FFFFFF;">Système Automatique & Manuel</span>
+              <span id="live-demand-badge" class="badge" style="background:rgba(16,185,129,0.2); color:#34D399;">Affluence normale</span>
+            </div>
+            <h3 style="margin:0 0 4px 0; font-size:1.25rem; color:#FFFFFF;">Multiplicateur Actif sur la Plateforme : <span id="live-surge-mult" style="color:#60A5FA;">1.00x</span></h3>
+            <div style="font-size:0.84rem; color:#CBD5E1;" id="live-surge-reasons">Tarif standard appliqué actuellement (aucune majoration active).</div>
+          </div>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <button type="button" class="btn btn-pill" id="btn-save-surge" style="background:#FFFFFF; color:#0B0F1A; font-weight:700;">
+              <i data-lucide="zap"></i> Appliquer les Variations
+            </button>
           </div>
         </div>
 
-        <!-- Vehicle Category Pricing Rates Grid -->
-        <div class="card" style="margin-bottom:28px;">
+        <!-- 2. DYNAMIC VARIATION RULES GRID (RAIN, NIGHT, HIGH DEMAND, MANUAL) -->
+        <div class="card" style="margin-bottom:24px;">
           <div class="card-header">
-            <h3 class="card-title">Tarif pa Kategori Machin</h3>
-            <button type="button" class="btn btn-primary btn-sm" onclick="showToast('success', 'Anrejistre', 'Tout chanjman tarif yo aplike imedyatman sou platfòm nan.')">
-              <i data-lucide="save"></i> Anrejistre Tarif yo
+            <div>
+              <h3 class="card-title">Contrôle des Variations Automatiques de Tarif</h3>
+              <p style="font-size:0.8rem; color:var(--text-muted); margin:0;">Activez en mode Automatique (horaire nuit / pic de demande) ou forcez manuellement en cas de pluie ou d'événement.</p>
+            </div>
+          </div>
+          <div id="surge-rules-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap:14px;">
+            <div style="padding:20px; color:var(--text-muted);">Chargement des règles...</div>
+          </div>
+        </div>
+
+        <!-- 3. VEHICLE MODES AVAILABILITY & BASE RATES -->
+        <div class="card" style="margin-bottom:24px;">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Modes de Transport & Commissions Admin</h3>
+              <p style="font-size:0.8rem; color:var(--text-muted); margin:0;">Seule <strong>Kouri Moto</strong> est ouverte au démarrage. Activez les voitures ou le van dès que votre flotte est prête. <em>Les chauffeurs ne voient jamais la commission, uniquement leur gain net.</em></p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-save-categories">
+              <i data-lucide="save"></i> Enregistrer Modes & Commissions
             </button>
           </div>
 
-          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:16px;">
-            <!-- Moto -->
-            <div class="card" style="background:var(--surface-alt);">
-              <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
-                <strong style="font-size:1.05rem;">Kouri Moto</strong>
-                <span class="badge">12% Komisyon</span>
-              </div>
-              <div class="form-group" style="margin-bottom:10px;">
-                <label class="form-label">Pri Baz (HTG)</label>
-                <input type="number" class="form-input" value="100">
-              </div>
-              <div class="form-group" style="margin-bottom:10px;">
-                <label class="form-label">Pri pa Kilomèt (HTG)</label>
-                <input type="number" class="form-input" value="35">
-              </div>
-              <div class="form-group" style="margin-bottom:10px;">
-                <label class="form-label">Pri pa Minit (HTG)</label>
-                <input type="number" class="form-input" value="5">
-              </div>
-              <div class="form-group" style="margin-bottom:0;">
-                <label class="form-label">Tarif Minimòm (HTG)</label>
-                <input type="number" class="form-input" value="150">
-              </div>
-            </div>
-
-            <!-- Standard -->
-            <div class="card" style="background:var(--surface-alt); border-color:var(--ink);">
-              <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
-                <strong style="font-size:1.05rem;">Kouri Klasik</strong>
-                <span class="badge badge-primary">15% Komisyon</span>
-              </div>
-              <div class="form-group" style="margin-bottom:10px;">
-                <label class="form-label">Pri Baz (HTG)</label>
-                <input type="number" class="form-input" value="250">
-              </div>
-              <div class="form-group" style="margin-bottom:10px;">
-                <label class="form-label">Pri pa Kilomèt (HTG)</label>
-                <input type="number" class="form-input" value="65">
-              </div>
-              <div class="form-group" style="margin-bottom:10px;">
-                <label class="form-label">Pri pa Minit (HTG)</label>
-                <input type="number" class="form-input" value="12">
-              </div>
-              <div class="form-group" style="margin-bottom:0;">
-                <label class="form-label">Tarif Minimòm (HTG)</label>
-                <input type="number" class="form-input" value="350">
-              </div>
-            </div>
-
-            <!-- Comfort -->
-            <div class="card" style="background:var(--surface-alt);">
-              <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
-                <strong style="font-size:1.05rem;">Kouri Konfò</strong>
-                <span class="badge badge-accent">18% Komisyon</span>
-              </div>
-              <div class="form-group" style="margin-bottom:10px;">
-                <label class="form-label">Pri Baz (HTG)</label>
-                <input type="number" class="form-input" value="450">
-              </div>
-              <div class="form-group" style="margin-bottom:10px;">
-                <label class="form-label">Pri pa Kilomèt (HTG)</label>
-                <input type="number" class="form-input" value="95">
-              </div>
-              <div class="form-group" style="margin-bottom:10px;">
-                <label class="form-label">Pri pa Minit (HTG)</label>
-                <input type="number" class="form-input" value="18">
-              </div>
-              <div class="form-group" style="margin-bottom:0;">
-                <label class="form-label">Tarif Minimòm (HTG)</label>
-                <input type="number" class="form-input" value="600">
-              </div>
-            </div>
+          <div id="categories-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap:14px;">
+            <div style="padding:20px; color:var(--text-muted);">Chargement des catégories...</div>
           </div>
         </div>
 
-        <!-- TRIP SIMULATOR PREVIEW MAP (Required in prompt) -->
+        <!-- 4. 6-TYPE ZONE & KILOMETER PRICING TABLE -->
+        <div class="data-table-container" style="margin-bottom:24px;">
+          <div class="table-toolbar">
+            <div>
+              <h3 class="card-title">Barème par Type de Zone & Gestion Kilométrique</h3>
+              <p style="font-size:0.78rem; color:var(--text-muted); margin:0;">Si le passager reste dans un même quartier, le prix fixe intra-quartier s'applique ; s'il en sort, le calcul passe automatiquement en Inter-Quartier, Ville ou Inter-Ville selon le kilométrage.</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-save-zone-rules">
+              <i data-lucide="save"></i> Enregistrer le Barème Zones
+            </button>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Type de Zone / Trajet</th>
+                <th>Forfait Intra-Zone (HTG)</th>
+                <th>Prix de Base (HTG)</th>
+                <th>Tarif / km (HTG)</th>
+                <th>Tarif / min (HTG)</th>
+                <th>Minimum (HTG)</th>
+                <th>Supplément (HTG)</th>
+              </tr>
+            </thead>
+            <tbody id="zone-rules-tbody">
+              <tr><td colspan="7" style="text-align:center; padding:24px; color:var(--text-muted);">Chargement...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 5. LIVE TRIP SIMULATOR WITH ZONE DETECTION & NET BREAKDOWN -->
         <div class="card">
           <div class="card-header">
             <div>
-              <h3 class="card-title">Similatè Kous & Previzyalizasyon Tarif</h3>
-              <p style="font-size:0.85rem;">Klike de (2) pwen sou kat la pou kalkile wout OSRM ak pri egzak la an tan reyèl.</p>
+              <h3 class="card-title">Simulateur Temps Réel (Zones + Km + Affluence + Commission)</h3>
+              <p style="font-size:0.82rem; color:var(--text-muted); margin:0;">Cliquez 2 points sur la carte (Départ puis Arrivée) pour tester exactement ce que le client paiera et ce que le chauffeur recevra.</p>
             </div>
-            <div id="sim-result-badge" class="badge badge-success" style="font-size:1rem; padding:6px 14px;">
-              Pri Simile: <span id="sim-calculated-price">650 HTG</span>
-            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-recalc-sim"><i data-lucide="refresh-cw"></i> Recalculer</button>
           </div>
 
-          <div id="sim-map" style="width:100%; height:320px; border-radius:var(--radius-md); overflow:hidden;"></div>
+          <div id="sim-breakdown-box" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:10px; padding:14px; background:var(--surface-alt); border:1px solid var(--border); border-radius:var(--radius-md); margin-bottom:14px; font-size:0.82rem;">
+            <div><strong>Départ :</strong> <span id="sim-pickup-z">-</span></div>
+            <div><strong>Arrivée :</strong> <span id="sim-dest-z">-</span></div>
+            <div><strong>Règle appliquée :</strong> <span id="sim-rule">-</span></div>
+            <div><strong>Tarif Client (Moto) :</strong> <strong id="sim-client-price" style="color:var(--ink); font-size:1rem;">-</strong></div>
+            <div><strong>Commission Admin :</strong> <strong id="sim-comm" style="color:var(--accent);">-</strong></div>
+            <div><strong>Net Chauffeur :</strong> <strong id="sim-driver-net" style="color:var(--success); font-size:1rem;">-</strong></div>
+          </div>
+
+          <div id="sim-map" style="width:100%; height:340px; border-radius:var(--radius-md); overflow:hidden;"></div>
         </div>
 
       </div>
@@ -186,45 +188,282 @@
   <script src="/assets/js/components/logo.js"></script>
   <script src="/assets/js/auth.js"></script>
   <script src="/assets/js/admin/admin-nav.js"></script>
+  <script src="/assets/js/pricing-engine.js"></script>
 
   <script type="module">
-    import { KouriMap } from '/assets/js/map/map.js';
     import { routingService } from '/assets/js/map/routing.js';
 
-    const simMap = new KouriMap('sim-map', {
-      center: [-72.30, 18.54],
-      zoom: 12.5
-    });
-
+    let simMap = null;
+    let simPickupMarker = null;
+    let simDestMarker = null;
+    let simRouteLine = null;
+    let ptA = [-72.301, 18.545];
+    let ptB = [-72.285, 18.514];
     let clickCount = 0;
-    let ptA = [-72.2926, 18.5796];
-    let ptB = [-72.2858, 18.5144];
 
-    simMap.map?.on('load', async () => {
-      simMap.setPickupPoint(ptA[1], ptA[0]);
-      simMap.setDestinationPoint(ptB[1], ptB[0]);
+    let surgeRulesState = [];
+    let categoriesState = [];
+    let zoneRulesState = [];
+
+    function esc(s) { return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+    function initSimMap() {
+      if (!window.L) return;
+      simMap = L.map('sim-map', { center: [18.535, -72.295], zoom: 12 });
+      L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+        subdomains: ['0', '1', '2', '3'],
+        maxZoom: 20,
+        attribution: '&copy; Google Maps'
+      }).addTo(simMap);
+
+      simMap.on('click', async (e) => {
+        clickCount++;
+        if (clickCount % 2 === 1) {
+          ptA = [e.latlng.lng, e.latlng.lat];
+          showToast('info', 'Point de départ', 'Cliquez maintenant sur la destination.');
+        } else {
+          ptB = [e.latlng.lng, e.latlng.lat];
+          await runSimulation();
+        }
+      });
+    }
+
+    async function runSimulation() {
+      if (!simMap) return;
+      if (simPickupMarker) simMap.removeLayer(simPickupMarker);
+      if (simDestMarker) simMap.removeLayer(simDestMarker);
+      if (simRouteLine) simMap.removeLayer(simRouteLine);
+
+      simPickupMarker = L.circleMarker([ptA[1], ptA[0]], { radius: 8, color: '#059669', fillColor: '#059669', fillOpacity: 1 }).addTo(simMap).bindTooltip('Départ');
+      simDestMarker = L.circleMarker([ptB[1], ptB[0]], { radius: 8, color: '#2563EB', fillColor: '#2563EB', fillOpacity: 1 }).addTo(simMap).bindTooltip('Arrivée');
+
       const r = await routingService.getRoute(ptA, ptB);
-      if (r && r.success) {
-        routingService.renderRouteOnMap(simMap.map, r.routeGeoJSON);
+      const km = r?.success ? r.distanceKm : 4.2;
+      const mins = r?.success ? r.durationMin : 12;
+
+      if (r?.success && r.coordinates?.length) {
+        const latlngs = r.coordinates.map(c => [c[1], c[0]]);
+        simRouteLine = L.polyline(latlngs, { color: '#2563EB', weight: 4 }).addTo(simMap);
+      }
+
+      const calc = window.kouriPricingEngine.calculateTripFare({
+        pickupCoord: ptA,
+        destCoord: ptB,
+        distanceKm: km,
+        durationMin: mins,
+        categoryId: 'moto',
+        includeInsurance: false
+      });
+
+      document.getElementById('sim-pickup-z').textContent = `${calc.pickupZoneName} (${calc.pickupZoneTypeLabel})`;
+      document.getElementById('sim-dest-z').textContent = `${calc.destZoneName} (${calc.destZoneTypeLabel})`;
+      document.getElementById('sim-rule').textContent = calc.ruleLabel;
+      document.getElementById('sim-client-price').textContent = `${calc.grossFare.toLocaleString('fr-FR')} HTG`;
+      document.getElementById('sim-comm').textContent = `${calc.commissionAmount.toLocaleString('fr-FR')} HTG (${Math.round(calc.commissionRate * 100)}%)`;
+      document.getElementById('sim-driver-net').textContent = `${calc.driverNetFare.toLocaleString('fr-FR')} HTG`;
+    }
+
+    function renderSurgeControls() {
+      const grid = document.getElementById('surge-rules-grid');
+      const surge = window.kouriPricingEngine.computeActiveSurge();
+      document.getElementById('live-surge-mult').textContent = `${surge.multiplier.toFixed(2)}x`;
+      document.getElementById('live-surge-reasons').textContent = surge.reasons.length
+        ? `Majorations actives : ${surge.reasons.join(' • ')}`
+        : 'Aucune majoration active — Tarif normal appliqué.';
+
+      const ratio = window.kouriPricingEngine.demandRatio || 0;
+      const dBadge = document.getElementById('live-demand-badge');
+      dBadge.textContent = ratio >= 1.5 ? `Forte affluence (Ratio ${ratio.toFixed(1)})` : `Affluence normale (Ratio ${ratio.toFixed(1)})`;
+
+      grid.innerHTML = surgeRulesState.map((r, idx) => `
+        <div class="surge-rule-card ${r.is_active ? 'active' : ''}" data-rule-idx="${idx}">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong style="font-size:0.95rem;">${esc(r.label_fr)}</strong>
+            <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-size:0.78rem; font-weight:700;">
+              <input type="checkbox" class="surge-toggle" data-idx="${idx}" ${r.is_active ? 'checked' : ''} style="width:16px; height:16px;">
+              ${r.is_active ? 'Activé' : 'Inactif'}
+            </label>
+          </div>
+          <p style="font-size:0.76rem; color:var(--text-muted); margin-bottom:10px; min-height:32px;">${esc(r.description)}</p>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+            <div>
+              <label class="form-label" style="font-size:0.7rem;">Multiplicateur</label>
+              <input type="number" class="form-input form-input-sm surge-mult" data-idx="${idx}" value="${r.multiplier}" step="0.05" min="1.00" max="2.50">
+            </div>
+            <div>
+              <label class="form-label" style="font-size:0.7rem;">Mode</label>
+              <select class="form-select surge-mode" data-idx="${idx}" style="font-size:0.78rem; padding:6px;">
+                <option value="auto" ${r.mode === 'auto' ? 'selected' : ''}>Automatique</option>
+                <option value="manual" ${r.mode === 'manual' ? 'selected' : ''}>Manuel</option>
+              </select>
+            </div>
+          </div>
+          ${r.rule_key === 'night' ? `
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-top:8px;">
+              <div>
+                <label class="form-label" style="font-size:0.7rem;">Début (Heure)</label>
+                <input type="number" class="form-input form-input-sm surge-start" data-idx="${idx}" value="${r.start_hour ?? 20}" min="0" max="23">
+              </div>
+              <div>
+                <label class="form-label" style="font-size:0.7rem;">Fin (Heure)</label>
+                <input type="number" class="form-input form-input-sm surge-end" data-idx="${idx}" value="${r.end_hour ?? 5}" min="0" max="23">
+              </div>
+            </div>
+          ` : ''}
+          ${r.rule_key === 'high_demand' ? `
+            <div style="margin-top:8px;">
+              <label class="form-label" style="font-size:0.7rem;">Seuil courses / chauffeur en ligne</label>
+              <input type="number" class="form-input form-input-sm surge-threshold" data-idx="${idx}" value="${r.demand_threshold ?? 1.5}" step="0.1" min="0.5">
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    function renderCategories() {
+      const grid = document.getElementById('categories-grid');
+      grid.innerHTML = categoriesState.map((c, idx) => `
+        <div class="card" style="background:var(--surface-alt); border:1.5px solid ${c.is_active ? 'var(--success)' : 'var(--border)'}; padding:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <div>
+              <strong style="font-size:1.05rem;">${esc(c.name)}</strong>
+              <div style="font-size:0.72rem; color:var(--text-muted);">${c.capacity} place(s) • ID: <code>${c.id}</code></div>
+            </div>
+            <label class="cat-status-pill" style="cursor:pointer; background:${c.is_active ? 'var(--success-subtle)' : '#FEE2E2'}; color:${c.is_active ? 'var(--success)' : '#B91C1C'};">
+              <input type="checkbox" class="cat-active-chk" data-idx="${idx}" ${c.is_active ? 'checked' : ''} style="width:15px; height:15px;">
+              ${c.is_active ? 'Ouvert' : 'Indisponible'}
+            </label>
+          </div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+            <div>
+              <label class="form-label" style="font-size:0.7rem;">Base (HTG)</label>
+              <input type="number" class="form-input form-input-sm cat-base" data-idx="${idx}" value="${c.base_fare}">
+            </div>
+            <div>
+              <label class="form-label" style="font-size:0.7rem;">Par km (HTG)</label>
+              <input type="number" class="form-input form-input-sm cat-km" data-idx="${idx}" value="${c.per_km_rate}">
+            </div>
+            <div>
+              <label class="form-label" style="font-size:0.7rem;">Minimum (HTG)</label>
+              <input type="number" class="form-input form-input-sm cat-min" data-idx="${idx}" value="${c.min_fare}">
+            </div>
+            <div>
+              <label class="form-label" style="font-size:0.7rem;">Commission (%)</label>
+              <input type="number" class="form-input form-input-sm cat-comm" data-idx="${idx}" value="${Math.round(Number(c.commission_rate || 0.2) * 100)}" min="0" max="60">
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderZoneRulesTable() {
+      const tbody = document.getElementById('zone-rules-tbody');
+      tbody.innerHTML = zoneRulesState.map((r, idx) => `
+        <tr>
+          <td data-label="Type"><strong>${esc(r.label_fr)}</strong><div style="font-size:0.72rem; color:var(--text-muted);"><code>${r.zone_type}</code></div></td>
+          <td data-label="Intra-Zone"><input type="number" class="form-input form-input-sm zr-intra" data-idx="${idx}" value="${r.flat_intra_price}" style="width:95px;"></td>
+          <td data-label="Base"><input type="number" class="form-input form-input-sm zr-base" data-idx="${idx}" value="${r.base_fare}" style="width:85px;"></td>
+          <td data-label="/ km"><input type="number" class="form-input form-input-sm zr-km" data-idx="${idx}" value="${r.per_km_rate}" style="width:80px;"></td>
+          <td data-label="/ min"><input type="number" class="form-input form-input-sm zr-min" data-idx="${idx}" value="${r.per_min_rate}" style="width:75px;"></td>
+          <td data-label="Min"><input type="number" class="form-input form-input-sm zr-minfare" data-idx="${idx}" value="${r.min_fare}" style="width:85px;"></td>
+          <td data-label="Supplément"><input type="number" class="form-input form-input-sm zr-sur" data-idx="${idx}" value="${r.surcharge_htg}" style="width:85px;"></td>
+        </tr>
+      `).join('');
+    }
+
+    async function loadPricingDashboard() {
+      await window.kouriPricingEngine.loadConfig({ force: true });
+      surgeRulesState = JSON.parse(JSON.stringify(window.kouriPricingEngine.surgeRules || []));
+      categoriesState = JSON.parse(JSON.stringify(window.kouriPricingEngine.categories || []));
+      zoneRulesState = Object.values(window.kouriPricingEngine.zoneTypeRules || {});
+
+      renderSurgeControls();
+      renderCategories();
+      renderZoneRulesTable();
+      await runSimulation();
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    document.getElementById('btn-save-surge')?.addEventListener('click', async () => {
+      try {
+        for (let i = 0; i < surgeRulesState.length; i++) {
+          const r = surgeRulesState[i];
+          const is_active = document.querySelector(`.surge-toggle[data-idx="${i}"]`)?.checked ?? r.is_active;
+          const multiplier = Number(document.querySelector(`.surge-mult[data-idx="${i}"]`)?.value || r.multiplier);
+          const mode = document.querySelector(`.surge-mode[data-idx="${i}"]`)?.value || r.mode;
+          const update = {
+            is_active,
+            multiplier,
+            mode,
+            updated_by: window.adminNav?.currentUser?.email || 'admin',
+            updated_at: new Date().toISOString()
+          };
+          const startEl = document.querySelector(`.surge-start[data-idx="${i}"]`);
+          const endEl = document.querySelector(`.surge-end[data-idx="${i}"]`);
+          const thrEl = document.querySelector(`.surge-threshold[data-idx="${i}"]`);
+          if (startEl) update.start_hour = Number(startEl.value);
+          if (endEl) update.end_hour = Number(endEl.value);
+          if (thrEl) update.demand_threshold = Number(thrEl.value);
+          await window.db.from('kouriplus_surge_config').update(update).eq('rule_key', r.rule_key);
+        }
+        showToast('success', 'Variations appliquées', 'Les règles d\'affluence (Pluie, Nuit, Demande) sont enregistrées.');
+        await loadPricingDashboard();
+      } catch (err) {
+        showToast('error', 'Erreur', err.message);
       }
     });
 
-    simMap.map?.on('click', async (e) => {
-      clickCount++;
-      if (clickCount % 2 === 1) {
-        ptA = [e.lngLat.lng, e.lngLat.lat];
-        simMap.setPickupPoint(ptA[1], ptA[0]);
-        showToast('info', 'Pwen Depa', 'Chwazi dezyèm pwen destinasyon an.');
-      } else {
-        ptB = [e.lngLat.lng, e.lngLat.lat];
-        simMap.setDestinationPoint(ptB[1], ptB[0]);
-        const r = await routingService.getRoute(ptA, ptB);
-        if (r && r.success) {
-          routingService.renderRouteOnMap(simMap.map, r.routeGeoJSON);
-          const computed = Math.round(250 + (r.distanceKm * 65) + (r.durationMin * 12));
-          document.getElementById('sim-calculated-price').textContent = `${computed} HTG (${r.distanceKm} km, ${r.durationMin} min)`;
+    document.getElementById('btn-save-categories')?.addEventListener('click', async () => {
+      try {
+        for (let i = 0; i < categoriesState.length; i++) {
+          const c = categoriesState[i];
+          const is_active = document.querySelector(`.cat-active-chk[data-idx="${i}"]`)?.checked ?? c.is_active;
+          const base_fare = Number(document.querySelector(`.cat-base[data-idx="${i}"]`)?.value || c.base_fare);
+          const per_km_rate = Number(document.querySelector(`.cat-km[data-idx="${i}"]`)?.value || c.per_km_rate);
+          const min_fare = Number(document.querySelector(`.cat-min[data-idx="${i}"]`)?.value || c.min_fare);
+          const commission_rate = Number(document.querySelector(`.cat-comm[data-idx="${i}"]`)?.value || 20) / 100;
+
+          await window.db.from('vehicle_categories').update({
+            is_active,
+            base_fare,
+            per_km_rate,
+            min_fare,
+            commission_rate
+          }).eq('id', c.id);
         }
+        showToast('success', 'Modes mis à jour', 'Disponibilité et commissions enregistrées avec succès.');
+        await loadPricingDashboard();
+      } catch (err) {
+        showToast('error', 'Erreur', err.message);
       }
+    });
+
+    document.getElementById('btn-save-zone-rules')?.addEventListener('click', async () => {
+      try {
+        for (let i = 0; i < zoneRulesState.length; i++) {
+          const r = zoneRulesState[i];
+          await window.db.from('kouriplus_zone_type_rules').update({
+            flat_intra_price: Number(document.querySelector(`.zr-intra[data-idx="${i}"]`)?.value || 0),
+            base_fare: Number(document.querySelector(`.zr-base[data-idx="${i}"]`)?.value || 0),
+            per_km_rate: Number(document.querySelector(`.zr-km[data-idx="${i}"]`)?.value || 35),
+            per_min_rate: Number(document.querySelector(`.zr-min[data-idx="${i}"]`)?.value || 5),
+            min_fare: Number(document.querySelector(`.zr-minfare[data-idx="${i}"]`)?.value || 150),
+            surcharge_htg: Number(document.querySelector(`.zr-sur[data-idx="${i}"]`)?.value || 0),
+            updated_at: new Date().toISOString()
+          }).eq('zone_type', r.zone_type);
+        }
+        showToast('success', 'Barème zones enregistré', 'Les tarifs par type de zone et par kilomètre ont été mis à jour.');
+        await loadPricingDashboard();
+      } catch (err) {
+        showToast('error', 'Erreur', err.message);
+      }
+    });
+
+    document.getElementById('btn-recalc-sim')?.addEventListener('click', runSimulation);
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initSimMap();
+      loadPricingDashboard();
     });
   </script>
 </body>

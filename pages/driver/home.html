@@ -172,6 +172,10 @@
             <div>
               <div style="font-weight:800; font-size:1.18rem;" id="driver-greeting">Bonjour...</div>
               <div style="font-size:0.82rem; color:var(--text-muted);" id="driver-vehicle-subtitle">Chargement du véhicule...</div>
+              <div style="display:flex; align-items:center; gap:6px; margin-top:4px; flex-wrap:wrap;">
+                <span class="badge badge-primary" id="driver-points-pill" style="font-size:10px; padding:2px 8px;">100 pts • Discipline 100%</span>
+                <span class="badge badge-accent" id="driver-priority-pill" style="font-size:10px; padding:2px 8px;">Priorité Dispatch</span>
+              </div>
             </div>
             <div style="text-align:right;">
               <div style="font-size:0.72rem; color:var(--text-muted);" data-i18n="today_earnings">Revenus du jour</div>
@@ -246,6 +250,7 @@
               <div style="font-size:0.68rem; color:var(--text-muted); font-weight:600;" id="home-bal-val">0 G</div>
             </a>
           </div>
+        </div>
 
         <!-- 2. INCOMING TRIP REQUEST MODAL (15s Countdown) -->
         <div id="driver-request-panel" style="display:none;">
@@ -255,10 +260,13 @@
 
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px;">
             <div class="badge badge-accent" style="white-space:nowrap; flex-shrink:0;">
-              <i data-lucide="zap"></i> <span data-i18n="new_ride_request">Nouvelle course !</span> (<span id="countdown-seconds">15</span>s)
+              <i data-lucide="zap"></i> <span data-i18n="new_ride_request">Nouvelle course !</span> (<span id="countdown-seconds">20</span>s)
             </div>
-            <div style="font-weight:800; font-size:1.15rem; color:var(--ink); white-space:nowrap; flex-shrink:0; margin-right:4px;" data-money-htg="650">
-              650 HTG
+            <div style="text-align:right; flex-shrink:0;">
+              <div style="font-size:0.68rem; color:var(--text-muted); font-weight:700; text-transform:uppercase;">Votre gain net</div>
+              <div id="req-driver-net-fare" style="font-weight:800; font-size:1.2rem; color:var(--success); white-space:nowrap;" data-money-htg="0">
+                0 HTG
+              </div>
             </div>
           </div>
 
@@ -269,29 +277,29 @@
                   <i data-lucide="user" style="width:16px; height:16px;"></i>
                 </div>
                 <div>
-                  <div style="font-weight:700; font-size:0.9rem;" id="req-rider-name">Jean-Baptiste Delva</div>
-                  <div style="font-size:0.75rem; color:var(--text-muted);">Passager vérifié • 4.9 ★</div>
+                  <div style="font-weight:700; font-size:0.9rem;" id="req-rider-name">Passager KOURI</div>
+                  <div style="font-size:0.75rem; color:var(--text-muted);">Passager vérifié • Paiement Portefeuille</div>
                 </div>
               </div>
-              <span class="badge badge-primary" style="font-size:10px;">Kouri Standard</span>
+              <span class="badge badge-primary" style="font-size:10px;" id="req-category-badge">Kouri Moto</span>
             </div>
 
             <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:12px; font-size:0.85rem;">
               <div>
-                <span style="color:var(--text-muted);">Distance passager :</span>
-                <div style="font-weight:700;">1.2 km (4 min)</div>
+                <span style="color:var(--text-muted);">Temps estimé (+5 min bonus) :</span>
+                <div style="font-weight:700;" id="req-pickup-eta">9 min max</div>
               </div>
               <div>
                 <span style="color:var(--text-muted);">Distance du trajet :</span>
-                <div style="font-weight:700;">8.4 km (22 min)</div>
+                <div style="font-weight:700;" id="req-trip-dist">-- km</div>
               </div>
             </div>
 
             <div style="font-size:0.875rem; padding-left:10px; border-left:2px solid var(--ink); margin-bottom:6px;">
-              <strong>Départ :</strong> <span id="req-pickup-addr">Aéroport Mais Gâté</span>
+              <strong>Départ :</strong> <span id="req-pickup-addr">Adresse de départ</span>
             </div>
             <div style="font-size:0.875rem; padding-left:10px; border-left:2px solid var(--accent);">
-              <strong>Arrivée :</strong> <span id="req-dest-addr">Place Saint-Pierre, Pétion-Ville</span>
+              <strong>Arrivée :</strong> <span id="req-dest-addr">Destination</span>
             </div>
           </div>
 
@@ -306,29 +314,51 @@
           </div>
         </div>
 
-        <!-- 3. NAVIGATION & PICKUP EN ROUTE -->
+        <!-- 3. NAVIGATION & PICKUP EN ROUTE (WITH LIVE TIMER + 5 MIN BONUS & LATE REPORT) -->
         <div id="driver-enroute-panel" style="display:none;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
             <div class="badge badge-primary">
               <i data-lucide="navigation"></i> <span>En route vers le passager</span>
             </div>
-            <div style="font-weight:700; font-size:0.9rem;">ETA: 4 min</div>
+            <div class="badge badge-success" id="driver-pickup-timer" style="font-size:0.85rem; font-weight:800;">
+              <i data-lucide="clock" style="width:14px; height:14px;"></i> <span id="pickup-timer-text">09:00</span> (+5m bonus)
+            </div>
           </div>
 
-          <div class="card" style="padding:14px; margin-bottom:14px;">
+          <div class="card" style="padding:14px; margin-bottom:10px;">
             <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
-              <div style="font-weight:700;" id="enroute-rider-name">Jean-Baptiste Delva</div>
-              <a href="tel:+50937123456" class="btn btn-outline btn-sm"><i data-lucide="phone"></i> <span>Appeler</span></a>
+              <div style="font-weight:700;" id="enroute-rider-name">Passager KOURI</div>
+              <a href="tel:" class="btn btn-outline btn-sm" id="enroute-call-btn"><i data-lucide="phone"></i> <span>Appeler</span></a>
             </div>
-            <div style="font-size:0.85rem; color:var(--text-muted);">
-              Adresse : Aéroport Toussaint Louverture, Mais Gâté
+            <div style="font-size:0.85rem; color:var(--text-muted);" id="enroute-pickup-addr">
+              Adresse : Point de prise en charge
             </div>
           </div>
 
-          <button type="button" id="btn-driver-arrived" class="btn btn-primary btn-block btn-lg" style="margin-bottom:10px;">
-            <i data-lucide="map-pin"></i>
-            <span data-i18n="btn_arrived_pickup">Je suis arrivé sur place</span>
-          </button>
+          <!-- Late Report Drawer (Protects Driver Points if Traffic/Delay Occurs) -->
+          <div id="driver-delay-box" style="display:none; padding:10px 12px; background:rgba(245,158,11,0.08); border:1px solid rgba(217,119,6,0.35); border-radius:var(--radius-md); margin-bottom:10px;">
+            <div style="font-weight:700; font-size:0.8rem; color:#92400E; margin-bottom:6px;">Motif du retard (protège vos points) :</div>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <select id="driver-delay-reason" class="form-select" style="flex:1; font-size:0.8rem; padding:6px;">
+                <option value="Embouteillage sur le trajet">Embouteillage sur le trajet</option>
+                <option value="Contrôle routier / Route bloquée">Contrôle routier / Route bloquée</option>
+                <option value="Pluie / Météo difficile">Pluie / Météo difficile</option>
+                <option value="Problème mécanique mineur">Problème mécanique mineur</option>
+              </select>
+              <button type="button" id="btn-confirm-delay" class="btn btn-primary btn-sm">Envoyer</button>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns: 1fr 2fr; gap:8px; margin-bottom:10px;">
+            <button type="button" id="btn-report-delay" class="btn btn-outline btn-md" style="border-color:#D97706; color:#B45309;">
+              <i data-lucide="alert-circle"></i>
+              <span>Signaler un retard</span>
+            </button>
+            <button type="button" id="btn-driver-arrived" class="btn btn-primary btn-md">
+              <i data-lucide="map-pin"></i>
+              <span data-i18n="btn_arrived_pickup">Je suis arrivé</span>
+            </button>
+          </div>
         </div>
 
         <!-- 4. PICKUP VERIFICATION (6 DIGIT CODE / QR SCAN) — WORKS OFFLINE -->
@@ -362,7 +392,7 @@
 
           <div class="card" style="padding:14px; margin-bottom:14px;">
             <div style="font-weight:700; font-size:0.9rem; margin-bottom:4px;">Destination du passager :</div>
-            <div style="font-size:0.875rem; color:var(--text-muted);">Place Saint-Pierre, Pétion-Ville</div>
+            <div style="font-size:0.875rem; color:var(--text-muted);" id="progress-dest-addr">Destination</div>
           </div>
 
           <!-- Offline notice banner inside card -->
@@ -377,25 +407,25 @@
           </button>
         </div>
 
-        <!-- 6. TRIP SUMMARY & CASH COLLECTION -->
+        <!-- 6. TRIP SUMMARY (NET EARNINGS CREDITED TO DRIVER — ZERO COMMISSION SHOWN) -->
         <div id="driver-summary-panel" style="display:none; text-align:center;">
           <div style="width:52px; height:52px; border-radius:50%; background:var(--success-subtle); color:var(--success); display:flex; align-items:center; justify-content:center; margin:0 auto 12px auto;">
             <i data-lucide="check" style="width:26px; height:26px;"></i>
           </div>
           <h2 style="font-size:1.4rem; margin-bottom:4px;">Course terminée avec succès !</h2>
-          <div style="font-size:0.85rem; color:var(--text-muted); margin-bottom:12px;">Encaisser auprès du passager :</div>
-          <div style="font-size:1.8rem; font-weight:800; font-family:var(--font-heading); color:var(--ink); margin-bottom:14px;" data-money-htg="650">
-            650 HTG
+          <div style="font-size:0.85rem; color:var(--text-muted); margin-bottom:8px;">Montant net crédité à votre solde :</div>
+          <div id="summary-driver-net" style="font-size:1.9rem; font-weight:800; font-family:var(--font-heading); color:var(--success); margin-bottom:14px;" data-money-htg="0">
+            0 HTG
           </div>
           
-          <div class="card" style="padding:12px; font-size:0.85rem; margin-bottom:16px; text-align:left;">
+          <div class="card" style="padding:12px; font-size:0.84rem; margin-bottom:16px; text-align:left; background:var(--surface-alt);">
             <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
-              <span>Commission KOURI (15%) :</span>
-              <span style="font-weight:600;">-97.50 HTG</span>
+              <span>Paiement :</span>
+              <strong style="color:var(--ink);">Portefeuille KOURI +</strong>
             </div>
-            <div style="display:flex; justify-content:space-between; font-weight:700; color:var(--success);">
-              <span>Votre gain net :</span>
-              <span>552.50 HTG</span>
+            <div style="display:flex; justify-content:space-between; color:var(--success); font-weight:700;">
+              <span>Points de discipline :</span>
+              <span id="summary-points-earned">+10 pts</span>
             </div>
           </div>
 
@@ -442,8 +472,46 @@
     let isDriverVerified = true;
     let currentDriverRecord = null;
     let countdownInterval = null;
+    let pickupTimerInterval = null;
+    let pickupDeadlineMs = 0;
+    let currentDelayReported = false;
+    let lastPointsDelta = 10;
+    let priorityDispatchTimeout = null;
     let gpsWatchId = null;
     let recordedPoints = 0;
+
+    function getDriverNetFare(ride) {
+      if (!ride) return 0;
+      if (ride.driver_net_fare != null && Number(ride.driver_net_fare) > 0) {
+        return Math.round(Number(ride.driver_net_fare));
+      }
+      const gross = Number(ride.fare ?? ride.estimated_fare ?? 0);
+      const commRate = Number(ride.commission_rate ?? 0.20);
+      return Math.max(0, Math.round(gross * (1 - commRate)));
+    }
+
+    function updateDriverPointsUI(drv) {
+      const points = Number(drv?.points ?? 100);
+      const discipline = Number(drv?.discipline_score ?? 100);
+      const pointsPill = document.getElementById('driver-points-pill');
+      const priorityPill = document.getElementById('driver-priority-pill');
+      if (pointsPill) {
+        pointsPill.textContent = `${points} pts • Discipline ${discipline}%`;
+        pointsPill.className = points >= 100 ? 'badge badge-primary' : (points >= 70 ? 'badge badge-warning' : 'badge badge-danger');
+      }
+      if (priorityPill) {
+        if (points >= 120 && discipline >= 90) {
+          priorityPill.textContent = 'Priorité #1 Dispatch';
+          priorityPill.className = 'badge badge-success';
+        } else if (points >= 80) {
+          priorityPill.textContent = 'Priorité Dispatch';
+          priorityPill.className = 'badge badge-accent';
+        } else {
+          priorityPill.textContent = 'Priorité réduite';
+          priorityPill.className = 'badge badge-warning';
+        }
+      }
+    }
 
     async function loadDriverVerificationState() {
       try {
@@ -478,10 +546,11 @@
         if (drv) {
           currentDriverRecord = drv;
           if (greetEl) greetEl.textContent = `Bonjour, ${(drv.full_name || 'Chauffeur').split(' ')[0]}`;
-          if (vehSub) vehSub.textContent = `${drv.vehicle_make || ''} ${drv.vehicle_model || ''} (${drv.vehicle_plate || ''}) • ${(drv.category || 'Standard').toUpperCase()}`;
+          if (vehSub) vehSub.textContent = `${drv.vehicle_make || ''} ${drv.vehicle_model || ''} (${drv.vehicle_plate || ''}) • ${(drv.category || 'Moto').toUpperCase()}`;
 
           const ratingNum = Number(drv.rating ?? 5.0);
           if (homeRatingEl) homeRatingEl.textContent = `${ratingNum.toFixed(ratingNum % 1 !== 0 ? 2 : 1)} ★`;
+          updateDriverPointsUI(drv);
 
           const verStatus = drv.verification_status || (drv.status === 'pending' ? 'pending' : (drv.status === 'rejected' ? 'rejected' : 'approved'));
           if (verStatus === 'pending' || drv.status === 'pending') {
@@ -527,27 +596,36 @@
           }
         }
 
-        // Compute real earnings and active subscriber count for THIS driver
+        // Compute real NET earnings (no commission shown) minus withdrawn payouts for THIS driver
         const drvId = drv?.id || user.id;
         let todayNet = 0;
         let totalNet = 0;
+        let withdrawnTotal = 0;
         if (drvId) {
           try {
             const { data: ridesData } = await window.db
               .from('rides')
-              .select('fare, estimated_fare, created_at')
+              .select('driver_net_fare, fare, estimated_fare, commission_rate, created_at')
               .eq('driver_id', drvId)
               .eq('status', 'completed');
             const now = new Date();
             const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
             (ridesData || []).forEach(r => {
-              const gross = Number(r.fare ?? r.estimated_fare ?? 0);
-              const net = gross * 0.85;
+              const net = getDriverNetFare(r);
               totalNet += net;
               if (new Date(r.created_at || Date.now()).getTime() >= startOfToday) {
                 todayNet += net;
               }
             });
+          } catch (e) {}
+
+          try {
+            const { data: wData } = await window.db
+              .from('kouriplus_withdrawals')
+              .select('gross_amount, status')
+              .eq('driver_id', drvId)
+              .in('status', ['pending', 'approved', 'paid']);
+            withdrawnTotal = (wData || []).reduce((acc, row) => acc + Number(row.gross_amount || 0), 0);
           } catch (e) {}
 
           try {
@@ -562,9 +640,9 @@
         }
 
         const todayRounded = Math.round(todayNet);
-        const totalRounded = Math.round(totalNet);
-        if (headerBalEl) headerBalEl.textContent = `${totalRounded.toLocaleString('fr-FR')} G`;
-        if (homeBalEl) homeBalEl.textContent = `${totalRounded.toLocaleString('fr-FR')} G`;
+        const availableRounded = Math.max(0, Math.round(totalNet - withdrawnTotal));
+        if (headerBalEl) headerBalEl.textContent = `${availableRounded.toLocaleString('fr-FR')} G`;
+        if (homeBalEl) homeBalEl.textContent = `${availableRounded.toLocaleString('fr-FR')} G`;
         if (todayEarnEl) {
           todayEarnEl.textContent = `${todayRounded.toLocaleString('fr-FR')} HTG`;
           todayEarnEl.setAttribute('data-money-htg', String(todayRounded));
@@ -605,6 +683,53 @@
     let realtimeChannel = null;
     let rideSearchPoll = null;
 
+    // Priority dispatch stagger: highest points & discipline drivers receive requests first
+    async function getPriorityDispatchDelayMs() {
+      if (!window.db || !currentDriverRecord?.id) return 0;
+      try {
+        const { data: topDrivers } = await window.db
+          .from('kouriplus_drivers')
+          .select('id, points, discipline_score, rating')
+          .eq('verification_status', 'approved')
+          .eq('is_online', true)
+          .order('points', { ascending: false })
+          .order('discipline_score', { ascending: false })
+          .order('rating', { ascending: false })
+          .limit(10);
+        if (!topDrivers || topDrivers.length <= 1) return 0;
+        const idx = topDrivers.findIndex(d => d.id === currentDriverRecord.id);
+        if (idx <= 0) return 0;
+        return Math.min(idx * 3500, 10500);
+      } catch (e) {
+        return 0;
+      }
+    }
+
+    async function queueRideForDriver(ride) {
+      if (!isOnline || activeRideId || !ride || (ride.status && ride.status !== 'requested')) return;
+      if (priorityDispatchTimeout) return;
+      const delayMs = await getPriorityDispatchDelayMs();
+      if (delayMs === 0) {
+        activeRideId = ride.id;
+        expectedTripCode = ride.otp_code || '';
+        activeRideData = ride;
+        triggerIncomingRide(ride);
+      } else {
+        priorityDispatchTimeout = setTimeout(async () => {
+          priorityDispatchTimeout = null;
+          if (!isOnline || activeRideId) return;
+          try {
+            const { data: fresh } = await window.db.from('rides').select('*').eq('id', ride.id).single();
+            if (!fresh || fresh.status !== 'requested') return;
+            activeRideId = fresh.id;
+            expectedTripCode = fresh.otp_code || '';
+            activeRideData = fresh;
+            triggerIncomingRide(fresh);
+          } catch (e) {}
+        }, delayMs);
+      }
+    }
+
     async function checkPendingRides() {
       if (!isOnline || !window.db || activeRideId) return;
       try {
@@ -615,11 +740,7 @@
           .order('created_at', { ascending: false })
           .limit(1);
         if (data && data.length > 0) {
-          const ride = data[0];
-          activeRideId = ride.id;
-          expectedTripCode = ride.otp_code || '';
-          activeRideData = ride;
-          triggerIncomingRide(ride);
+          await queueRideForDriver(data[0]);
         }
       } catch (e) {}
     }
@@ -639,10 +760,7 @@
           if (!isOnline || activeRideId) return;
           const ride = payload.new;
           if (ride && (!ride.status || ride.status === 'requested')) {
-            activeRideId = ride.id;
-            expectedTripCode = ride.otp_code || '';
-            activeRideData = ride;
-            triggerIncomingRide(ride);
+            queueRideForDriver(ride);
           }
         })
         .subscribe();
@@ -656,12 +774,17 @@
     const statusDot = document.getElementById('status-dot');
     const statusLabel = document.getElementById('driver-status-label');
 
-    btnOnline?.addEventListener('click', () => {
+    btnOnline?.addEventListener('click', async () => {
       if (!isDriverVerified) {
         showToast('warning', 'Validation requise', 'Votre compte chauffeur n\'est pas encore validé par l\'administration KOURI.');
         return;
       }
       isOnline = !isOnline;
+      if (window.db && currentDriverRecord?.id) {
+        try {
+          await window.db.from('kouriplus_drivers').update({ is_online: isOnline }).eq('id', currentDriverRecord.id);
+        } catch (e) {}
+      }
       if (isOnline) {
         statusDot.classList.add('online');
         statusLabel.setAttribute('data-i18n', 'driver_status_online');
@@ -687,6 +810,7 @@
           btnText.textContent = window.t ? window.t('go_online', 'Passer en ligne') : 'Passer en ligne';
         }
         showToast('info', 'Vous êtes hors-ligne', 'Vous ne recevrez pas de nouvelles demandes de course.');
+        if (priorityDispatchTimeout) { clearTimeout(priorityDispatchTimeout); priorityDispatchTimeout = null; }
         if (rideSearchPoll) { clearInterval(rideSearchPoll); rideSearchPoll = null; }
         if (realtimeChannel && window.db) {
           window.db.removeChannel(realtimeChannel);
@@ -694,27 +818,74 @@
       }
     });
 
-    // Ride Request Simulator for testing
+    // Ride Request Simulator for testing (net payout only)
     document.getElementById('btn-simulate-ride')?.addEventListener('click', () => {
-      triggerIncomingRide({
+      const simRide = {
         id: 'sim_ride_' + Date.now(),
         rider_name: 'Jean-Baptiste Delva',
-        fare: 650,
+        driver_net_fare: 520,
+        category: 'moto',
         pickup_address: 'Aéroport Mais Gâté, Boulevard Toussaint Louverture',
         destination_address: 'Place Saint-Pierre, Pétion-Ville',
         otp_code: '582914',
-        distance_km: 8.4,
-        duration_min: 22
-      });
+        distance_km: 6.2,
+        duration_min: 10
+      };
+      activeRideId = simRide.id;
+      activeRideData = simRide;
+      expectedTripCode = simRide.otp_code;
+      triggerIncomingRide(simRide);
     });
+
+    function startPickupTimer(deadlineMs) {
+      if (pickupTimerInterval) clearInterval(pickupTimerInterval);
+      const timerBadge = document.getElementById('driver-pickup-timer');
+      const timerText = document.getElementById('pickup-timer-text');
+
+      const updateTick = () => {
+        const diffSec = Math.round((deadlineMs - Date.now()) / 1000);
+        if (diffSec >= 0) {
+          const mm = String(Math.floor(diffSec / 60)).padStart(2, '0');
+          const ss = String(diffSec % 60).padStart(2, '0');
+          if (timerText) timerText.textContent = `${mm}:${ss}`;
+          if (timerBadge) {
+            timerBadge.className = diffSec <= 120 ? 'badge badge-warning' : 'badge badge-success';
+          }
+        } else {
+          const lateSec = Math.abs(diffSec);
+          const mm = String(Math.floor(lateSec / 60)).padStart(2, '0');
+          const ss = String(lateSec % 60).padStart(2, '0');
+          if (timerText) timerText.textContent = `-${mm}:${ss}`;
+          if (timerBadge) {
+            timerBadge.className = currentDelayReported ? 'badge badge-warning' : 'badge badge-danger';
+          }
+        }
+      };
+      updateTick();
+      pickupTimerInterval = setInterval(updateTick, 1000);
+    }
 
     // Trigger Real Incoming Ride Request
     function triggerIncomingRide(ride = null) {
       if (ride) {
-        const fareEl = document.querySelector('#driver-request-panel [data-money-htg]');
-        if (fareEl) fareEl.textContent = `${ride.fare || 650} HTG`;
+        const netFare = getDriverNetFare(ride);
+        const fareEl = document.getElementById('req-driver-net-fare');
+        if (fareEl) {
+          fareEl.textContent = `${netFare.toLocaleString('fr-FR')} HTG`;
+          fareEl.setAttribute('data-money-htg', String(netFare));
+        }
         const nameEl = document.getElementById('req-rider-name');
         if (nameEl && ride.rider_name) nameEl.textContent = ride.rider_name;
+        const catEl = document.getElementById('req-category-badge');
+        if (catEl) {
+          const catMap = { moto: 'Kouri Moto', standard: 'Kouri Classic', comfort: 'Kouri Confort', van: 'Kouri Van' };
+          catEl.textContent = catMap[(ride.category || 'moto').toLowerCase()] || 'Kouri Moto';
+        }
+        const baseEta = Math.max(3, Math.min(25, Math.round(Number(ride.duration_min || 8) * 0.45)));
+        const etaEl = document.getElementById('req-pickup-eta');
+        if (etaEl) etaEl.textContent = `${baseEta + 5} min max`;
+        const distEl = document.getElementById('req-trip-dist');
+        if (distEl) distEl.textContent = ride.distance_km ? `${Number(ride.distance_km).toFixed(1)} km` : '-- km';
         const pEl = document.getElementById('req-pickup-addr');
         if (pEl && ride.pickup_address) pEl.textContent = ride.pickup_address;
         const dEl = document.getElementById('req-dest-addr');
@@ -738,7 +909,7 @@
           activeRideId = null;
           activeRideData = null;
           showDriverPanel('driver-idle-panel', 'peek');
-          showToast('info', 'Délai Expiré', 'La course a été transférée à un autre chauffeur.');
+          showToast('info', 'Délai Expiré', 'La course a été transférée au prochain chauffeur prioritaire.');
         }
       }, 1000);
     }
@@ -747,17 +918,32 @@
     document.getElementById('btn-accept-ride')?.addEventListener('click', async () => {
       if (countdownInterval) clearInterval(countdownInterval);
       const ride = activeRideData || {};
+      currentDelayReported = false;
+
+      const delayBox = document.getElementById('driver-delay-box');
+      if (delayBox) delayBox.style.display = 'none';
+      const btnDelay = document.getElementById('btn-report-delay');
+      if (btnDelay) {
+        btnDelay.disabled = false;
+        btnDelay.innerHTML = '<i data-lucide="alert-circle"></i><span>Signaler un retard</span>';
+      }
+
       const enrouteName = document.getElementById('enroute-rider-name');
       if (enrouteName) enrouteName.textContent = ride.rider_name || 'Passager KOURI';
-      const callBtn = document.querySelector('#driver-enroute-panel a[href^="tel:"]');
+      const callBtn = document.getElementById('enroute-call-btn');
       if (callBtn && ride.rider_phone) callBtn.href = `tel:${ride.rider_phone}`;
-      const addrBox = document.querySelector('#driver-enroute-panel .card > div:last-child');
+      const addrBox = document.getElementById('enroute-pickup-addr');
       if (addrBox && ride.pickup_address) addrBox.textContent = `Adresse : ${ride.pickup_address}`;
-      const destBox = document.querySelector('#driver-progress-panel .card > div:last-child');
+      const destBox = document.getElementById('progress-dest-addr');
       if (destBox && ride.destination_address) destBox.textContent = ride.destination_address;
 
+      const baseEtaMin = Math.max(3, Math.min(25, Math.round(Number(ride.duration_min || 8) * 0.45)));
+      const allowedMinutes = baseEtaMin + 5; // +5 minutes bonus automatique
+      pickupDeadlineMs = Date.now() + allowedMinutes * 60000;
+      startPickupTimer(pickupDeadlineMs);
+
       showDriverPanel('driver-enroute-panel', 'half');
-      showToast('success', 'Course Acceptée !', 'Dirigez-vous vers le point de prise en charge.');
+      showToast('success', 'Course Acceptée !', `Vous disposez de ${allowedMinutes} min (incluant +5 min bonus) pour arriver.`);
 
       let driverObj = currentDriverRecord ? { ...currentDriverRecord } : null;
       if (!driverObj) {
@@ -779,13 +965,17 @@
             driver_id: driverObj?.id || null,
             driver_name: driverName,
             driver_phone: driverPhone,
-            vehicle_info: vehicleInfo
+            vehicle_info: vehicleInfo,
+            driver_eta_deadline: new Date(pickupDeadlineMs).toISOString()
           }).eq('id', activeRideId);
         } catch(e) {}
       }
 
       if (window.whatsappClient) {
-        window.whatsappClient.notifyRideAccepted(ride, driverObj);
+        window.whatsappClient.notifyRideAccepted({
+          ...ride,
+          driver_net_fare: getDriverNetFare(ride)
+        }, driverObj);
       }
 
       // Route from driver/pickup to destination
@@ -806,6 +996,37 @@
       }
     });
 
+    // Late Report Controls (Protects Driver Points)
+    document.getElementById('btn-report-delay')?.addEventListener('click', () => {
+      const box = document.getElementById('driver-delay-box');
+      if (box) box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    });
+
+    document.getElementById('btn-confirm-delay')?.addEventListener('click', async () => {
+      const reasonEl = document.getElementById('driver-delay-reason');
+      const reason = reasonEl ? reasonEl.value : 'Embouteillage sur le trajet';
+      currentDelayReported = true;
+
+      const box = document.getElementById('driver-delay-box');
+      if (box) box.style.display = 'none';
+      const btnDelay = document.getElementById('btn-report-delay');
+      if (btnDelay) {
+        btnDelay.disabled = true;
+        btnDelay.innerHTML = '<i data-lucide="shield-check"></i><span>Retard justifié</span>';
+      }
+      if (window.lucide) window.lucide.createIcons();
+
+      if (window.db && activeRideId && !String(activeRideId).startsWith('sim_ride_')) {
+        try {
+          await window.db.from('rides').update({
+            driver_delay_reported: true,
+            driver_delay_reason: reason
+          }).eq('id', activeRideId);
+        } catch (e) {}
+      }
+      showToast('success', 'Retard signalé', 'Vos points de discipline sont protégés pour cette course.');
+    });
+
     document.getElementById('btn-decline-ride')?.addEventListener('click', () => {
       if (countdownInterval) clearInterval(countdownInterval);
       activeRideId = null;
@@ -813,10 +1034,54 @@
       showDriverPanel('driver-idle-panel', 'peek');
     });
 
-    // Driver Arrived
+    // Driver Arrived — evaluates punctuality (+5 min bonus window) and updates points
     document.getElementById('btn-driver-arrived')?.addEventListener('click', async () => {
+      if (pickupTimerInterval) {
+        clearInterval(pickupTimerInterval);
+        pickupTimerInterval = null;
+      }
+
+      const isOnTime = !pickupDeadlineMs || Date.now() <= pickupDeadlineMs;
+      if (isOnTime) {
+        lastPointsDelta = 10;
+      } else if (currentDelayReported) {
+        lastPointsDelta = 0;
+      } else {
+        lastPointsDelta = -15;
+      }
+
+      if (window.db && currentDriverRecord?.id) {
+        try {
+          const curPts = Number(currentDriverRecord.points ?? 100);
+          const curOnTime = Number(currentDriverRecord.on_time_count ?? 0) + (isOnTime ? 1 : 0);
+          const curLate = Number(currentDriverRecord.late_count ?? 0) + (!isOnTime && !currentDelayReported ? 1 : 0);
+          const totalTracked = curOnTime + curLate;
+          const nextDiscipline = totalTracked > 0 ? Math.max(0, Math.min(100, Math.round((curOnTime / totalTracked) * 100))) : 100;
+          const nextPts = Math.max(0, curPts + lastPointsDelta);
+
+          await window.db.from('kouriplus_drivers').update({
+            points: nextPts,
+            on_time_count: curOnTime,
+            late_count: curLate,
+            discipline_score: nextDiscipline
+          }).eq('id', currentDriverRecord.id);
+
+          currentDriverRecord.points = nextPts;
+          currentDriverRecord.on_time_count = curOnTime;
+          currentDriverRecord.late_count = curLate;
+          currentDriverRecord.discipline_score = nextDiscipline;
+          updateDriverPointsUI(currentDriverRecord);
+        } catch (e) {}
+      }
+
       showDriverPanel('driver-verify-panel', 'half');
-      showToast('info', 'Passager Notifié', 'Demandez le code de sécurité à 6 chiffres au passager.');
+      if (lastPointsDelta > 0) {
+        showToast('success', 'Arrivé à l\'heure (+10 pts)', 'Demandez le code secret à 6 chiffres au passager.');
+      } else if (lastPointsDelta === 0) {
+        showToast('info', 'Passager Notifié (Retard justifié)', 'Aucun point déduit. Demandez le code secret à 6 chiffres.');
+      } else {
+        showToast('warning', 'Arrivée tardive (-15 pts)', 'Pensez à signaler tout retard avant l\'expiration du minuteur.');
+      }
 
       if (window.db && activeRideId && !String(activeRideId).startsWith('sim_ride_')) {
         try {
@@ -826,7 +1091,9 @@
       if (window.whatsappClient && activeRideData) {
         window.whatsappClient.notifyDriverArrived(activeRideData, currentDriverRecord || {});
       }
-      await window.outbox.queueTransition(activeRideId || 'trip_active_1', 'arrived');
+      if (activeRideId && !String(activeRideId).startsWith('sim_ride_')) {
+        await window.outbox.queueTransition(activeRideId, 'arrived');
+      }
     });
 
     // Verify 6-digit Code
@@ -846,7 +1113,9 @@
         if (window.whatsappClient && activeRideData) {
           window.whatsappClient.notifyRideStarted(activeRideData);
         }
-        await window.outbox.queueTransition(activeRideId || 'trip_active_1', 'in_progress', { started_at: new Date().toISOString() });
+        if (activeRideId && !String(activeRideId).startsWith('sim_ride_')) {
+          await window.outbox.queueTransition(activeRideId, 'in_progress', { started_at: new Date().toISOString() });
+        }
         startOfflineGPSTracking();
       } else {
         showToast('error', 'Code Incorrect', 'Le code à 6 chiffres est erroné. Veuillez vérifier sur le téléphone du passager.');
@@ -866,21 +1135,28 @@
       }, 4000);
     }
 
-    // Complete Trip (Drop-off)
+    // Complete Trip (Drop-off) — NET PAYOUT ONLY, zero commission displayed
     document.getElementById('btn-driver-complete')?.addEventListener('click', async () => {
       if (gpsWatchId) clearInterval(gpsWatchId);
 
-      const finalFare = Number(activeRideData?.fare || 650);
-      const comm = Math.round(finalFare * 0.15 * 100) / 100;
-      const net = Math.round((finalFare - comm) * 100) / 100;
-      const sumTotalEl = document.querySelector('#driver-summary-panel [data-money-htg]');
-      if (sumTotalEl) sumTotalEl.textContent = `${finalFare.toLocaleString('fr-FR')} HTG`;
-      const sumRows = document.querySelectorAll('#driver-summary-panel .card > div');
-      if (sumRows.length >= 2) {
-        const commSpan = sumRows[0].querySelector('span:last-child');
-        const netSpan = sumRows[1].querySelector('span:last-child');
-        if (commSpan) commSpan.textContent = `-${comm.toLocaleString('fr-FR')} HTG`;
-        if (netSpan) netSpan.textContent = `${net.toLocaleString('fr-FR')} HTG`;
+      const net = getDriverNetFare(activeRideData || { driver_net_fare: 520, fare: 650 });
+      const sumNetEl = document.getElementById('summary-driver-net');
+      if (sumNetEl) {
+        sumNetEl.textContent = `${net.toLocaleString('fr-FR')} HTG`;
+        sumNetEl.setAttribute('data-money-htg', String(net));
+      }
+      const ptsEl = document.getElementById('summary-points-earned');
+      if (ptsEl) {
+        if (lastPointsDelta > 0) {
+          ptsEl.textContent = `+${lastPointsDelta} pts`;
+          ptsEl.style.color = 'var(--success)';
+        } else if (lastPointsDelta === 0) {
+          ptsEl.textContent = '0 pt (Retard justifié)';
+          ptsEl.style.color = '#D97706';
+        } else {
+          ptsEl.textContent = `${lastPointsDelta} pts`;
+          ptsEl.style.color = 'var(--danger)';
+        }
       }
 
       if (window.db && activeRideId && !String(activeRideId).startsWith('sim_ride_')) {
@@ -892,17 +1168,25 @@
       }
 
       if (window.whatsappClient && activeRideData) {
-        window.whatsappClient.notifyRideCompleted(activeRideData, currentDriverRecord || {});
+        window.whatsappClient.notifyRideCompleted({
+          ...activeRideData,
+          driver_net_fare: net
+        }, currentDriverRecord || {});
       }
 
-      await window.outbox.queueTransition(activeRideId || 'trip_active_1', 'completed', {
-        fare: finalFare,
-        actual_distance_km: activeRideData?.distance_km || 8.4,
-        actual_duration_min: activeRideData?.duration_min || 22
-      });
+      if (activeRideId && !String(activeRideId).startsWith('sim_ride_')) {
+        await window.outbox.queueTransition(activeRideId, 'completed', {
+          driver_net_fare: net,
+          actual_distance_km: activeRideData?.distance_km || 6.2,
+          actual_duration_min: activeRideData?.duration_min || 10
+        });
+      }
 
       showDriverPanel('driver-summary-panel', 'half');
-      showToast('success', 'Course Terminée !', 'La course a été finalisée avec succès.');
+      showToast('success', 'Course Terminée !', `${net.toLocaleString('fr-FR')} HTG crédités à votre solde.`);
+
+      // Refresh driver earnings & points in header
+      await loadDriverVerificationState();
 
       // Clear map route
       routingService.clearRoute(kmap.map);

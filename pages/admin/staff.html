@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <meta name="admin-page-title" content="Employés & Contrôle d'Accès">
+  <title>Employés & Rôles — KOURI + Admin</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#0B0F1A">
+  <link rel="manifest" href="/manifest.json">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/assets/css/variables.css">
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/assets/css/admin.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <div class="admin-layout">
+    <aside class="admin-sidebar" id="admin-sidebar"></aside>
+
+    <main class="admin-main">
+      <header class="admin-header" id="admin-header"></header>
+
+      <div class="admin-body">
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:12px;">
+          <div>
+            <h2 style="font-size:1.5rem; margin-bottom:4px;">Gestion des Employés & Rôles</h2>
+            <p style="font-size:0.875rem; color:var(--text-muted);">Créez les comptes de votre équipe avec e-mail, mot de passe et interface dédiée (Comptable, Manager, Gestionnaire d'Afflux, Contrôleur).</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-md btn-pill" id="btn-open-staff-modal">
+            <i data-lucide="user-plus"></i> Ajouter un Employé
+          </button>
+        </div>
+
+        <!-- Role Architecture Overview Cards -->
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:14px; margin-bottom:24px;">
+          <div class="card" style="padding:14px;">
+            <span class="badge badge-success" style="margin-bottom:6px;">Comptable</span>
+            <div style="font-size:0.8rem; color:var(--text-muted);">Accès exclusif à l'interface <strong>Comptabilité</strong> : revenus nets, commissions, calculateur, assurance et virements chauffeurs.</div>
+          </div>
+          <div class="card" style="padding:14px;">
+            <span class="badge badge-primary" style="margin-bottom:6px;">Manager</span>
+            <div style="font-size:0.8rem; color:var(--text-muted);">Accès global en <strong>lecture seule</strong> sur tout le panneau (consultation & export sans modification).</div>
+          </div>
+          <div class="card" style="padding:14px;">
+            <span class="badge badge-accent" style="margin-bottom:6px;">Gestionnaire d'Afflux</span>
+            <div style="font-size:0.8rem; color:var(--text-muted);">Contrôle des tarifs, zones géographiques, variations automatiques (pluie, nuit, forte demande) et carte live.</div>
+          </div>
+          <div class="card" style="padding:14px;">
+            <span class="badge badge-warning" style="margin-bottom:6px;">Contrôleur</span>
+            <div style="font-size:0.8rem; color:var(--text-muted);">Validation dossiers chauffeurs, contrôle qualité, suivi des courses, sinistres assurance et tickets SOS.</div>
+          </div>
+        </div>
+
+        <!-- Staff Table -->
+        <div class="data-table-container">
+          <div class="table-toolbar">
+            <h3 class="card-title">Équipe Enregistrée</h3>
+            <span style="font-size:0.8rem; color:var(--text-muted);" id="staff-count-label">Chargement...</span>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Employé</th>
+                <th>Contact</th>
+                <th>Rôle & Interface</th>
+                <th>Statut</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="staff-tbody">
+              <tr><td colspan="5" style="text-align:center; padding:28px; color:var(--text-muted);">Chargement de l'équipe...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Add / Edit Staff Modal -->
+  <div id="modal-staff" style="display:none; position:fixed; inset:0; z-index:2000; background:rgba(11,15,26,0.52); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:16px;">
+    <div style="width:100%; max-width:500px; background:#FFFFFF; border-radius:var(--radius-xl); border:1px solid var(--border); padding:24px; max-height:92dvh; overflow-y:auto; box-shadow:var(--shadow-lg);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; padding-bottom:12px; border-bottom:1px solid var(--border);">
+        <h3 id="staff-modal-title" style="margin:0; font-size:1.15rem;">Nouvel Employé KOURI +</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-close-staff-modal"><i data-lucide="x"></i></button>
+      </div>
+
+      <form id="form-staff">
+        <div class="form-group">
+          <label class="form-label" for="staff-name">Nom complet *</label>
+          <input type="text" id="staff-name" class="form-input" placeholder="Ex : Nadia Pierre-Louis" required>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+          <div class="form-group">
+            <label class="form-label" for="staff-email">E-mail de connexion *</label>
+            <input type="email" id="staff-email" class="form-input" placeholder="compta@kouri.ht" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="staff-phone">Téléphone</label>
+            <input type="tel" id="staff-phone" class="form-input" placeholder="+509 3700-0000">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="staff-role">Rôle attribué *</label>
+          <select id="staff-role" class="form-select" required>
+            <option value="comptable">Comptable (Interface Comptabilité exclusive)</option>
+            <option value="manager">Manager (Tout consulter en lecture seule)</option>
+            <option value="gestionnaire_afflux">Gestionnaire d'Afflux (Tarifs, Zones & Variations)</option>
+            <option value="controleur">Contrôleur (Chauffeurs, Courses, SOS & Assurance)</option>
+            <option value="admin">Super Admin (Accès total)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="staff-password">Mot de passe <span id="staff-pwd-hint">(minimum 6 caractères) *</span></label>
+          <input type="password" id="staff-password" class="form-input" placeholder="••••••" minlength="6" required>
+        </div>
+
+        <div class="form-group">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.875rem; font-weight:600;">
+            <input type="checkbox" id="staff-active" checked style="width:16px; height:16px;">
+            Compte employé actif
+          </label>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:10px; padding-top:14px; border-top:1px solid var(--border);">
+          <button type="button" class="btn btn-outline btn-md" id="btn-cancel-staff-modal">Annuler</button>
+          <button type="submit" class="btn btn-primary btn-md" id="btn-save-staff">
+            <i data-lucide="save"></i> Enregistrer l'Employé
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/assets/js/supabase.js"></script>
+  <script src="/assets/js/i18n.js"></script>
+  <script src="/assets/js/components/toast.js"></script>
+  <script src="/assets/js/components/logo.js"></script>
+  <script src="/assets/js/auth.js"></script>
+  <script src="/assets/js/admin/admin-nav.js"></script>
+
+  <script>
+    const ROLE_META = {
+      admin: { label: 'Super Admin', badge: 'badge-danger', scope: 'Accès total plateforme' },
+      comptable: { label: 'Comptable', badge: 'badge-success', scope: 'Comptabilité & Virements (Exclusif)' },
+      manager: { label: 'Manager', badge: 'badge-primary', scope: 'Lecture seule globale' },
+      gestionnaire_afflux: { label: "Gestionnaire d'Afflux", badge: 'badge-accent', scope: 'Tarifs, Zones & Majoration' },
+      controleur: { label: 'Contrôleur', badge: 'badge-warning', scope: 'Chauffeurs, Courses & Contrôle' }
+    };
+
+    let staffList = [];
+    let editingStaffId = null;
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    async function loadStaff() {
+      const tbody = document.getElementById('staff-tbody');
+      try {
+        const { data, error } = await window.db
+          .from('kouriplus_staff')
+          .select('*')
+          .order('created_at', { ascending: false });
+        if (error) throw error;
+        staffList = data || [];
+        document.getElementById('staff-count-label').textContent = `${staffList.length} employé(s)`;
+
+        if (staffList.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:28px; color:var(--text-muted);">Aucun employé enregistré. Cliquez sur « Ajouter un Employé ».</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = staffList.map(s => {
+          const meta = ROLE_META[s.role] || ROLE_META.admin;
+          return `
+            <tr>
+              <td data-label="Employé">
+                <strong>${esc(s.full_name)}</strong>
+                <div style="font-size:0.74rem; color:var(--text-muted);">Créé le ${new Date(s.created_at).toLocaleDateString('fr-FR')}</div>
+              </td>
+              <td data-label="Contact">
+                <div><strong>${esc(s.email)}</strong></div>
+                <div style="font-size:0.74rem; color:var(--text-muted);">${esc(s.phone || 'Téléphone non renseigné')}</div>
+              </td>
+              <td data-label="Rôle & Interface">
+                <span class="badge ${meta.badge}">${meta.label}</span>
+                <div style="font-size:0.73rem; color:var(--text-muted); margin-top:3px;">${meta.scope}</div>
+              </td>
+              <td data-label="Statut">
+                <span class="badge ${s.is_active ? 'badge-success' : 'badge-danger'}">${s.is_active ? 'Actif' : 'Désactivé'}</span>
+              </td>
+              <td data-label="Actions">
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-outline btn-sm" onclick="openStaffModal('${s.id}')">Modifier</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="toggleStaffActive('${s.id}', ${s.is_active ? 'true' : 'false'})">${s.is_active ? 'Désactiver' : 'Activer'}</button>
+                  <button type="button" class="btn btn-ghost btn-sm" style="color:var(--danger);" onclick="deleteStaff('${s.id}', '${esc(s.full_name).replace(/'/g, "\\'")}')">
+                    <i data-lucide="trash-2" style="width:14px; height:14px;"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+        if (window.lucide) window.lucide.createIcons();
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:24px; color:var(--danger);">Erreur : ${esc(err.message)}</td></tr>`;
+      }
+    }
+
+    function openStaffModal(staffId = null) {
+      editingStaffId = staffId;
+      const modal = document.getElementById('modal-staff');
+      const pwd = document.getElementById('staff-password');
+      const hint = document.getElementById('staff-pwd-hint');
+
+      if (staffId) {
+        const s = staffList.find(x => x.id === staffId);
+        if (!s) return;
+        document.getElementById('staff-modal-title').textContent = `Modifier : ${s.full_name}`;
+        document.getElementById('staff-name').value = s.full_name || '';
+        document.getElementById('staff-email').value = s.email || '';
+        document.getElementById('staff-phone').value = s.phone || '';
+        document.getElementById('staff-role').value = s.role || 'comptable';
+        document.getElementById('staff-active').checked = s.is_active !== false;
+        pwd.value = '';
+        pwd.required = false;
+        hint.textContent = '(laisser vide pour conserver l\'actuel)';
+      } else {
+        document.getElementById('staff-modal-title').textContent = 'Nouvel Employé KOURI +';
+        document.getElementById('form-staff').reset();
+        document.getElementById('staff-active').checked = true;
+        pwd.required = true;
+        hint.textContent = '(minimum 6 caractères) *';
+      }
+
+      modal.style.display = 'flex';
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function closeStaffModal() {
+      editingStaffId = null;
+      document.getElementById('modal-staff').style.display = 'none';
+    }
+
+    async function toggleStaffActive(id, current) {
+      await window.db.from('kouriplus_staff').update({ is_active: !current, updated_at: new Date().toISOString() }).eq('id', id);
+      showToast('info', 'Statut modifié', !current ? 'Compte employé activé.' : 'Compte employé désactivé.');
+      loadStaff();
+    }
+
+    async function deleteStaff(id, name) {
+      if (!confirm(`Supprimer le compte employé « ${name} » ?`)) return;
+      await window.db.from('kouriplus_staff').delete().eq('id', id);
+      showToast('success', 'Supprimé', `Le compte « ${name} » a été supprimé.`);
+      loadStaff();
+    }
+
+    document.getElementById('btn-open-staff-modal')?.addEventListener('click', () => openStaffModal(null));
+    document.getElementById('btn-close-staff-modal')?.addEventListener('click', closeStaffModal);
+    document.getElementById('btn-cancel-staff-modal')?.addEventListener('click', closeStaffModal);
+    document.getElementById('modal-staff')?.addEventListener('click', (e) => { if (e.target.id === 'modal-staff') closeStaffModal(); });
+
+    document.getElementById('form-staff')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const full_name = document.getElementById('staff-name').value.trim();
+      const email = document.getElementById('staff-email').value.trim().toLowerCase();
+      const phone = document.getElementById('staff-phone').value.trim();
+      const role = document.getElementById('staff-role').value;
+      const password = document.getElementById('staff-password').value;
+      const is_active = document.getElementById('staff-active').checked;
+
+      const btn = document.getElementById('btn-save-staff');
+      btn.disabled = true;
+      btn.textContent = 'Enregistrement...';
+
+      try {
+        const payload = {
+          full_name,
+          email,
+          phone: phone || null,
+          role,
+          is_active,
+          updated_at: new Date().toISOString()
+        };
+
+        if (password) {
+          payload.password_hash = await window.authService.hashPassword(password);
+        }
+
+        if (editingStaffId) {
+          const { error } = await window.db.from('kouriplus_staff').update(payload).eq('id', editingStaffId);
+          if (error) throw error;
+          showToast('success', 'Employé modifié', `Le profil de ${full_name} a été mis à jour.`);
+        } else {
+          if (!payload.password_hash) throw new Error('Le mot de passe est obligatoire.');
+          const { error } = await window.db.from('kouriplus_staff').insert(payload);
+          if (error) throw error;
+          showToast('success', 'Employé créé', `${full_name} peut maintenant se connecter sur /login.html.`);
+        }
+
+        // Sync role into kouriplus_profiles as secondary lookup
+        await window.db.from('kouriplus_profiles').upsert({
+          email,
+          full_name,
+          phone: phone || '',
+          role: 'admin',
+          staff_role: role,
+          language: 'fr',
+          currency: 'HTG',
+          ...(payload.password_hash ? { password_hash: payload.password_hash } : {})
+        }, { onConflict: 'email' });
+
+        closeStaffModal();
+        await loadStaff();
+      } catch (err) {
+        const msg = err?.code === '23505' ? 'Cet e-mail employé existe déjà.' : (err.message || 'Impossible d\'enregistrer.');
+        showToast('error', 'Erreur', msg);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="save"></i> Enregistrer l'Employé`;
+        if (window.lucide) window.lucide.createIcons();
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', loadStaff);
+  </script>
+</body>
+</html>

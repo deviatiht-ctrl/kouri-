@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <meta name="admin-page-title" content="Assurance Trajets & Sinistres">
+  <title>Assurance Trajets — KOURI + Admin</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#0B0F1A">
+  <link rel="manifest" href="/manifest.json">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/assets/css/variables.css">
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/assets/css/admin.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <div class="admin-layout">
+    <aside class="admin-sidebar" id="admin-sidebar"></aside>
+
+    <main class="admin-main">
+      <header class="admin-header" id="admin-header"></header>
+
+      <div class="admin-body">
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:12px;">
+          <div>
+            <h2 style="font-size:1.5rem; margin-bottom:4px;">Gestion de l'Assurance Optionnelle (10%)</h2>
+            <p style="font-size:0.875rem; color:var(--text-muted);">Configurez la couverture accident proposée au passager, suivez les primes collectées et traitez les déclarations de sinistre.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-md btn-pill" id="btn-new-claim">
+            <i data-lucide="file-plus"></i> Déclarer un Sinistre
+          </button>
+        </div>
+
+        <!-- KPI Grid -->
+        <div class="kpi-grid" style="margin-bottom:24px;">
+          <div class="kpi-card">
+            <div class="kpi-header"><span class="kpi-label">Primes Collectées</span><div class="kpi-icon" style="background:var(--accent-subtle); color:var(--accent);"><i data-lucide="shield-check"></i></div></div>
+            <div class="kpi-value" id="ins-total-collected">0 HTG</div>
+            <div class="kpi-trend">Total des cotisations 10%</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-header"><span class="kpi-label">Courses Assurées</span><div class="kpi-icon"><i data-lucide="check-circle-2"></i></div></div>
+            <div class="kpi-value" id="ins-rides-count">0</div>
+            <div class="kpi-trend">Trajets couverts par l'option</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-header"><span class="kpi-label">Sinistres en Attente</span><div class="kpi-icon" style="background:rgba(217,119,6,0.12); color:#D97706;"><i data-lucide="alert-triangle"></i></div></div>
+            <div class="kpi-value" id="ins-claims-pending">0</div>
+            <div class="kpi-trend">Dossiers à instruire</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-header"><span class="kpi-label">Indemnisations Versées</span><div class="kpi-icon" style="background:var(--success-subtle); color:var(--success);"><i data-lucide="heart-handshake"></i></div></div>
+            <div class="kpi-value" id="ins-claims-paid">0 HTG</div>
+            <div class="kpi-trend">Couverture accident remboursée</div>
+          </div>
+        </div>
+
+        <!-- Global Insurance Settings -->
+        <div class="card" style="margin-bottom:24px;">
+          <div class="card-header">
+            <h3 class="card-title">Paramètres de la Couverture Assurance</h3>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-save-ins-cfg"><i data-lucide="save"></i> Enregistrer</button>
+          </div>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
+            <div class="form-group" style="margin-bottom:0; display:flex; align-items:flex-end;">
+              <label style="display:flex; align-items:center; gap:8px; padding:10px 12px; background:var(--surface-alt); border:1px solid var(--border); border-radius:var(--radius-md); width:100%; cursor:pointer; font-size:0.875rem; font-weight:600;">
+                <input type="checkbox" id="ins-enabled" checked style="width:16px; height:16px;">
+                Proposer l'assurance aux passagers
+              </label>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="ins-rate-pct">Taux sur le tarif course (%)</label>
+              <input type="number" id="ins-rate-pct" class="form-input" value="10" min="1" max="50" step="1">
+            </div>
+            <div class="form-group" style="margin-bottom:0; grid-column: span 2;">
+              <label class="form-label" for="ins-desc-input">Message explicatif affiché au client</label>
+              <input type="text" id="ins-desc-input" class="form-input" value="Couvre une partie des frais médicaux et dommages en cas d'accident durant la course.">
+            </div>
+          </div>
+        </div>
+
+        <!-- Claims Table -->
+        <div class="data-table-container" style="margin-bottom:24px;">
+          <div class="table-toolbar">
+            <h3 class="card-title">Dossiers de Sinistre & Indemnisation</h3>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Client & Chauffeur</th>
+                <th>Description Incident</th>
+                <th>Montant Réclamé</th>
+                <th>Statut</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="claims-tbody">
+              <tr><td colspan="5" style="text-align:center; padding:24px; color:var(--text-muted);">Chargement...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Insured Rides List -->
+        <div class="data-table-container">
+          <div class="table-toolbar">
+            <h3 class="card-title">Historique des Courses Assurées</h3>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Passager</th>
+                <th>Trajet</th>
+                <th>Tarif Course</th>
+                <th>Prime Assurance</th>
+              </tr>
+            </thead>
+            <tbody id="insured-rides-tbody">
+              <tr><td colspan="5" style="text-align:center; padding:24px; color:var(--text-muted);">Chargement...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- New Claim Modal -->
+  <div id="modal-claim" style="display:none; position:fixed; inset:0; z-index:2000; background:rgba(11,15,26,0.52); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:16px;">
+    <div style="width:100%; max-width:480px; background:#FFFFFF; border-radius:var(--radius-xl); border:1px solid var(--border); padding:24px; box-shadow:var(--shadow-lg);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; padding-bottom:10px; border-bottom:1px solid var(--border);">
+        <h3 style="margin:0; font-size:1.15rem;">Déclarer un Sinistre Assurance</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-close-claim"><i data-lucide="x"></i></button>
+      </div>
+      <form id="form-claim">
+        <div class="form-group">
+          <label class="form-label">Nom du Passager *</label>
+          <input type="text" id="claim-rider" class="form-input" required>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label class="form-label">Téléphone</label>
+            <input type="tel" id="claim-phone" class="form-input">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nom du Chauffeur</label>
+            <input type="text" id="claim-driver" class="form-input">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Montant réclamé / Prise en charge (HTG) *</label>
+          <input type="number" id="claim-amount" class="form-input" min="100" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description de l'incident *</label>
+          <textarea id="claim-desc" class="form-textarea" rows="3" required></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" class="btn btn-outline btn-md" id="btn-cancel-claim">Annuler</button>
+          <button type="submit" class="btn btn-primary btn-md">Enregistrer le dossier</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/assets/js/supabase.js"></script>
+  <script src="/assets/js/i18n.js"></script>
+  <script src="/assets/js/components/toast.js"></script>
+  <script src="/assets/js/components/logo.js"></script>
+  <script src="/assets/js/auth.js"></script>
+  <script src="/assets/js/admin/admin-nav.js"></script>
+
+  <script>
+    function esc(s) { return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    const fmt = (n) => `${Math.round(Number(n || 0)).toLocaleString('fr-FR')} HTG`;
+
+    async function loadInsuranceData() {
+      if (!window.db) return;
+      try {
+        const [setRes, ridesRes, claimsRes] = await Promise.all([
+          window.db.from('kouriplus_platform_settings').select('*').eq('setting_key', 'insurance').maybeSingle(),
+          window.db.from('rides').select('*').eq('insurance_selected', true).order('created_at', { ascending: false }).limit(100),
+          window.db.from('kouriplus_insurance_claims').select('*').order('created_at', { ascending: false }).limit(100)
+        ]);
+
+        if (setRes.data?.setting_value) {
+          const sv = setRes.data.setting_value;
+          document.getElementById('ins-enabled').checked = sv.enabled !== false;
+          document.getElementById('ins-rate-pct').value = Math.round((sv.rate ?? 0.10) * 100);
+          document.getElementById('ins-desc-input').value = sv.description || '';
+        }
+
+        const insuredRides = ridesRes.data || [];
+        const claims = claimsRes.data || [];
+
+        const totalCollected = insuredRides.reduce((s, r) => s + Number(r.insurance_fee || 0), 0);
+        const pendingCount = claims.filter(c => c.status === 'pending').length;
+        const paidOut = claims.filter(c => c.status === 'paid').reduce((s, c) => s + Number(c.claim_amount || 0), 0);
+
+        document.getElementById('ins-total-collected').textContent = fmt(totalCollected);
+        document.getElementById('ins-rides-count').textContent = String(insuredRides.length);
+        document.getElementById('ins-claims-pending').textContent = String(pendingCount);
+        document.getElementById('ins-claims-paid').textContent = fmt(paidOut);
+
+        document.getElementById('claims-tbody').innerHTML = claims.length === 0
+          ? `<tr><td colspan="5" style="text-align:center; padding:24px; color:var(--text-muted);">Aucun sinistre déclaré.</td></tr>`
+          : claims.map(c => `
+            <tr>
+              <td data-label="Tiers"><strong>${esc(c.rider_name)}</strong><div style="font-size:0.74rem; color:var(--text-muted);">${esc(c.rider_phone)} • Chauffeur : ${esc(c.driver_name || '-')}</div></td>
+              <td data-label="Description" style="max-width:260px;">${esc(c.description)}</td>
+              <td data-label="Montant"><strong>${fmt(c.claim_amount)}</strong></td>
+              <td data-label="Statut"><span class="badge ${c.status === 'paid' ? 'badge-success' : (c.status === 'rejected' ? 'badge-danger' : 'badge-warning')}">${esc(c.status)}</span></td>
+              <td data-label="Actions">
+                ${c.status === 'pending' || c.status === 'approved' ? `
+                  <div style="display:flex; gap:6px;">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="updateClaimStatus('${c.id}', 'paid')">Indemniser</button>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="updateClaimStatus('${c.id}', 'rejected')">Rejeter</button>
+                  </div>
+                ` : 'Traité'}
+              </td>
+            </tr>
+          `).join('');
+
+        document.getElementById('insured-rides-tbody').innerHTML = insuredRides.length === 0
+          ? `<tr><td colspan="5" style="text-align:center; padding:24px; color:var(--text-muted);">Aucune course avec option assurance pour le moment.</td></tr>`
+          : insuredRides.map(r => `
+            <tr>
+              <td data-label="Date">${new Date(r.created_at).toLocaleString('fr-FR', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })}</td>
+              <td data-label="Passager"><strong>${esc(r.rider_name || 'Passager')}</strong></td>
+              <td data-label="Trajet"><small>${esc(r.pickup_address)} → ${esc(r.destination_address)}</small></td>
+              <td data-label="Tarif">${fmt(r.fare)}</td>
+              <td data-label="Prime"><strong style="color:var(--accent);">+${fmt(r.insurance_fee)}</strong></td>
+            </tr>
+          `).join('');
+
+        if (window.lucide) window.lucide.createIcons();
+      } catch (err) {
+        console.error('Insurance load error:', err);
+      }
+    }
+
+    async function updateClaimStatus(id, status) {
+      await window.db.from('kouriplus_insurance_claims').update({ status, updated_at: new Date().toISOString() }).eq('id', id);
+      showToast('success', 'Dossier mis à jour', `Sinistre marqué comme : ${status}`);
+      loadInsuranceData();
+    }
+
+    document.getElementById('btn-save-ins-cfg')?.addEventListener('click', async () => {
+      const val = {
+        enabled: document.getElementById('ins-enabled').checked,
+        rate: Number(document.getElementById('ins-rate-pct').value || 10) / 100,
+        description: document.getElementById('ins-desc-input').value.trim()
+      };
+      const { error } = await window.db.from('kouriplus_platform_settings').upsert({
+        setting_key: 'insurance',
+        setting_value: val,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'setting_key' });
+      if (error) showToast('error', 'Erreur', error.message);
+      else showToast('success', 'Configuration enregistrée', 'Paramètres d\'assurance mis à jour.');
+    });
+
+    const modalClaim = document.getElementById('modal-claim');
+    document.getElementById('btn-new-claim')?.addEventListener('click', () => { modalClaim.style.display = 'flex'; });
+    document.getElementById('btn-close-claim')?.addEventListener('click', () => { modalClaim.style.display = 'none'; });
+    document.getElementById('btn-cancel-claim')?.addEventListener('click', () => { modalClaim.style.display = 'none'; });
+
+    document.getElementById('form-claim')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const { error } = await window.db.from('kouriplus_insurance_claims').insert({
+        rider_name: document.getElementById('claim-rider').value.trim(),
+        rider_phone: document.getElementById('claim-phone').value.trim(),
+        driver_name: document.getElementById('claim-driver').value.trim(),
+        claim_amount: Number(document.getElementById('claim-amount').value || 0),
+        description: document.getElementById('claim-desc').value.trim(),
+        status: 'pending'
+      });
+      if (error) showToast('error', 'Erreur', error.message);
+      else {
+        showToast('success', 'Sinistre enregistré', 'Le dossier a été ajouté.');
+        modalClaim.style.display = 'none';
+        document.getElementById('form-claim').reset();
+        loadInsuranceData();
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', loadInsuranceData);
+  </script>
+</body>
+</html>

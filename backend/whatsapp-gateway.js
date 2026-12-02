@@ -331,7 +331,8 @@ class CvisualWhatsAppClient {
       case 'driver_ride_accepted': {
         kind = 'receipt';
         const mapUrl = buildMapUrl();
-        message = `*KOURI + — Course Acceptée (Prise en Charge)*\n\nVous avez accepté une course :\n• Passager : *${riderName || 'Passager KOURI'}*\n• Téléphone : ${riderPhone || 'Voir dans l\'app'}\n• Point de départ : *${address || 'Voir sur la carte'}*${destination ? `\n• Destination : ${destination}` : ''}${fare ? `\n• Tarif estimé : *${fmtMoney(fare)}*` : ''}${mapUrl ? `\n• Itinéraire GPS : ${mapUrl}` : ''}\n\nDirigez-vous vers le passager et confirmez votre arrivée sur l'application.`;
+        const driverGain = netEarnings || fare;
+        message = `*KOURI + — Course Acceptée (Prise en Charge)*\n\nVous avez accepté une course :\n• Passager : *${riderName || 'Passager KOURI'}*\n• Téléphone : ${riderPhone || 'Voir dans l\'app'}\n• Point de départ : *${address || 'Voir sur la carte'}*${destination ? `\n• Destination : ${destination}` : ''}${driverGain ? `\n• Votre rémunération nette : *${fmtMoney(driverGain)}*` : ''}${mapUrl ? `\n• Itinéraire GPS : ${mapUrl}` : ''}\n\nDirigez-vous vers le passager et confirmez votre arrivée sur l'application.`;
         break;
       }
 
@@ -352,10 +353,8 @@ class CvisualWhatsAppClient {
 
       case 'driver_ride_completed': {
         kind = 'receipt';
-        const gross = Number(fare || 0);
-        const comm = Math.round(gross * 0.15);
-        const net = Number(netEarnings || (gross - comm));
-        message = `*KOURI + — Course Finalisée (Reçu Chauffeur)*\n\nBravo *${driverName || 'Chauffeur'}* ! La course est terminée.\n• Tarif total : ${fmtMoney(gross)}\n• Commission KOURI (15%) : -${fmtMoney(comm)}\n• *Votre gain net : ${fmtMoney(net)}*\n\nVous êtes prêt pour la course suivante.`;
+        const net = Number(netEarnings || Math.round(Number(fare || 0) * 0.80));
+        message = `*KOURI + — Course Finalisée (Reçu Chauffeur)*\n\nBravo *${driverName || 'Chauffeur'}* ! La course est terminée.\n• *Montant net crédité à votre solde : ${fmtMoney(net)}*\n\nVous êtes prêt pour la course suivante.`;
         break;
       }
 

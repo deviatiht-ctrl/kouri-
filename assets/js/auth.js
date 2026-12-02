@@ -47,10 +47,17 @@ const DEMO_USERS = {
   }
 };
 
+const STAFF_ROLES = ['admin', 'comptable', 'manager', 'gestionnaire_afflux', 'controleur'];
+
 class AuthService {
   constructor() {
     this.currentUser = null;
     this.currentProfile = null;
+    this.STAFF_ROLES = STAFF_ROLES;
+  }
+
+  isStaffRole(role) {
+    return STAFF_ROLES.includes(role);
   }
 
   /**
@@ -106,7 +113,7 @@ class AuthService {
       if (sharedRaw) {
         try {
           const parsedShared = JSON.parse(sharedRaw);
-          if (!spaceRole || parsedShared.role === spaceRole) {
+          if (!spaceRole || parsedShared.role === spaceRole || (spaceRole === 'admin' && this.isStaffRole(parsedShared.role))) {
             localProfile = parsedShared;
           }
         } catch (e) {}
@@ -343,8 +350,8 @@ class AuthService {
   _persistRoleSession(sessionData) {
     if (!sessionData) return;
     localStorage.setItem('kouri_auth_session', JSON.stringify(sessionData));
-    const role = sessionData.role || 'rider';
-    if (role === 'admin') {
+    const role = sessionData.staff_role || sessionData.role || 'rider';
+    if (this.isStaffRole(role)) {
       localStorage.setItem('kouri_admin_session', JSON.stringify(sessionData));
     } else if (role === 'driver') {
       localStorage.setItem('kouri_driver_session', JSON.stringify(sessionData));
@@ -418,8 +425,46 @@ class AuthService {
       }
     }
 
-    // 2. Fetch directly from kouriplus_profiles (verify password_hash when set)
+    // 2. Check kouriplus_staff (Employés & Rôles Admin) then kouriplus_profiles
     if (window.db) {
+      let staffUser = null;
+      try {
+        const { data } = await window.db
+          .from('kouriplus_staff')
+          .select('*')
+          .ilike('email', cleanEmail)
+          .maybeSingle();
+        staffUser = data;
+      } catch (e) {}
+
+      if (staffUser) {
+        if (!staffUser.is_active) {
+          throw new Error('Ce compte employé est désactivé. Contactez l\'administrateur.');
+        }
+        if (staffUser.password_hash) {
+          const inputHash = await this.hashPassword(password);
+          if (inputHash !== staffUser.password_hash) {
+            throw new Error('Mot de passe incorrect.');
+          }
+        }
+        if (window.db && window.db.auth) {
+          try { await window.db.auth.signOut({ scope: 'local' }); } catch (e) {}
+        }
+        const staffSession = {
+          id: staffUser.id,
+          email: cleanEmail,
+          role: staffUser.role,
+          staff_role: staffUser.role,
+          full_name: staffUser.full_name,
+          phone: staffUser.phone || '',
+          language: 'fr',
+          currency: 'HTG'
+        };
+        this._persistRoleSession(staffSession);
+        this.redirectByRole(staffUser.role);
+        return { user: staffSession };
+      }
+
       let dbUser = null;
       try {
         const { data } = await window.db
@@ -446,13 +491,14 @@ class AuthService {
           localStorage.removeItem('kouri_driver_session');
         }
 
-        const cleanUser = { ...dbUser, email: cleanEmail };
+        const effectiveRole = dbUser.staff_role || dbUser.role || 'rider';
+        const cleanUser = { ...dbUser, email: cleanEmail, role: effectiveRole };
         this._persistRoleSession(cleanUser);
         if (cleanUser.language) {
           localStorage.setItem('kouri_lang', cleanUser.language);
           if (window.i18n) window.i18n.setLang(cleanUser.language);
         }
-        this.redirectByRole(cleanUser.role || 'rider');
+        this.redirectByRole(effectiveRole);
         return { user: cleanUser };
       }
 
@@ -805,7 +851,13 @@ class AuthService {
    * Redirect to target page based on role
    */
   redirectByRole(role) {
-    if (role === 'admin') {
+    if (role === 'comptable') {
+      window.location.href = '/pages/admin/accounting.html';
+    } else if (role === 'gestionnaire_afflux') {
+      window.location.href = '/pages/admin/pricing.html';
+    } else if (role === 'controleur') {
+      window.location.href = '/pages/admin/drivers.html';
+    } else if (role === 'admin' || role === 'manager') {
       window.location.href = '/pages/admin/dashboard.html';
     } else if (role === 'driver') {
       window.location.href = '/pages/driver/home.html';
@@ -833,12 +885,11 @@ class AuthService {
   }
 
   /**
-   * Page guard: Strict Admin access check
+   * Page guard: Staff & Admin access check (supports admin, comptable, manager, gestionnaire_afflux, controleur)
    */
   async requireAdmin() {
     let { user, profile } = await this.getCurrentUser();
     if (!user) {
-      // Automatic dev/demo fallback on local environment
       const isLocal = typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
       if (isLocal) {
         const demoAdmin = DEMO_USERS.admin;
@@ -851,13 +902,30 @@ class AuthService {
       }
     }
 
-    const isAdmin = await this.isAdminEmail(user.email) || profile.role === 'admin';
-    if (!isAdmin) {
+    let staffRole = profile?.staff_role || (this.isStaffRole(profile?.role) ? profile.role : null);
+    if (!staffRole && window.db && user?.email) {
+      try {
+        const { data: st } = await window.db
+          .from('kouriplus_staff')
+          .select('role, is_active')
+          .ilike('email', user.email.trim().toLowerCase())
+          .maybeSingle();
+        if (st && st.is_active) {
+          staffRole = st.role;
+        } else if (st && !st.is_active) {
+          window.location.href = '/login.html';
+          return false;
+        }
+      } catch (e) {}
+    }
+
+    const isAllowed = Boolean(staffRole) || (await this.isAdminEmail(user.email));
+    if (!isAllowed) {
       window.location.href = '/pages/rider/home.html';
       return false;
     }
 
-    return { user, profile };
+    return { user, profile, staffRole: staffRole || 'admin' };
   }
 }
 

@@ -133,10 +133,12 @@
             <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
               <h3 class="card-title" style="margin:0;">Carte Interactive des Zones</h3>
               <div style="display:flex; align-items:center; gap:10px; font-size:0.75rem; color:var(--text-muted); flex-wrap:wrap;">
-                <span><span class="zone-legend-dot" style="background:#059669;"></span>Standard</span>
+                <span><span class="zone-legend-dot" style="background:#059669;"></span>Quartier</span>
+                <span><span class="zone-legend-dot" style="background:#0891B2;"></span>Inter-Quartier</span>
+                <span><span class="zone-legend-dot" style="background:#7C3AED;"></span>Ville</span>
+                <span><span class="zone-legend-dot" style="background:#D97706;"></span>Inter-Ville</span>
                 <span><span class="zone-legend-dot" style="background:#2563EB;"></span>Aéroport</span>
-                <span><span class="zone-legend-dot" style="background:#7C3AED;"></span>Spéciale</span>
-                <span><span class="zone-legend-dot" style="background:#DC2626;"></span>Restreinte</span>
+                <span><span class="zone-legend-dot" style="background:#DC2626;"></span>Zone Restreinte</span>
               </div>
             </div>
             <span class="badge badge-accent" id="zones-count-badge">Chargement...</span>
@@ -191,11 +193,25 @@
               <div class="form-group" style="margin-bottom:0;">
                 <label class="form-label" for="zone-type">Type de zone *</label>
                 <select id="zone-type" class="form-select">
-                  <option value="standard">Standard</option>
-                  <option value="airport">Aéroport</option>
-                  <option value="special">Spéciale</option>
-                  <option value="restricted">Restreinte</option>
+                  <option value="quartier">Quartier (Tarif interne fixe)</option>
+                  <option value="interquartier">Inter-Quartier</option>
+                  <option value="ville">Ville</option>
+                  <option value="interville">Inter-Ville</option>
+                  <option value="aeroport">Aéroport</option>
+                  <option value="zone_restreinte">Zone Restreinte</option>
                 </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="zone-intra-price">Tarif fixe interne (HTG)</label>
+                <input type="number" id="zone-intra-price" class="form-input" value="150" min="0" step="10">
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="zone-per-km">Tarif par km sortie (HTG)</label>
+                <input type="number" id="zone-per-km" class="form-input" value="35" min="0" step="5">
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="zone-surcharge">Supplément zone (HTG)</label>
+                <input type="number" id="zone-surcharge" class="form-input" value="0" min="0" step="10">
               </div>
               <div class="form-group" style="margin-bottom:0; display:flex; align-items:flex-end;">
                 <label style="display:flex; align-items:center; gap:8px; padding:10px 12px; background:var(--surface-alt); border:1px solid var(--border); border-radius:var(--radius-md); width:100%; cursor:pointer; font-size:0.875rem; font-weight:600;">
@@ -323,18 +339,22 @@
 
   <script>
     const ZONE_COLORS = {
-      airport: '#2563EB',
-      standard: '#059669',
-      special: '#7C3AED',
-      restricted: '#DC2626',
+      quartier: '#059669',
+      interquartier: '#0891B2',
+      ville: '#7C3AED',
+      interville: '#D97706',
+      aeroport: '#2563EB',
+      zone_restreinte: '#DC2626',
       inactive: '#64748B'
     };
 
     const ZONE_TYPE_LABELS = {
-      standard: { label: 'Standard', badge: 'badge' },
-      airport: { label: 'Aéroport', badge: 'badge-primary' },
-      special: { label: 'Spéciale', badge: 'badge-accent' },
-      restricted: { label: 'Restreinte', badge: 'badge-danger' }
+      quartier: { label: 'Quartier', badge: 'badge-success' },
+      interquartier: { label: 'Inter-Quartier', badge: 'badge' },
+      ville: { label: 'Ville', badge: 'badge-accent' },
+      interville: { label: 'Inter-Ville', badge: 'badge-warning' },
+      aeroport: { label: 'Aéroport', badge: 'badge-primary' },
+      zone_restreinte: { label: 'Zone Restreinte', badge: 'badge-danger' }
     };
 
     let zmap = null;
@@ -508,13 +528,20 @@
         document.getElementById('draw-mode-badge').textContent = `Édition : ${zone.code}`;
         document.getElementById('zone-name').value = zone.name || '';
         document.getElementById('zone-code').value = zone.code || '';
-        document.getElementById('zone-type').value = zone.type || 'standard';
+        document.getElementById('zone-type').value = zone.type || 'quartier';
+        document.getElementById('zone-intra-price').value = zone.intra_zone_price ?? 150;
+        document.getElementById('zone-per-km').value = zone.per_km_rate ?? 35;
+        document.getElementById('zone-surcharge').value = zone.surcharge_htg ?? 0;
         document.getElementById('zone-active').checked = zone.is_active !== false;
         draftVertices = parseBoundaryLatLngs(zone.boundary);
       } else {
         document.getElementById('zone-editor-title').textContent = 'Créer une Nouvelle Zone';
         document.getElementById('draw-mode-badge').textContent = 'Nouveau Tracé Polyligne';
         document.getElementById('form-zone').reset();
+        document.getElementById('zone-type').value = 'quartier';
+        document.getElementById('zone-intra-price').value = '150';
+        document.getElementById('zone-per-km').value = '35';
+        document.getElementById('zone-surcharge').value = '0';
         document.getElementById('zone-active').checked = true;
         draftVertices = [];
       }
@@ -590,13 +617,13 @@
       }
 
       tbody.innerHTML = zonesList.map(z => {
-        const t = ZONE_TYPE_LABELS[z.type] || ZONE_TYPE_LABELS.standard;
+        const t = ZONE_TYPE_LABELS[z.type] || ZONE_TYPE_LABELS.quartier;
         const ptsCount = parseBoundaryLatLngs(z.boundary).length;
         return `
           <tr>
             <td data-label="Nom de la Zone">
               <strong>${escapeHtml(z.name)}</strong>
-              <div style="font-size:0.72rem; color:var(--text-muted);">${ptsCount} sommets</div>
+              <div style="font-size:0.72rem; color:var(--text-muted);">${ptsCount} sommets • Interne : ${Math.round(z.intra_zone_price || 150)} HTG • ${Math.round(z.per_km_rate || 35)} HTG/km</div>
             </td>
             <td data-label="Code"><code>${escapeHtml(z.code)}</code></td>
             <td data-label="Type"><span class="badge ${t.badge}">${t.label}</span></td>
@@ -825,6 +852,9 @@
       const name = document.getElementById('zone-name').value.trim();
       const code = document.getElementById('zone-code').value.trim().toUpperCase();
       const type = document.getElementById('zone-type').value;
+      const intra_zone_price = Number(document.getElementById('zone-intra-price').value || 150);
+      const per_km_rate = Number(document.getElementById('zone-per-km').value || 35);
+      const surcharge_htg = Number(document.getElementById('zone-surcharge').value || 0);
       const is_active = document.getElementById('zone-active').checked;
       const boundary = toPostGisEwkt(draftVertices);
 
@@ -842,14 +872,14 @@
         if (editingZoneId) {
           const { error } = await window.db
             .from('zones')
-            .update({ name, code, type, boundary, is_active })
+            .update({ name, code, type, intra_zone_price, per_km_rate, surcharge_htg, boundary, is_active })
             .eq('id', editingZoneId);
           if (error) throw error;
           showToast('success', 'Zone Modifiée', `La zone « ${name} » a été mise à jour.`);
         } else {
           const { error } = await window.db
             .from('zones')
-            .insert({ name, code, type, boundary, is_active });
+            .insert({ name, code, type, intra_zone_price, per_km_rate, surcharge_htg, boundary, is_active });
           if (error) throw error;
           showToast('success', 'Zone Créée', `La zone « ${name} » a été enregistrée dans Supabase.`);
         }

@@ -107,20 +107,31 @@
           <label class="form-label" for="plan-desc">Description</label>
           <input type="text" id="plan-desc" class="form-input" placeholder="Ex : 20 courses incluses avec chauffeur vérifié">
         </div>
-        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px;">
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
           <div class="form-group">
-            <label class="form-label" for="plan-price">Prix (HTG) *</label>
-            <input type="number" id="plan-price" class="form-input" placeholder="10000" min="100" required>
+            <label class="form-label" for="plan-type-sel">Catégorie d'offre</label>
+            <select id="plan-type-sel" class="form-select">
+              <option value="included_rides">Abonnement (Courses incluses)</option>
+              <option value="bulk_pack">Pack en Gros / Offre Spéciale</option>
+              <option value="unlimited_zone">Abonnement Illimité VIP</option>
+            </select>
           </div>
           <div class="form-group">
             <label class="form-label" for="plan-duration">Durée</label>
             <select id="plan-duration" class="form-select">
               <option value="monthly">Mensuel</option>
               <option value="weekly">Hebdomadaire</option>
+              <option value="custom">Pack en Gros (Sans expiration courte)</option>
             </select>
           </div>
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
           <div class="form-group">
-            <label class="form-label" for="plan-rides">Courses</label>
+            <label class="form-label" for="plan-price">Prix (HTG) *</label>
+            <input type="number" id="plan-price" class="form-input" placeholder="10000" min="100" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="plan-rides">Nombre de courses</label>
             <input type="number" id="plan-rides" class="form-input" value="20" min="1" required>
           </div>
         </div>
@@ -299,10 +310,12 @@
     document.getElementById('form-create-plan')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const name = document.getElementById('plan-name').value.trim();
-      const description = document.getElementById('plan-desc').value.trim() || 'Forfait personnalisé avec chauffeur dédié.';
+      const description = document.getElementById('plan-desc').value.trim() || 'Forfait personnalisé KOURI +.';
       const price = parseFloat(document.getElementById('plan-price').value || '10000');
+      const selectedPlanType = document.getElementById('plan-type-sel')?.value || 'included_rides';
       const duration_type = document.getElementById('plan-duration').value;
       const rides_count = parseInt(document.getElementById('plan-rides').value || '20', 10);
+      const plan_type = selectedPlanType === 'bulk_pack' ? 'bulk_pack' : (rides_count >= 900 ? 'unlimited_zone' : selectedPlanType);
 
       if (window.db) {
         await window.db.from('subscription_plans').insert({
@@ -310,7 +323,7 @@
           description,
           duration_type,
           price,
-          plan_type: rides_count >= 900 ? 'unlimited_zone' : 'included_rides',
+          plan_type,
           rides_count,
           priority_dispatch: true,
           is_active: true
