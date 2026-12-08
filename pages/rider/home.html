@@ -613,9 +613,22 @@
             <div style="font-weight:700; font-size:0.9rem;" id="progress-arrival-time">En route</div>
           </div>
 
-          <div class="card" style="padding:14px; margin-bottom:16px;">
+          <div class="card" style="padding:14px; margin-bottom:12px;">
             <div style="font-weight:700; font-size:0.95rem; margin-bottom:4px;" data-i18n="destination_label">Destination :</div>
             <div style="color:var(--text-muted); font-size:0.875rem;" id="progress-dest-text">Place Saint-Pierre, Pétion-Ville</div>
+          </div>
+
+          <!-- Arrival / Dropoff Security Code (to validate completion at destination) -->
+          <div style="background:var(--surface-alt); border-radius:var(--radius-lg); padding:14px; text-align:center; border:1px solid rgba(252,93,0,0.35); margin-bottom:14px;">
+            <div style="font-size:0.74rem; font-weight:700; text-transform:uppercase; color:var(--accent); margin-bottom:4px;" data-i18n="dropoff_code_label">
+              Code d'arrivée (à donner à destination) :
+            </div>
+            <div style="font-size:2rem; font-weight:800; letter-spacing:4px; font-family:var(--font-heading); color:var(--ink);" id="rider-dropoff-code">
+              419 827
+            </div>
+            <div style="font-size:0.74rem; color:var(--text-muted); margin-top:4px;" data-i18n="dropoff_code_help">
+              Communiquez ce code au chauffeur uniquement une fois arrivé à destination pour valider la fin de la course.
+            </div>
           </div>
 
           <!-- SOS Button Full Width -->
@@ -1846,6 +1859,11 @@
         document.getElementById('progress-dest-text').textContent = updated.destination_address || '';
         const arrEl = document.getElementById('progress-arrival-time');
         if (arrEl) arrEl.textContent = isHt ? 'An wout' : 'En route';
+        const dCode = String(updated.dropoff_code || '').trim();
+        const dCodeEl = document.getElementById('rider-dropoff-code');
+        if (dCodeEl && dCode.length >= 4) {
+          dCodeEl.textContent = dCode.length === 6 ? `${dCode.slice(0, 3)} ${dCode.slice(3)}` : dCode;
+        }
         showStep('step-in-progress', 'half');
         showToast('info', isHt ? 'Kous la Kòmanse' : 'Course Démarrée', isHt ? 'Bon vwayaj!' : 'Bonne route !');
       } else if (updated.status === 'completed') {
@@ -1886,9 +1904,13 @@
       const fare = Number(priceEl?.getAttribute('data-money-htg')) || 350;
       const destAddress = document.getElementById('input-destination')?.value || 'Place Saint-Pierre, Pétion-Ville';
       const otpCode = String(Math.floor(100000 + Math.random() * 900000));
+      let dropoffCode = String(Math.floor(100000 + Math.random() * 900000));
+      if (dropoffCode === otpCode) dropoffCode = String((Number(otpCode) + 123456) % 900000 + 100000);
 
       const codeEl = document.getElementById('rider-trip-code');
       if (codeEl) codeEl.textContent = `${otpCode.slice(0, 3)} ${otpCode.slice(3)}`;
+      const dropCodeEl = document.getElementById('rider-dropoff-code');
+      if (dropCodeEl) dropCodeEl.textContent = `${dropoffCode.slice(0, 3)} ${dropoffCode.slice(3)}`;
 
       lastKnownStatus = 'requested';
       showStep('step-searching', 'half');
@@ -1998,9 +2020,13 @@
       const pickupAddress = (isDelivery ? document.getElementById('delivery-pickup')?.value : document.getElementById('input-pickup')?.value) || 'Ma Position (GPS)';
       const destAddress = (isDelivery ? document.getElementById('delivery-dest')?.value : document.getElementById('input-destination')?.value) || 'Place Saint-Pierre, Pétion-Ville';
       const otpCode = String(Math.floor(100000 + Math.random() * 900000));
+      let dropoffCode = String(Math.floor(100000 + Math.random() * 900000));
+      if (dropoffCode === otpCode) dropoffCode = String((Number(otpCode) + 123456) % 900000 + 100000);
 
       const codeEl = document.getElementById('rider-trip-code');
       if (codeEl) codeEl.textContent = `${otpCode.slice(0, 3)} ${otpCode.slice(3)}`;
+      const dropCodeEl = document.getElementById('rider-dropoff-code');
+      if (dropCodeEl) dropCodeEl.textContent = `${dropoffCode.slice(0, 3)} ${dropoffCode.slice(3)}`;
 
       if (!window.db) {
         showToast('error', 'Erreur', 'Connexion au serveur non disponible.');
@@ -2051,6 +2077,7 @@
           duration_min: Number(currentTripRoute?.durationMin || 12),
           trip_code: otpCode,
           otp_code: otpCode,
+          dropoff_code: dropoffCode,
           payment_method: paymentMethod === 'subscription' ? 'subscription' : 'wallet',
           payment_status: paymentStatus || 'paid',
           reference_id: paymentRef,

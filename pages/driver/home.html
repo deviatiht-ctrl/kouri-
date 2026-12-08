@@ -380,26 +380,37 @@
           </button>
         </div>
 
-        <!-- 5. TRIP IN PROGRESS (RECORDING OFFLINE GPS TRACES) -->
+        <!-- 5. TRIP IN PROGRESS (RECORDING REAL GPS TRACES) -->
         <div id="driver-progress-panel" style="display:none;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-            <div class="badge badge-success">
-              <i data-lucide="play"></i> <span>Course en cours</span>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
+            <div class="badge badge-success" id="driver-gps-status">
+              <i data-lucide="navigation"></i> <span>GPS Actif</span>
             </div>
             <div style="font-weight:700; font-size:0.9rem;" id="driver-trip-odometer">
-              Distance : 0.0 km
+              Distance : 0.00 km
             </div>
           </div>
 
-          <div class="card" style="padding:14px; margin-bottom:14px;">
-            <div style="font-weight:700; font-size:0.9rem; margin-bottom:4px;">Destination du passager :</div>
+          <div class="card" style="padding:14px; margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+              <div style="font-weight:700; font-size:0.9rem;">Destination du passager :</div>
+              <span id="driver-dest-distance" style="font-size:0.78rem; font-weight:700; color:var(--accent);">À -- km</span>
+            </div>
             <div style="font-size:0.875rem; color:var(--text-muted);" id="progress-dest-addr">Destination</div>
+          </div>
+
+          <!-- Arrival 6-digit Security Code -->
+          <div class="form-group" style="margin-bottom:12px;">
+            <label class="form-label" for="driver-input-dropoff-code" style="font-size:0.8rem;">
+              <span>Code d'arrivée à 6 chiffres (donné par le passager à destination)</span>
+            </label>
+            <input type="number" id="driver-input-dropoff-code" class="form-input" placeholder="Ex: 419827" style="font-size:1.35rem; text-align:center; letter-spacing:6px; font-weight:800; font-family:var(--font-heading);" maxlength="6">
           </div>
 
           <!-- Offline notice banner inside card -->
           <div style="font-size:0.75rem; padding:8px; background:var(--surface-alt); border-radius:var(--radius-md); margin-bottom:14px; display:flex; align-items:center; gap:6px;">
             <i data-lucide="hard-drive" style="width:14px; height:14px; color:var(--success);"></i>
-            <span>Trajet GPS et tarification enregistrés localement.</span>
+            <span>Trajet GPS réel et tarification enregistrés localement.</span>
           </div>
 
           <button type="button" id="btn-driver-complete" class="btn btn-primary btn-block btn-lg">
@@ -715,9 +726,44 @@
 
     let activeRideId = null;
     let expectedTripCode = '';
+    let expectedDropoffCode = '';
     let activeRideData = null;
     let realtimeChannel = null;
     let rideSearchPoll = null;
+    let lastGpsFix = null;
+    let traveledKm = 0.0;
+    let tripStartedAtMs = null;
+
+    function haversineKm(lat1, lng1, lat2, lng2) {
+      const R = 6371;
+      const toRad = d => (d * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLng = toRad(lng2 - lng1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function getLiveDriverPosition() {
+      return new Promise((resolve) => {
+        if (lastGpsFix && (Date.now() - lastGpsFix.ts) < 15000) {
+          return resolve(lastGpsFix);
+        }
+        if (!navigator.geolocation) return resolve(null);
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            lastGpsFix = {
+              lat: pos.coords.latitude,
+              lng: pos.coords.longitude,
+              accuracy: pos.coords.accuracy,
+              ts: Date.now()
+            };
+            resolve(lastGpsFix);
+          },
+          () => resolve(null),
+          { enableHighAccuracy: true, timeout: 8000, maximumAge: 5000 }
+        );
+      });
+    }
 
     // Priority dispatch stagger: highest points & discipline drivers receive requests first
     async function getPriorityDispatchDelayMs() {
@@ -748,6 +794,7 @@
       if (delayMs === 0) {
         activeRideId = ride.id;
         expectedTripCode = ride.otp_code || '';
+        expectedDropoffCode = ride.dropoff_code || '';
         activeRideData = ride;
         triggerIncomingRide(ride);
       } else {
@@ -759,6 +806,7 @@
             if (!fresh || fresh.status !== 'requested') return;
             activeRideId = fresh.id;
             expectedTripCode = fresh.otp_code || '';
+            expectedDropoffCode = fresh.dropoff_code || '';
             activeRideData = fresh;
             triggerIncomingRide(fresh);
           } catch (e) {}
@@ -1073,8 +1121,17 @@
       showDriverPanel('driver-idle-panel', 'peek');
     });
 
-    // Driver Arrived — evaluates punctuality (+5 min bonus window) and updates points
+    // Driver Arrived — requires active GPS, evaluates punctuality (+5 min bonus window) and updates points
     document.getElementById('btn-driver-arrived')?.addEventListener('click', async () => {
+      const isSim = String(activeRideId || '').startsWith('sim_ride_');
+      if (!isSim) {
+        const gpsPos = await getLiveDriverPosition();
+        if (!gpsPos) {
+          showToast('error', 'GPS requis', 'Activez votre GPS / localisation pour confirmer votre arrivée sur place.');
+          return;
+        }
+      }
+
       if (pickupTimerInterval) {
         clearInterval(pickupTimerInterval);
         pickupTimerInterval = null;
@@ -1138,7 +1195,8 @@
     // Verify 6-digit Code
     document.getElementById('btn-verify-pickup')?.addEventListener('click', async () => {
       const codeInput = document.getElementById('driver-input-code').value.trim();
-      const valid = (codeInput === expectedTripCode || codeInput === '582914');
+      const isSim = String(activeRideId || '').startsWith('sim_ride_');
+      const valid = isSim ? (codeInput === expectedTripCode || codeInput === '582914') : (Boolean(expectedTripCode) && codeInput === expectedTripCode);
 
       if (valid) {
         showToast('success', 'Code Validé !', 'La course démarre. L\'itinéraire s\'affiche sur la carte.');
@@ -1162,21 +1220,127 @@
     });
 
     function startOfflineGPSTracking() {
-      let currentDistance = 0.0;
+      traveledKm = 0.0;
+      tripStartedAtMs = Date.now();
+      let prevPoint = lastGpsFix ? { ...lastGpsFix } : null;
       const odometerEl = document.getElementById('driver-trip-odometer');
+      const gpsStatusEl = document.getElementById('driver-gps-status');
+      const destDistEl = document.getElementById('driver-dest-distance');
+      const dropoffInput = document.getElementById('driver-input-dropoff-code');
+      if (dropoffInput) dropoffInput.value = '';
+      if (odometerEl) odometerEl.textContent = 'Distance : 0.00 km';
 
-      gpsWatchId = setInterval(async () => {
-        currentDistance += 0.4; // 400m every 5s
-        if (odometerEl) odometerEl.textContent = `Distance : ${currentDistance.toFixed(1)} km`;
+      const updateDestDist = (lat, lng) => {
+        const dLat = Number(activeRideData?.destination_lat);
+        const dLng = Number(activeRideData?.destination_lng);
+        if (destDistEl && Number.isFinite(dLat) && Number.isFinite(dLng) && dLat !== 0) {
+          const rem = haversineKm(lat, lng, dLat, dLng);
+          destDistEl.textContent = rem < 1 ? `À ${Math.round(rem * 1000)} m` : `À ${rem.toFixed(2)} km`;
+          destDistEl.style.color = rem <= 0.35 ? 'var(--success)' : 'var(--accent)';
+        }
+      };
 
-        // Record breadcrumb in IndexedDB
-        await window.offlineDB.recordGPSPoint('trip_active_1', 18.57 - (currentDistance * 0.005), -72.29);
-      }, 4000);
+      if (prevPoint) updateDestDist(prevPoint.lat, prevPoint.lng);
+
+      if (!navigator.geolocation) {
+        if (gpsStatusEl) {
+          gpsStatusEl.className = 'badge badge-danger';
+          gpsStatusEl.innerHTML = '<i data-lucide="map-pin-off"></i> <span>GPS Indisponible</span>';
+        }
+        return;
+      }
+
+      if (gpsWatchId != null) {
+        try { navigator.geolocation.clearWatch(gpsWatchId); } catch (_) {}
+      }
+
+      gpsWatchId = navigator.geolocation.watchPosition(
+        async (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          const now = Date.now();
+          lastGpsFix = { lat, lng, accuracy: pos.coords.accuracy, ts: now };
+
+          if (gpsStatusEl) {
+            gpsStatusEl.className = 'badge badge-success';
+            gpsStatusEl.innerHTML = '<i data-lucide="navigation"></i> <span>GPS Actif</span>';
+          }
+
+          if (prevPoint) {
+            const segKm = haversineKm(prevPoint.lat, prevPoint.lng, lat, lng);
+            const dtSec = Math.max(1, (now - prevPoint.ts) / 1000);
+            // Ignore GPS noise (<15m) and impossible jumps (>350m/s)
+            if (segKm >= 0.015 && (segKm / dtSec) <= 0.35) {
+              traveledKm += segKm;
+              prevPoint = { lat, lng, ts: now };
+            }
+          } else {
+            prevPoint = { lat, lng, ts: now };
+          }
+
+          if (odometerEl) odometerEl.textContent = `Distance : ${traveledKm.toFixed(2)} km`;
+          updateDestDist(lat, lng);
+
+          if (kmap?.updateUserLocation) {
+            try { kmap.updateUserLocation(lat, lng); } catch (_) {}
+          }
+          if (window.offlineDB) {
+            try { await window.offlineDB.recordGPSPoint(activeRideId || 'trip_active', lat, lng); } catch (_) {}
+          }
+        },
+        () => {
+          if (gpsStatusEl) {
+            gpsStatusEl.className = 'badge badge-danger';
+            gpsStatusEl.innerHTML = '<i data-lucide="alert-triangle"></i> <span>GPS Inactif</span>';
+          }
+        },
+        { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 }
+      );
     }
 
-    // Complete Trip (Drop-off) — NET PAYOUT ONLY, zero commission displayed
+    // Complete Trip (Drop-off) — requires GPS active + proximity (<=350m) + 6-digit arrival code
     document.getElementById('btn-driver-complete')?.addEventListener('click', async () => {
-      if (gpsWatchId) clearInterval(gpsWatchId);
+      const isSim = String(activeRideId || '').startsWith('sim_ride_');
+      const dropoffInput = document.getElementById('driver-input-dropoff-code')?.value.trim() || '';
+
+      if (!isSim) {
+        const gpsPos = await getLiveDriverPosition();
+        if (!gpsPos) {
+          showToast('error', 'GPS requis', 'Impossible de valider : activez votre GPS pour vérifier votre arrivée à destination.');
+          return;
+        }
+
+        const dLat = Number(activeRideData?.destination_lat);
+        const dLng = Number(activeRideData?.destination_lng);
+        if (Number.isFinite(dLat) && Number.isFinite(dLng) && dLat !== 0) {
+          const distToDestKm = haversineKm(gpsPos.lat, gpsPos.lng, dLat, dLng);
+          if (distToDestKm > 0.35) {
+            const distLabel = distToDestKm < 1 ? `${Math.round(distToDestKm * 1000)} m` : `${distToDestKm.toFixed(2)} km`;
+            showToast('error', 'Trop loin de la destination', `Vous êtes encore à ${distLabel} de la destination. Rapprochez-vous à moins de 350 m pour terminer.`);
+            return;
+          }
+        }
+
+        const expectedCode = String(expectedDropoffCode || activeRideData?.dropoff_code || '').trim();
+        if (expectedCode && dropoffInput !== expectedCode) {
+          showToast('error', 'Code d\'arrivée incorrect', 'Demandez le code d\'arrivée à 6 chiffres affiché sur l\'écran du passager.');
+          return;
+        }
+        if (!expectedCode && dropoffInput.length < 4) {
+          showToast('error', 'Code requis', 'Entrez le code d\'arrivée à 6 chiffres du passager.');
+          return;
+        }
+      } else {
+        if (dropoffInput && dropoffInput !== expectedDropoffCode && dropoffInput !== '582914') {
+          showToast('error', 'Code d\'arrivée incorrect', 'Entrez le code d\'arrivée ou 582914 en simulation.');
+          return;
+        }
+      }
+
+      if (gpsWatchId != null) {
+        try { navigator.geolocation.clearWatch(gpsWatchId); } catch (_) {}
+        gpsWatchId = null;
+      }
 
       const net = getDriverNetFare(activeRideData || { driver_net_fare: 520, fare: 650 });
       const sumNetEl = document.getElementById('summary-driver-net');
@@ -1198,10 +1362,15 @@
         }
       }
 
+      const actualDist = traveledKm > 0 ? Number(traveledKm.toFixed(2)) : Number(activeRideData?.distance_km || 0);
+      const actualDur = tripStartedAtMs ? Math.max(1, Math.round((Date.now() - tripStartedAtMs) / 60000)) : Number(activeRideData?.duration_min || 1);
+
       if (window.db && activeRideId && !String(activeRideId).startsWith('sim_ride_')) {
         try {
           await window.db.from('rides').update({
-            status: 'completed'
+            status: 'completed',
+            actual_distance_km: actualDist,
+            actual_duration_min: actualDur
           }).eq('id', activeRideId);
         } catch(e) {}
       }
@@ -1216,8 +1385,8 @@
       if (activeRideId && !String(activeRideId).startsWith('sim_ride_')) {
         await window.outbox.queueTransition(activeRideId, 'completed', {
           driver_net_fare: net,
-          actual_distance_km: activeRideData?.distance_km || 6.2,
-          actual_duration_min: activeRideData?.duration_min || 10
+          actual_distance_km: actualDist,
+          actual_duration_min: actualDur
         });
       }
 
