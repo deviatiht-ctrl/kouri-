@@ -28,10 +28,10 @@
   right: 0;
   bottom: 0;
   z-index: var(--z-sheet);
-  background: linear-gradient(180deg, #4A1B00 0%, #1C0A00 16%, #080402 32%, #000000 55%);
+  background: linear-gradient(180deg, #FC5D00 0%, #C44700 8%, #541F00 20%, #160800 34%, #000000 52%, #000000 100%);
   border-radius: 28px 28px 0 0;
-  box-shadow: 0 -12px 36px rgba(0, 0, 0, 0.85), 0 -4px 24px rgba(252, 93, 0, 0.2);
-  border-top: 1.5px solid rgba(252, 93, 0, 0.45);
+  box-shadow: 0 -12px 36px rgba(0, 0, 0, 0.85), 0 -4px 24px rgba(252, 93, 0, 0.28);
+  border-top: 1.5px solid rgba(255, 148, 77, 0.55);
   display: flex;
   flex-direction: column;
   transition: height 0.32s cubic-bezier(0.22, 1, 0.36, 1);
