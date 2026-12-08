@@ -149,10 +149,11 @@
                 <th>Tarif / min (HTG)</th>
                 <th>Minimum (HTG)</th>
                 <th>Supplément (HTG)</th>
+                <th>/ Zone traversée</th>
               </tr>
             </thead>
             <tbody id="zone-rules-tbody">
-              <tr><td colspan="7" style="text-align:center; padding:24px; color:var(--text-muted);">Chargement...</td></tr>
+              <tr><td colspan="8" style="text-align:center; padding:24px; color:var(--text-muted);">Chargement...</td></tr>
             </tbody>
           </table>
         </div>
@@ -368,6 +369,7 @@
           <td data-label="/ min"><input type="number" class="form-input form-input-sm zr-min" data-idx="${idx}" value="${r.per_min_rate}" style="width:75px;"></td>
           <td data-label="Min"><input type="number" class="form-input form-input-sm zr-minfare" data-idx="${idx}" value="${r.min_fare}" style="width:85px;"></td>
           <td data-label="Supplément"><input type="number" class="form-input form-input-sm zr-sur" data-idx="${idx}" value="${r.surcharge_htg}" style="width:85px;"></td>
+          <td data-label="/ Zone"><input type="number" class="form-input form-input-sm zr-crossed" data-idx="${idx}" value="${r.per_crossed_zone_htg ?? 50}" style="width:85px;"></td>
         </tr>
       `).join('');
     }
@@ -385,12 +387,19 @@
       if (window.lucide) window.lucide.createIcons();
     }
 
+    function numVal(selector, fallback) {
+      const el = document.querySelector(selector);
+      if (!el || el.value === '') return fallback;
+      const n = Number(el.value);
+      return Number.isFinite(n) ? n : fallback;
+    }
+
     document.getElementById('btn-save-surge')?.addEventListener('click', async () => {
       try {
         for (let i = 0; i < surgeRulesState.length; i++) {
           const r = surgeRulesState[i];
           const is_active = document.querySelector(`.surge-toggle[data-idx="${i}"]`)?.checked ?? r.is_active;
-          const multiplier = Number(document.querySelector(`.surge-mult[data-idx="${i}"]`)?.value || r.multiplier);
+          const multiplier = numVal(`.surge-mult[data-idx="${i}"]`, r.multiplier);
           const mode = document.querySelector(`.surge-mode[data-idx="${i}"]`)?.value || r.mode;
           const update = {
             is_active,
@@ -405,7 +414,8 @@
           if (startEl) update.start_hour = Number(startEl.value);
           if (endEl) update.end_hour = Number(endEl.value);
           if (thrEl) update.demand_threshold = Number(thrEl.value);
-          await window.db.from('kouriplus_surge_config').update(update).eq('rule_key', r.rule_key);
+          const { error } = await window.db.from('kouriplus_surge_config').update(update).eq('rule_key', r.rule_key);
+          if (error) throw error;
         }
         showToast('success', 'Variations appliquées', 'Les règles d\'affluence (Pluie, Nuit, Demande) sont enregistrées.');
         await loadPricingDashboard();
@@ -419,18 +429,19 @@
         for (let i = 0; i < categoriesState.length; i++) {
           const c = categoriesState[i];
           const is_active = document.querySelector(`.cat-active-chk[data-idx="${i}"]`)?.checked ?? c.is_active;
-          const base_fare = Number(document.querySelector(`.cat-base[data-idx="${i}"]`)?.value || c.base_fare);
-          const per_km_rate = Number(document.querySelector(`.cat-km[data-idx="${i}"]`)?.value || c.per_km_rate);
-          const min_fare = Number(document.querySelector(`.cat-min[data-idx="${i}"]`)?.value || c.min_fare);
-          const commission_rate = Number(document.querySelector(`.cat-comm[data-idx="${i}"]`)?.value || 20) / 100;
+          const base_fare = numVal(`.cat-base[data-idx="${i}"]`, c.base_fare);
+          const per_km_rate = numVal(`.cat-km[data-idx="${i}"]`, c.per_km_rate);
+          const min_fare = numVal(`.cat-min[data-idx="${i}"]`, c.min_fare);
+          const commission_rate = numVal(`.cat-comm[data-idx="${i}"]`, 20) / 100;
 
-          await window.db.from('vehicle_categories').update({
+          const { error } = await window.db.from('vehicle_categories').update({
             is_active,
             base_fare,
             per_km_rate,
             min_fare,
             commission_rate
           }).eq('id', c.id);
+          if (error) throw error;
         }
         showToast('success', 'Modes mis à jour', 'Disponibilité et commissions enregistrées avec succès.');
         await loadPricingDashboard();
@@ -443,17 +454,35 @@
       try {
         for (let i = 0; i < zoneRulesState.length; i++) {
           const r = zoneRulesState[i];
-          await window.db.from('kouriplus_zone_type_rules').update({
-            flat_intra_price: Number(document.querySelector(`.zr-intra[data-idx="${i}"]`)?.value || 0),
-            base_fare: Number(document.querySelector(`.zr-base[data-idx="${i}"]`)?.value || 0),
-            per_km_rate: Number(document.querySelector(`.zr-km[data-idx="${i}"]`)?.value || 35),
-            per_min_rate: Number(document.querySelector(`.zr-min[data-idx="${i}"]`)?.value || 5),
-            min_fare: Number(document.querySelector(`.zr-minfare[data-idx="${i}"]`)?.value || 150),
-            surcharge_htg: Number(document.querySelector(`.zr-sur[data-idx="${i}"]`)?.value || 0),
+          const flat_intra_price = numVal(`.zr-intra[data-idx="${i}"]`, 0);
+          const base_fare = numVal(`.zr-base[data-idx="${i}"]`, 0);
+          const per_km_rate = numVal(`.zr-km[data-idx="${i}"]`, 35);
+          const per_min_rate = numVal(`.zr-min[data-idx="${i}"]`, 5);
+          const min_fare = numVal(`.zr-minfare[data-idx="${i}"]`, 150);
+          const surcharge_htg = numVal(`.zr-sur[data-idx="${i}"]`, 0);
+          const per_crossed_zone_htg = numVal(`.zr-crossed[data-idx="${i}"]`, 50);
+
+          const { error: ruleErr } = await window.db.from('kouriplus_zone_type_rules').update({
+            flat_intra_price,
+            base_fare,
+            per_km_rate,
+            per_min_rate,
+            min_fare,
+            surcharge_htg,
+            per_crossed_zone_htg,
             updated_at: new Date().toISOString()
           }).eq('zone_type', r.zone_type);
+          if (ruleErr) throw ruleErr;
+
+          // Sync matching zones of this type so zone polygons reflect the new tariff immediately
+          const { error: zoneSyncErr } = await window.db.from('zones').update({
+            intra_zone_price: flat_intra_price,
+            per_km_rate,
+            surcharge_htg
+          }).eq('type', r.zone_type);
+          if (zoneSyncErr) throw zoneSyncErr;
         }
-        showToast('success', 'Barème zones enregistré', 'Les tarifs par type de zone et par kilomètre ont été mis à jour.');
+        showToast('success', 'Barème zones enregistré', 'Les tarifs par type de zone et toutes les zones associées ont été mis à jour.');
         await loadPricingDashboard();
       } catch (err) {
         showToast('error', 'Erreur', err.message);

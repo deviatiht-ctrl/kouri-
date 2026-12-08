@@ -8,6 +8,7 @@
 class KouriPricingEngine {
   constructor() {
     this.loaded = false;
+    this.lastLoadedAt = 0;
     this.categories = [];
     this.zones = [];
     this.zonePrices = [];
@@ -45,7 +46,8 @@ class KouriPricingEngine {
   }
 
   async loadConfig({ force = false } = {}) {
-    if (this.loaded && !force) return this;
+    const isStale = (Date.now() - this.lastLoadedAt) > 15000;
+    if (this.loaded && !force && !isStale) return this;
     if (!window.db) return this;
 
     try {
@@ -80,6 +82,7 @@ class KouriPricingEngine {
       const onlineDrvs = Math.max(1, drvRes.count || 0);
       this.demandRatio = activeReqs / onlineDrvs;
       this.loaded = true;
+      this.lastLoadedAt = Date.now();
     } catch (err) {
       console.warn('[KOURI PricingEngine] Load fallback notice:', err.message);
     }
@@ -283,14 +286,14 @@ class KouriPricingEngine {
         ruleLabel = `Tarif fixe (${this.formatZoneLabel(pickupZone)} → ${this.formatZoneLabel(destZone)})`;
       } else {
         const typeRule = this.zoneTypeRules[tripScope] || {};
-        const perKm = Math.max(Number(pickupZone.per_km_rate || 0), Number(destZone.per_km_rate || 0), Number(typeRule.per_km_rate || cat.per_km_rate || 35));
+        const perKm = Number(typeRule.per_km_rate ?? pickupZone.per_km_rate ?? destZone.per_km_rate ?? cat.per_km_rate ?? 35);
         const baseFare = Number(typeRule.base_fare ?? cat.base_fare ?? 100);
         const perMin = Number(typeRule.per_min_rate ?? cat.per_minute_rate ?? 5);
-        const surcharge = Math.max(Number(pickupZone.surcharge_htg || 0), Number(destZone.surcharge_htg || 0), Number(typeRule.surcharge_htg || 0));
+        const surcharge = Number(typeRule.surcharge_htg ?? Math.max(Number(pickupZone.surcharge_htg ?? 0), Number(destZone.surcharge_htg ?? 0)));
         const perCrossedFee = Number(typeRule.per_crossed_zone_htg ?? 50);
         crossedZonesFee = crossed.zonesCrossedCount > 1 ? (crossed.zonesCrossedCount - 1) * perCrossedFee : 0;
         const minFare = Number(typeRule.min_fare ?? cat.min_fare ?? 150);
-        const catMult = categoryId === 'moto' ? 1 : Math.max(1.2, Number(cat.per_km_rate || 65) / 35);
+        const catMult = categoryId === 'moto' ? 1 : Math.max(1.2, Number(cat.per_km_rate ?? 65) / 35);
 
         baseSubtotal = Math.max(minFare, Math.round((baseFare + (km * perKm) + (mins * perMin) + surcharge + crossedZonesFee) * catMult));
         ruleCode = `cross_${tripScope}`;
@@ -309,14 +312,14 @@ class KouriPricingEngine {
       else tripScope = 'quartier';
 
       const typeRule = this.zoneTypeRules[tripScope] || {};
-      const perKm = Number(zOne?.per_km_rate || typeRule.per_km_rate || cat.per_km_rate || 35);
+      const perKm = Number(typeRule.per_km_rate ?? zOne?.per_km_rate ?? cat.per_km_rate ?? 35);
       const baseFare = Number(typeRule.base_fare ?? cat.base_fare ?? 100);
       const perMin = Number(typeRule.per_min_rate ?? cat.per_minute_rate ?? 5);
-      const surcharge = Number(zOne?.surcharge_htg || typeRule.surcharge_htg || 0);
+      const surcharge = Number(typeRule.surcharge_htg ?? zOne?.surcharge_htg ?? 0);
       const perCrossedFee = Number(typeRule.per_crossed_zone_htg ?? 50);
       crossedZonesFee = crossed.zonesCrossedCount > 1 ? (crossed.zonesCrossedCount - 1) * perCrossedFee : 0;
       const minFare = Number(typeRule.min_fare ?? cat.min_fare ?? 150);
-      const catMult = categoryId === 'moto' ? 1 : Math.max(1.2, Number(cat.per_km_rate || 65) / 35);
+      const catMult = categoryId === 'moto' ? 1 : Math.max(1.2, Number(cat.per_km_rate ?? 65) / 35);
 
       baseSubtotal = Math.max(minFare, Math.round((baseFare + (km * perKm) + (mins * perMin) + surcharge + crossedZonesFee) * catMult));
       ruleCode = `geo_${tripScope}`;

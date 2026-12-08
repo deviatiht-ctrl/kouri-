@@ -1060,7 +1060,7 @@
 
     async function updateCategoryPrices(distanceKm, durationMin = 12) {
       if (window.kouriPricingEngine) {
-        await window.kouriPricingEngine.loadConfig();
+        await window.kouriPricingEngine.loadConfig({ force: true });
       }
       const includeInsurance = Boolean(document.getElementById('chk-ride-insurance')?.checked);
       const cats = window.kouriPricingEngine?.categories?.length
