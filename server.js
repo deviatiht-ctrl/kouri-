@@ -274,7 +274,7 @@ const server = http.createServer(async (req, res) => {
       headers['Pragma'] = 'no-cache';
       headers['Expires'] = '0';
     } else if (ext === '.css' || ext === '.js') {
-      headers['Cache-Control'] = 'public, max-age=60'; // Short cache for dev/live reload
+      headers['Cache-Control'] = 'no-cache, must-revalidate';
     } else {
       headers['Cache-Control'] = 'public, max-age=86400';
     }

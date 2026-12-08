@@ -9,7 +9,7 @@
  * ======================================================================
  */
 
-const CACHE_VERSION = 'kouri-v4.0';
+const CACHE_VERSION = 'kouri-v4.2';
 const CACHE_NAME_SHELL = 'kouri-shell-' + CACHE_VERSION;
 const CACHE_NAME_TILES = 'kouri-map-tiles-v1';
 const MAX_TILE_CACHE_ITEMS = 800;

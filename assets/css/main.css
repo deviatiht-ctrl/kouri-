@@ -12,6 +12,9 @@
 
 html {
   font-size: 16px;
+  color-scheme: dark;
+  scrollbar-color: rgba(252, 93, 0, 0.45) #000000;
+  scrollbar-width: thin;
   background-color: var(--page-bg);
   color: var(--text-main);
   font-family: var(--font-body);
@@ -649,6 +652,22 @@ section {
   .site-footer {
     padding-bottom: 92px;
   }
+}
+
+/* Dark Mode Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #000000;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(252, 93, 0, 0.4);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(252, 93, 0, 0.7);
 }
 
 /* Reduced Motion */
