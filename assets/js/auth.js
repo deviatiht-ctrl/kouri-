@@ -47,7 +47,7 @@ const DEMO_USERS = {
   }
 };
 
-const STAFF_ROLES = ['admin', 'comptable', 'manager', 'gestionnaire_afflux', 'controleur'];
+const STAFF_ROLES = ['admin', 'comptable', 'manager', 'gestionnaire_afflux', 'controleur', 'responsable_plaintes'];
 
 class AuthService {
   constructor() {
@@ -853,6 +853,8 @@ class AuthService {
   redirectByRole(role) {
     if (role === 'comptable') {
       window.location.href = '/pages/admin/accounting.html';
+    } else if (role === 'responsable_plaintes') {
+      window.location.href = '/pages/admin/support.html';
     } else if (role === 'gestionnaire_afflux') {
       window.location.href = '/pages/admin/pricing.html';
     } else if (role === 'controleur') {

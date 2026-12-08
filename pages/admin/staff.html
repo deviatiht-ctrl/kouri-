@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
-  <meta name="theme-color" content="#0B0F1A">
+  <meta name="theme-color" content="#000000">
   <link rel="manifest" href="/manifest.json">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -60,6 +60,10 @@
             <span class="badge badge-warning" style="margin-bottom:6px;">Contrôleur</span>
             <div style="font-size:0.8rem; color:var(--text-muted);">Validation dossiers chauffeurs, contrôle qualité, suivi des courses, sinistres assurance et tickets SOS.</div>
           </div>
+          <div class="card" style="padding:14px;">
+            <span class="badge badge-primary" style="margin-bottom:6px;">Responsable Plaintes & Appels</span>
+            <div style="font-size:0.8rem; color:var(--text-muted);">Plaintes clients, appels & assistance, avis/commentaires, rapports et transmission de dossiers (données privées & finances masquées).</div>
+          </div>
         </div>
 
         <!-- Staff Table -->
@@ -90,7 +94,7 @@
 
   <!-- Add / Edit Staff Modal -->
   <div id="modal-staff" style="display:none; position:fixed; inset:0; z-index:2000; background:rgba(11,15,26,0.52); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:16px;">
-    <div style="width:100%; max-width:500px; background:#FFFFFF; border-radius:var(--radius-xl); border:1px solid var(--border); padding:24px; max-height:92dvh; overflow-y:auto; box-shadow:var(--shadow-lg);">
+    <div style="width:100%; max-width:500px; background:var(--surface); border-radius:var(--radius-xl); border:1px solid var(--border); padding:24px; max-height:92dvh; overflow-y:auto; box-shadow:var(--shadow-lg);">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; padding-bottom:12px; border-bottom:1px solid var(--border);">
         <h3 id="staff-modal-title" style="margin:0; font-size:1.15rem;">Nouvel Employé KOURI +</h3>
         <button type="button" class="btn btn-ghost btn-sm" id="btn-close-staff-modal"><i data-lucide="x"></i></button>
@@ -118,6 +122,7 @@
           <select id="staff-role" class="form-select" required>
             <option value="comptable">Comptable (Interface Comptabilité exclusive)</option>
             <option value="manager">Manager (Tout consulter en lecture seule)</option>
+            <option value="responsable_plaintes">Responsable Plaintes & Appels (Support, Avis & Dossiers)</option>
             <option value="gestionnaire_afflux">Gestionnaire d'Afflux (Tarifs, Zones & Variations)</option>
             <option value="controleur">Contrôleur (Chauffeurs, Courses, SOS & Assurance)</option>
             <option value="admin">Super Admin (Accès total)</option>
@@ -158,6 +163,7 @@
       admin: { label: 'Super Admin', badge: 'badge-danger', scope: 'Accès total plateforme' },
       comptable: { label: 'Comptable', badge: 'badge-success', scope: 'Comptabilité & Virements (Exclusif)' },
       manager: { label: 'Manager', badge: 'badge-primary', scope: 'Lecture seule globale' },
+      responsable_plaintes: { label: 'Responsable Plaintes & Appels', badge: 'badge-primary', scope: 'Plaintes, Appels, Avis & Transmission (Sans données privées)' },
       gestionnaire_afflux: { label: "Gestionnaire d'Afflux", badge: 'badge-accent', scope: 'Tarifs, Zones & Majoration' },
       controleur: { label: 'Contrôleur', badge: 'badge-warning', scope: 'Chauffeurs, Courses & Contrôle' }
     };

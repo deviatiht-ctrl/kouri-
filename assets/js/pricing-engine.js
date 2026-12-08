@@ -195,9 +195,50 @@ class KouriPricingEngine {
     };
   }
 
+  formatZoneLabel(z) {
+    if (!z) return 'Hors Zone Définie';
+    return z.zone_number ? `Zone #${z.zone_number} — ${z.name}` : z.name;
+  }
+
+  detectCrossedZones(pickupCoord, destCoord, routeCoords = null) {
+    const samplePts = [];
+    if (Array.isArray(routeCoords) && routeCoords.length >= 2) {
+      const step = Math.max(1, Math.floor(routeCoords.length / 14));
+      for (let i = 0; i < routeCoords.length; i += step) {
+        samplePts.push(routeCoords[i]);
+      }
+      samplePts.push(routeCoords[routeCoords.length - 1]);
+    } else if (Array.isArray(pickupCoord) && Array.isArray(destCoord)) {
+      const steps = 14;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        samplePts.push([
+          Number(pickupCoord[0]) + (Number(destCoord[0]) - Number(pickupCoord[0])) * t,
+          Number(pickupCoord[1]) + (Number(destCoord[1]) - Number(pickupCoord[1])) * t
+        ]);
+      }
+    }
+
+    const seenIds = new Set();
+    const zonesCrossed = [];
+    for (const pt of samplePts) {
+      const z = this.detectZone(pt);
+      if (z && !seenIds.has(z.id)) {
+        seenIds.add(z.id);
+        zonesCrossed.push(z);
+      }
+    }
+    return {
+      zonesCrossed,
+      zonesCrossedCount: zonesCrossed.length || 1,
+      crossedLabels: zonesCrossed.map(z => this.formatZoneLabel(z)).join(' → ')
+    };
+  }
+
   calculateTripFare({
     pickupCoord = null,
     destCoord = null,
+    routeCoords = null,
     distanceKm = 3.5,
     durationMin = 12,
     categoryId = 'moto',
@@ -206,6 +247,7 @@ class KouriPricingEngine {
     const cat = this.getCategory(categoryId);
     const pickupZone = pickupCoord ? this.detectZone(pickupCoord) : null;
     const destZone = destCoord ? this.detectZone(destCoord) : null;
+    const crossed = this.detectCrossedZones(pickupCoord, destCoord, routeCoords);
     const km = Math.max(0.3, Number(distanceKm || 0));
     const mins = Math.max(1, Number(durationMin || 0));
 
@@ -213,14 +255,15 @@ class KouriPricingEngine {
     let ruleCode = 'km_standard';
     let ruleLabel = 'Tarif kilométrique';
     let baseSubtotal = 0;
+    let crossedZonesFee = 0;
 
     // 1. Same Zone -> Fixed Intra-Zone Price
-    if (pickupZone && destZone && pickupZone.id === destZone.id && Number(pickupZone.intra_zone_price) > 0) {
+    if (pickupZone && destZone && pickupZone.id === destZone.id && Number(pickupZone.intra_zone_price) > 0 && crossed.zonesCrossedCount <= 1) {
       tripScope = pickupZone.type;
       const ratioMult = categoryId === 'moto' ? 1 : (Number(cat.per_km_rate || 35) / 35);
       baseSubtotal = Math.round(Number(pickupZone.intra_zone_price) * ratioMult);
       ruleCode = `intra_${pickupZone.type}`;
-      ruleLabel = `Trajet interne (${this.getZoneTypeLabel(pickupZone.type)} : ${pickupZone.name}) — Tarif fixe`;
+      ruleLabel = `Trajet interne (${this.formatZoneLabel(pickupZone)}) — Tarif fixe`;
     } else if (pickupZone && destZone) {
       // 2. Check explicit Zone-to-Zone fixed matrix
       const matrixMatch = this.zonePrices.find(zp =>
@@ -237,19 +280,23 @@ class KouriPricingEngine {
       if (matrixMatch && Number(matrixMatch.fixed_price) > 0) {
         baseSubtotal = Number(matrixMatch.fixed_price);
         ruleCode = 'zone_matrix';
-        ruleLabel = `Tarif fixe zone-à-zone (${pickupZone.name} → ${destZone.name})`;
+        ruleLabel = `Tarif fixe (${this.formatZoneLabel(pickupZone)} → ${this.formatZoneLabel(destZone)})`;
       } else {
         const typeRule = this.zoneTypeRules[tripScope] || {};
         const perKm = Math.max(Number(pickupZone.per_km_rate || 0), Number(destZone.per_km_rate || 0), Number(typeRule.per_km_rate || cat.per_km_rate || 35));
         const baseFare = Number(typeRule.base_fare ?? cat.base_fare ?? 100);
         const perMin = Number(typeRule.per_min_rate ?? cat.per_minute_rate ?? 5);
         const surcharge = Math.max(Number(pickupZone.surcharge_htg || 0), Number(destZone.surcharge_htg || 0), Number(typeRule.surcharge_htg || 0));
+        const perCrossedFee = Number(typeRule.per_crossed_zone_htg ?? 50);
+        crossedZonesFee = crossed.zonesCrossedCount > 1 ? (crossed.zonesCrossedCount - 1) * perCrossedFee : 0;
         const minFare = Number(typeRule.min_fare ?? cat.min_fare ?? 150);
         const catMult = categoryId === 'moto' ? 1 : Math.max(1.2, Number(cat.per_km_rate || 65) / 35);
 
-        baseSubtotal = Math.max(minFare, Math.round((baseFare + (km * perKm) + (mins * perMin) + surcharge) * catMult));
+        baseSubtotal = Math.max(minFare, Math.round((baseFare + (km * perKm) + (mins * perMin) + surcharge + crossedZonesFee) * catMult));
         ruleCode = `cross_${tripScope}`;
-        ruleLabel = `Tarif ${this.getZoneTypeLabel(tripScope)} + distance (${km.toFixed(1)} km)`;
+        ruleLabel = crossed.zonesCrossedCount > 1
+          ? `${crossed.zonesCrossedCount} zones traversées (+${crossedZonesFee} HTG) • ${km.toFixed(1)} km`
+          : `Tarif ${this.getZoneTypeLabel(tripScope)} + distance (${km.toFixed(1)} km)`;
       }
     } else {
       // 3. One or both points outside drawn polygons -> classify by scope & km
@@ -266,19 +313,36 @@ class KouriPricingEngine {
       const baseFare = Number(typeRule.base_fare ?? cat.base_fare ?? 100);
       const perMin = Number(typeRule.per_min_rate ?? cat.per_minute_rate ?? 5);
       const surcharge = Number(zOne?.surcharge_htg || typeRule.surcharge_htg || 0);
+      const perCrossedFee = Number(typeRule.per_crossed_zone_htg ?? 50);
+      crossedZonesFee = crossed.zonesCrossedCount > 1 ? (crossed.zonesCrossedCount - 1) * perCrossedFee : 0;
       const minFare = Number(typeRule.min_fare ?? cat.min_fare ?? 150);
       const catMult = categoryId === 'moto' ? 1 : Math.max(1.2, Number(cat.per_km_rate || 65) / 35);
 
-      baseSubtotal = Math.max(minFare, Math.round((baseFare + (km * perKm) + (mins * perMin) + surcharge) * catMult));
+      baseSubtotal = Math.max(minFare, Math.round((baseFare + (km * perKm) + (mins * perMin) + surcharge + crossedZonesFee) * catMult));
       ruleCode = `geo_${tripScope}`;
       ruleLabel = zOne
-        ? `Sortie/Entrée ${zOne.name} (${this.getZoneTypeLabel(tripScope)} • ${km.toFixed(1)} km)`
+        ? `Sortie/Entrée ${this.formatZoneLabel(zOne)} (${this.getZoneTypeLabel(tripScope)} • ${km.toFixed(1)} km)`
         : `Trajet ${this.getZoneTypeLabel(tripScope)} (${km.toFixed(1)} km)`;
     }
 
-    // 4. Dynamic Surge (Pluie, Nuit, Forte Demande, Manuel)
+    // 4. Dynamic Surge (Pluie, Nuit, Forte Demande globale + Forte Demande par zone)
     const surge = this.computeActiveSurge();
-    const grossFare = Math.round((baseSubtotal * surge.multiplier) / 10) * 10 || baseSubtotal;
+    const touchedZones = [...crossed.zonesCrossed];
+    if (pickupZone && !touchedZones.some(z => z.id === pickupZone.id)) touchedZones.push(pickupZone);
+    if (destZone && !touchedZones.some(z => z.id === destZone.id)) touchedZones.push(destZone);
+
+    const highDemandZones = touchedZones.filter(z => z.high_demand && Number(z.demand_multiplier || 1) > 1);
+    let zoneDemandMult = 1.0;
+    if (highDemandZones.length > 0) {
+      highDemandZones.forEach(hz => {
+        const m = Number(hz.demand_multiplier || 1.25);
+        if (m > zoneDemandMult) zoneDemandMult = m;
+        const pct = Math.round((m - 1) * 100);
+        surge.reasons.push(`Forte demande ${this.formatZoneLabel(hz)} (+${pct}%)`);
+      });
+    }
+    const finalSurgeMult = Math.min(2.5, Math.round((surge.multiplier * zoneDemandMult) * 100) / 100);
+    const grossFare = Math.round((baseSubtotal * finalSurgeMult) / 10) * 10 || baseSubtotal;
 
     // 5. Commission (Internal Admin/Accounting ONLY — never shown to Driver!) & Driver Net
     const commissionRate = Number(cat.commission_rate ?? 0.20);
@@ -291,9 +355,9 @@ class KouriPricingEngine {
     const insuranceFee = (includeInsurance && insCfg.enabled) ? Math.round(grossFare * insuranceRate) : 0;
     const clientTotal = grossFare + insuranceFee;
 
-    const pickupZoneName = pickupZone ? pickupZone.name : (km < 3.5 ? 'Zone Locale' : 'Hors Zone Définie');
+    const pickupZoneName = pickupZone ? this.formatZoneLabel(pickupZone) : (km < 3.5 ? 'Zone Locale' : 'Hors Zone Définie');
     const pickupZoneType = pickupZone ? pickupZone.type : tripScope;
-    const destZoneName = destZone ? destZone.name : (km < 3.5 ? 'Zone Locale' : 'Hors Zone Définie');
+    const destZoneName = destZone ? this.formatZoneLabel(destZone) : (km < 3.5 ? 'Zone Locale' : 'Hors Zone Définie');
     const destZoneType = destZone ? destZone.type : tripScope;
 
     return {
@@ -308,12 +372,15 @@ class KouriPricingEngine {
       destZoneName,
       destZoneType,
       destZoneTypeLabel: this.getZoneTypeLabel(destZoneType),
+      zonesCrossedCount: crossed.zonesCrossedCount,
+      zonesCrossedLabels: crossed.crossedLabels || `${pickupZoneName} → ${destZoneName}`,
+      crossedZonesFee,
       tripScope,
       tripScopeLabel: this.getZoneTypeLabel(tripScope),
       ruleCode,
       ruleLabel,
       baseSubtotal,
-      surgeMultiplier: surge.multiplier,
+      surgeMultiplier: finalSurgeMult,
       surgeReasons: surge.reasons,
       grossFare,
       insuranceRate,

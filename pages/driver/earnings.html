@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="KOURI +">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#0B0F1A">
+  <meta name="theme-color" content="#000000">
   <link rel="manifest" href="/manifest.json">
 
   
@@ -32,7 +32,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
 </head>
-<body style="background:#FFFFFF; min-height:100dvh;">
+<body style="background:#000000; min-height:100dvh;">
 
   <div id="kouri-navbar"></div>
 
@@ -239,9 +239,9 @@
           datasets: [{
             label: 'Gains nets (HTG)',
             data: dayValues,
-            backgroundColor: '#0B0F1A',
+            backgroundColor: '#FC5D00',
             borderRadius: 8,
-            hoverBackgroundColor: '#2563EB'
+            hoverBackgroundColor: '#FF7424'
           }]
         },
         options: {
@@ -249,7 +249,7 @@
           maintainAspectRatio: false,
           plugins: { legend: { display: false } },
           scales: {
-            y: { beginAtZero: true, grid: { color: '#F1F5F9' } },
+            y: { beginAtZero: true, grid: { color: '#262626' } },
             x: { grid: { display: false } }
           }
         }

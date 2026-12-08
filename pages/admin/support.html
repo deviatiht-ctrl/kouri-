@@ -1,30 +1,77 @@
 <!DOCTYPE html>
-<html lang="ht">
+<html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
-  <meta name="admin-page-title" content="Alèt SOS & Sipò Kliyan">
-  <title>SOS & Tikè — KOURI Admin</title>
+  <meta name="admin-page-title" content="Plaintes, Appels, Avis & Assistance">
+  <title>Plaintes, Appels & Avis — KOURI + Admin</title>
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
   <link rel="apple-touch-icon-precomposed" href="/assets/icons/apple-touch-icon.png">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="KOURI +">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#0B0F1A">
+  <meta name="theme-color" content="#000000">
   <link rel="manifest" href="/manifest.json">
 
-  
-  
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="/assets/css/variables.css">
   <link rel="stylesheet" href="/assets/css/main.css">
   <link rel="stylesheet" href="/assets/css/admin.css">
+
+  <style>
+    .support-tab-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .support-tab-btn {
+      padding: 8px 16px;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+    .support-tab-btn.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+    .support-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: rgba(11, 15, 26, 0.54);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .support-modal-backdrop.active {
+      display: flex;
+    }
+    .support-modal-card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--surface);
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--border);
+      padding: 24px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+    }
+  </style>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -38,78 +85,339 @@
       <header class="admin-header" id="admin-header"></header>
 
       <div class="admin-body">
-        
-        <!-- Emergency SOS Alerts Section -->
-        <div style="margin-bottom:32px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-            <div>
-              <div class="badge badge-danger" style="margin-bottom:6px;">Ijans Maksimòm</div>
-              <h2 style="font-size:1.5rem; margin-bottom:4px;">Alèt SOS Deklanche an Tan Reyèl</h2>
-            </div>
-            <span class="badge badge-success"><i data-lucide="check"></i> Pa gen alèt aktif kounye a</span>
+
+        <!-- Privacy & Access Limit Banner for Responsable Plaintes -->
+        <div id="support-access-notice" style="display:none; padding:11px 15px; border-radius:12px; background:rgba(252, 93, 0,0.08); border:1px solid rgba(252, 93, 0,0.28); color:#1E40AF; font-size:0.83rem; font-weight:700; margin-bottom:18px; align-items:center; gap:8px;">
+          <i data-lucide="shield-alert" style="width:18px; height:18px; flex-shrink:0;"></i>
+          <span>Accès Sécurisé Responsable Plaintes — Les coordonnées privées complètes, comptes, finances et paramètres système sont strictement masqués.</span>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
+          <div>
+            <h2 style="font-size:1.5rem; margin-bottom:4px;">Plaintes, Appels, Avis & Assistance</h2>
+            <p style="font-size:0.875rem; color:var(--text-muted); margin:0;">Enregistrez les plaintes et appels, consultez les avis clients, rédigez vos rapports de suivi et transmettez les dossiers aux responsables concernés.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" id="btn-refresh-support">
+              <i data-lucide="refresh-cw"></i> Actualiser
+            </button>
+            <button type="button" class="btn btn-primary btn-sm btn-pill" id="btn-open-new-complaint">
+              <i data-lucide="plus-circle"></i> Enregistrer une Plainte / Appel
+            </button>
+          </div>
+        </div>
+
+        <!-- KPIs -->
+        <div class="kpi-grid" style="margin-bottom:20px;">
+          <div class="kpi-card">
+            <div class="kpi-header"><span class="kpi-label">Dossiers Ouverts</span><div class="kpi-icon" style="background:rgba(220,38,38,0.1); color:#DC2626;"><i data-lucide="inbox"></i></div></div>
+            <div class="kpi-value" id="kpi-sup-open">0</div>
+            <div class="kpi-trend">En attente de prise en charge</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-header"><span class="kpi-label">En Suivi</span><div class="kpi-icon" style="background:rgba(217,119,6,0.12); color:#D97706;"><i data-lucide="clock"></i></div></div>
+            <div class="kpi-value" id="kpi-sup-progress">0</div>
+            <div class="kpi-trend">Vérification et appels en cours</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-header"><span class="kpi-label">Transmis aux Responsables</span><div class="kpi-icon" style="background:var(--accent-subtle); color:var(--accent);"><i data-lucide="send"></i></div></div>
+            <div class="kpi-value" id="kpi-sup-transmitted">0</div>
+            <div class="kpi-trend">Manager / Comptable / Contrôleur</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-header"><span class="kpi-label">Avis Clients Reçus</span><div class="kpi-icon" style="background:var(--success-subtle); color:var(--success);"><i data-lucide="star"></i></div></div>
+            <div class="kpi-value" id="kpi-sup-reviews">0</div>
+            <div class="kpi-trend" id="kpi-sup-low-reviews">0 note(s) faible(s)</div>
+          </div>
+        </div>
+
+        <!-- 4 Navigation Tabs -->
+        <div class="support-tab-bar" id="support-tabs">
+          <button type="button" class="support-tab-btn active" data-tab="tab-tickets">
+            <i data-lucide="headset" style="width:15px; height:15px;"></i> Plaintes, Appels & Assistance
+          </button>
+          <button type="button" class="support-tab-btn" data-tab="tab-reviews">
+            <i data-lucide="message-square-quote" style="width:15px; height:15px;"></i> Avis & Commentaires
+          </button>
+          <button type="button" class="support-tab-btn" data-tab="tab-reports">
+            <i data-lucide="file-spreadsheet" style="width:15px; height:15px;"></i> Dossiers Transmis & Rapports
+          </button>
+          <button type="button" class="support-tab-btn" data-tab="tab-sos">
+            <i data-lucide="alert-octagon" style="width:15px; height:15px;"></i> Alertes SOS
+          </button>
+        </div>
+
+        <!-- TAB 1: COMPLAINTS, CALLS & ASSISTANCE -->
+        <section id="tab-tickets" class="support-tab-panel">
+          <div class="card" style="padding:14px; margin-bottom:16px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <input type="text" id="filter-sup-search" class="form-input" placeholder="Rechercher sujet, code, passager, chauffeur..." style="flex:1; min-width:200px;">
+            <select id="filter-sup-type" class="form-select" style="width:180px;">
+              <option value="all">Tous les types</option>
+              <option value="plainte">Plainte client</option>
+              <option value="appel">Appel entrant / sortant</option>
+              <option value="assistance">Demande d'assistance</option>
+              <option value="incident_service">Incident service</option>
+              <option value="sos">Alerte SOS</option>
+            </select>
+            <select id="filter-sup-status" class="form-select" style="width:160px;">
+              <option value="all">Tous statuts</option>
+              <option value="ouvert">Ouvert</option>
+              <option value="en_suivi">En suivi</option>
+              <option value="transmis">Transmis</option>
+              <option value="resolu">Résolu</option>
+            </select>
           </div>
 
           <div class="data-table-container">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>Lè Deklanchman</th>
-                  <th>Itilizatè</th>
-                  <th>Wòl</th>
-                  <th>Kowòdone GPS</th>
-                  <th>Kous Konsène</th>
-                  <th>Estati</th>
-                  <th>Aksyon</th>
+                  <th>Dossier</th>
+                  <th>Type & Priorité</th>
+                  <th>Passager / Chauffeur</th>
+                  <th>Statut & Affectation</th>
+                  <th>Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="complaints-tbody">
+                <tr><td colspan="6" style="text-align:center; padding:28px; color:var(--text-muted);">Chargement des dossiers...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 2: RIDER REVIEWS & COMMENTS -->
+        <section id="tab-reviews" class="support-tab-panel" style="display:none;">
+          <div class="card" style="padding:14px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div style="font-size:0.86rem; font-weight:700; color:var(--ink);">Avis & Commentaires laissés après les courses</div>
+            <select id="filter-reviews-rating" class="form-select" style="width:210px;">
+              <option value="all">Toutes les notes</option>
+              <option value="low">Notes basses (1★ à 3★)</option>
+              <option value="high">Notes positives (4★ à 5★)</option>
+            </select>
+          </div>
+
+          <div class="data-table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Note</th>
+                  <th>Commentaire Client</th>
+                  <th>Chauffeur / Passager</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="reviews-tbody">
+                <tr><td colspan="5" style="text-align:center; padding:28px; color:var(--text-muted);">Chargement des avis...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 3: TRANSMITTED DOSSIERS & REPORTS -->
+        <section id="tab-reports" class="support-tab-panel" style="display:none;">
+          <div class="card" style="padding:14px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <select id="filter-transmitted-role" class="form-select" style="width:240px;">
+              <option value="all">Tous les destinataires</option>
+              <option value="manager">Transmis au Manager</option>
+              <option value="comptable">Transmis au Comptable</option>
+              <option value="controleur">Transmis au Contrôleur</option>
+              <option value="gestionnaire_afflux">Transmis au Gestionnaire d'Afflux</option>
+              <option value="admin">Transmis au Super Admin</option>
+            </select>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" id="btn-export-complaints-csv">
+                <i data-lucide="download"></i> Exporter Rapport (CSV)
+              </button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-print-complaints">
+                <i data-lucide="printer"></i> Imprimer Rapport
+              </button>
+            </div>
+          </div>
+
+          <div class="data-table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Code & Date</th>
+                  <th>Objet</th>
+                  <th>Rapport de Suivi</th>
+                  <th>Transmis à</th>
+                  <th>Note de Transmission</th>
+                </tr>
+              </thead>
+              <tbody id="reports-tbody">
+                <tr><td colspan="5" style="text-align:center; padding:28px; color:var(--text-muted);">Chargement...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 4: SOS EMERGENCY ALERTS -->
+        <section id="tab-sos" class="support-tab-panel" style="display:none;">
+          <div class="data-table-container">
+            <div class="table-toolbar">
+              <h3 class="card-title">Alertes SOS Déclenchées</h3>
+              <span class="badge badge-danger" id="sos-count-badge">0 alerte</span>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Date & Heure</th>
+                  <th>Personne</th>
+                  <th>Localisation</th>
+                  <th>Course</th>
+                  <th>Statut</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody id="table-sos-body">
-                <tr>
-                  <td colspan="7" style="text-align:center; padding:28px; color:var(--text-muted);">
-                    <i data-lucide="shield-check" style="width:24px; height:24px; color:var(--success); display:inline-block; vertical-align:middle; margin-right:6px;"></i>
-                    Pa gen okenn alèt SOS deklanche. Tout kous yo ap dewoule an sekirite.
-                  </td>
-                </tr>
+                <tr><td colspan="6" style="text-align:center; padding:28px; color:var(--text-muted);">Aucune alerte SOS active.</td></tr>
               </tbody>
             </table>
           </div>
-        </div>
-
-        <!-- Customer Support Tickets Section -->
-        <div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-            <h2 style="font-size:1.4rem; margin:0;">Tikè Sipò Kliyan</h2>
-            <button type="button" class="btn btn-primary btn-sm" id="btn-new-ticket">
-              <i data-lucide="plus"></i> Nouvo Tikè
-            </button>
-          </div>
-
-          <div class="data-table-container">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>ID Tikè</th>
-                  <th>Itilizatè</th>
-                  <th>Sijè</th>
-                  <th>Priyorite</th>
-                  <th>Dat</th>
-                  <th>Estati</th>
-                  <th>Aksyon</th>
-                </tr>
-              </thead>
-              <tbody id="table-tickets-body">
-                <tr>
-                  <td colspan="7" style="text-align:center; padding:28px; color:var(--text-muted);">
-                    <i data-lucide="inbox" style="width:24px; height:24px; color:var(--text-muted); display:inline-block; vertical-align:middle; margin-right:6px;"></i>
-                    Pa gen okenn tikè sipò anrejistre pou kounye a.
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
+        </section>
 
       </div>
     </main>
+  </div>
+
+  <!-- MODAL: NEW COMPLAINT / CALL / ASSISTANCE -->
+  <div id="modal-new-complaint" class="support-modal-backdrop">
+    <div class="support-modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--border);">
+        <h3 style="margin:0; font-size:1.12rem;">Enregistrer une Plainte, Appel ou Assistance</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-close-new-complaint"><i data-lucide="x"></i></button>
+      </div>
+      <form id="form-new-complaint">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label class="form-label">Type de dossier *</label>
+            <select id="cmp-type" class="form-select" required>
+              <option value="plainte">Plainte client</option>
+              <option value="appel">Appel téléphonique</option>
+              <option value="assistance">Demande d'assistance</option>
+              <option value="incident_service">Incident sur le service</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Canal de réception</label>
+            <select id="cmp-channel" class="form-select">
+              <option value="telephone">Téléphone / Appel direct</option>
+              <option value="whatsapp">WhatsApp</option>
+              <option value="in_app">Application KOURI +</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label class="form-label">Priorité</label>
+            <select id="cmp-priority" class="form-select">
+              <option value="basse">Basse</option>
+              <option value="moyenne" selected>Moyenne</option>
+              <option value="haute">Haute</option>
+              <option value="urgente">Urgente</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Réf. Course (optionnel)</label>
+            <input type="text" id="cmp-ride-id" class="form-input" placeholder="Ex : #ABC123">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Sujet / Résumé *</label>
+          <input type="text" id="cmp-subject" class="form-input" placeholder="Ex : Retard chauffeur ou erreur de facturation" required>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label class="form-label">Passager concerné</label>
+            <input type="text" id="cmp-rider-name" class="form-input" placeholder="Nom du passager">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Chauffeur concerné</label>
+            <input type="text" id="cmp-driver-name" class="form-input" placeholder="Nom du chauffeur">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Contact de rappel (sera masqué)</label>
+          <input type="text" id="cmp-rider-contact" class="form-input" placeholder="+509 ...">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Description détaillée *</label>
+          <textarea id="cmp-description" class="form-input" rows="3" placeholder="Décrivez le problème ou la demande d'assistance..." required></textarea>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:10px; padding-top:12px; border-top:1px solid var(--border);">
+          <button type="button" class="btn btn-outline btn-md" id="btn-cancel-new-complaint">Annuler</button>
+          <button type="submit" class="btn btn-primary btn-md"><i data-lucide="save"></i> Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: HANDLE REPORT & TRANSMIT DOSSIER -->
+  <div id="modal-handle-complaint" class="support-modal-backdrop">
+    <div class="support-modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid var(--border);">
+        <div>
+          <h3 style="margin:0; font-size:1.1rem;" id="hdl-title">Dossier #CMP</h3>
+          <div style="font-size:0.78rem; color:var(--text-muted);" id="hdl-meta">--</div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-close-handle-modal"><i data-lucide="x"></i></button>
+      </div>
+
+      <div style="background:var(--surface-alt); padding:12px; border-radius:12px; margin-bottom:14px; font-size:0.84rem;" id="hdl-desc-box">
+        --
+      </div>
+
+      <form id="form-handle-complaint">
+        <div class="form-group">
+          <label class="form-label">Statut du dossier</label>
+          <select id="hdl-status" class="form-select">
+            <option value="ouvert">Ouvert</option>
+            <option value="en_suivi">En suivi (Traitement en cours)</option>
+            <option value="transmis">Transmis à un responsable</option>
+            <option value="resolu">Résolu / Clôturé</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Rapport de suivi & constats</label>
+          <textarea id="hdl-report-notes" class="form-input" rows="3" placeholder="Notes d'appel, vérifications effectuées, actions recommandées..."></textarea>
+        </div>
+
+        <div style="padding:12px; border-radius:12px; border:1px solid rgba(252, 93, 0,0.25); background:rgba(252, 93, 0,0.04); margin-bottom:14px;">
+          <div style="font-weight:700; font-size:0.84rem; color:var(--ink); margin-bottom:8px;">Transmettre ce dossier à un responsable concerné</div>
+          <div class="form-group" style="margin-bottom:8px;">
+            <label class="form-label" style="font-size:0.75rem;">Destinataire</label>
+            <select id="hdl-assign-role" class="form-select">
+              <option value="responsable_plaintes">Conserver au Service Plaintes</option>
+              <option value="manager">Manager (Supervision)</option>
+              <option value="comptable">Comptable (Litige financier / remboursement)</option>
+              <option value="controleur">Contrôleur (Comportement chauffeur / sécurité)</option>
+              <option value="gestionnaire_afflux">Gestionnaire d'Afflux (Problème de tarif / zone)</option>
+              <option value="admin">Super Admin (Intervention direction)</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" style="font-size:0.75rem;">Note de transmission</label>
+            <input type="text" id="hdl-transfer-note" class="form-input" placeholder="Ex : Vérifier facturation de la course / sanction disciplinaire">
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" class="btn btn-outline btn-md" id="btn-cancel-handle-modal">Fermer</button>
+          <button type="submit" class="btn btn-primary btn-md"><i data-lucide="send"></i> Enregistrer / Transmettre</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <script src="/assets/js/supabase.js"></script>
@@ -120,102 +428,404 @@
   <script src="/assets/js/admin/admin-nav.js"></script>
 
   <script>
-    document.addEventListener('DOMContentLoaded', async () => {
-      if (window.lucide) window.lucide.createIcons();
+    let complaintsList = [];
+    let reviewsList = [];
+    let sosList = [];
+    let activeComplaintId = null;
 
-      const sosBody = document.getElementById('table-sos-body');
-      const ticketsBody = document.getElementById('table-tickets-body');
+    function esc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
 
-      async function loadSupportData() {
-        try {
-          if (window.db) {
-            // Check for SOS alerts in settings
-            const { data: sosData } = await window.db
-              .from('kouriplus_settings')
-              .select('value')
-              .eq('key', 'sos_alerts')
-              .maybeSingle();
+    function isPrivacyMaskedRole() {
+      return window.adminNav?.staffRole === 'responsable_plaintes';
+    }
 
-            if (sosData && Array.isArray(sosData.value) && sosData.value.length > 0) {
-              sosBody.innerHTML = sosData.value.map(s => `
-                <tr>
-                  <td data-label="Lè">${new Date(s.timestamp || s.created_at).toLocaleString()}</td>
-                  <td data-label="Itilizatè"><strong>${s.user_name || 'Itilizatè'}</strong></td>
-                  <td data-label="Wòl"><span class="badge">${s.role || 'Chofè'}</span></td>
-                  <td data-label="GPS">${s.lat || '18.54'}, ${s.lng || '-72.33'} (${s.location || 'Pòtoprens'})</td>
-                  <td data-label="Kous">#${s.ride_id || 'N/A'}</td>
-                  <td data-label="Estati"><span class="badge ${s.status === 'resolved' ? 'badge-success' : 'badge-danger'}">${s.status || 'Aktif'}</span></td>
-                  <td data-label="Aksyon">
-                    <button type="button" class="btn btn-outline btn-sm" onclick="showToast('info', 'SOS', 'Rapò ijans louvri.')">Rapò Ijans</button>
-                  </td>
-                </tr>
-              `).join('');
-            }
+    function maskPrivateText(val) {
+      const str = String(val || '').trim();
+      if (!str) return 'Non renseigné';
+      if (!isPrivacyMaskedRole()) return str;
+      if (str.includes('@')) {
+        const [u, d] = str.split('@');
+        return `${u.slice(0, 1)}***@${d}`;
+      }
+      if (str.length >= 6) {
+        return `${str.slice(0, 3)}••••${str.slice(-2)}`;
+      }
+      return '•••';
+    }
 
-            // Check for Support tickets in settings
-            const { data: ticketData } = await window.db
-              .from('kouriplus_settings')
-              .select('value')
-              .eq('key', 'support_tickets')
-              .maybeSingle();
+    const TYPE_LABELS = {
+      plainte: { label: 'Plainte', badge: 'badge-danger' },
+      appel: { label: 'Appel', badge: 'badge-primary' },
+      assistance: { label: 'Assistance', badge: 'badge-accent' },
+      incident_service: { label: 'Incident', badge: 'badge-warning' },
+      sos: { label: 'SOS', badge: 'badge-danger' }
+    };
 
-            if (ticketData && Array.isArray(ticketData.value) && ticketData.value.length > 0) {
-              ticketsBody.innerHTML = ticketData.value.map(t => `
-                <tr>
-                  <td data-label="ID"><code>${t.id}</code></td>
-                  <td data-label="Itilizatè"><strong>${t.user_name}</strong></td>
-                  <td data-label="Sijè">${t.subject}</td>
-                  <td data-label="Priyorite"><span class="badge ${t.priority === 'urgent' ? 'badge-danger' : 'badge-warning'}">${t.priority}</span></td>
-                  <td data-label="Dat">${new Date(t.created_at).toLocaleDateString()}</td>
-                  <td data-label="Estati"><span class="badge ${t.status === 'closed' ? 'badge-success' : 'badge-accent'}">${t.status}</span></td>
-                  <td data-label="Aksyon">
-                    <button type="button" class="btn btn-primary btn-sm" onclick="showToast('info', 'Tikè', 'Detay tikè...')">Reponn</button>
-                  </td>
-                </tr>
-              `).join('');
-            }
-          }
-          if (window.lucide) window.lucide.createIcons();
-        } catch (err) {
-          console.error(err);
-        }
+    const STATUS_LABELS = {
+      ouvert: { label: 'Ouvert', badge: 'badge-danger' },
+      en_suivi: { label: 'En suivi', badge: 'badge-warning' },
+      transmis: { label: 'Transmis', badge: 'badge-accent' },
+      resolu: { label: 'Résolu', badge: 'badge-success' }
+    };
+
+    const ROLE_TARGET_LABELS = {
+      responsable_plaintes: 'Service Plaintes',
+      manager: 'Manager',
+      comptable: 'Comptable',
+      controleur: 'Contrôleur',
+      gestionnaire_afflux: "Gestionnaire d'Afflux",
+      admin: 'Super Admin'
+    };
+
+    async function loadAllSupportData() {
+      if (isPrivacyMaskedRole()) {
+        const b = document.getElementById('support-access-notice');
+        if (b) b.style.display = 'flex';
       }
 
-      loadSupportData();
+      if (!window.db) return;
+      try {
+        const [cmpRes, revRes, setSosRes] = await Promise.all([
+          window.db.from('kouriplus_complaints').select('*').order('created_at', { ascending: false }).limit(200),
+          window.db.from('rides').select('id, rating, rating_comment, driver_name, rider_name, rider_phone, created_at').not('rating', 'is', null).order('created_at', { ascending: false }).limit(120),
+          window.db.from('kouriplus_settings').select('value').eq('key', 'sos_alerts').maybeSingle()
+        ]);
 
-      document.getElementById('btn-new-ticket')?.addEventListener('click', async () => {
-        const subject = prompt('Sijè tikè a:');
-        if (!subject) return;
-        const userName = prompt('Non itilizatè a:') || 'Kliyan KOURI';
-        
-        const newTicket = {
-          id: '#TCK-' + Math.floor(100 + Math.random() * 900),
-          user_name: userName,
-          subject: subject,
-          priority: 'Mwayen',
-          created_at: new Date().toISOString(),
-          status: 'Ouvri'
-        };
+        complaintsList = cmpRes.data || [];
+        reviewsList = revRes.data || [];
 
-        if (window.db) {
-          const { data } = await window.db
-            .from('kouriplus_settings')
-            .select('value')
-            .eq('key', 'support_tickets')
-            .maybeSingle();
+        const complaintSos = complaintsList.filter(c => c.type === 'sos');
+        const legacySos = (setSosRes.data && Array.isArray(setSosRes.data.value)) ? setSosRes.data.value : [];
+        sosList = [
+          ...complaintSos.map(c => ({
+            id: c.id,
+            created_at: c.created_at,
+            person: c.rider_name || c.driver_name || 'Utilisateur KOURI',
+            location: c.description || 'Position GPS',
+            ride_id: c.ride_id || 'N/A',
+            status: c.status
+          })),
+          ...legacySos.map(s => ({
+            id: s.id || '',
+            created_at: s.timestamp || s.created_at,
+            person: s.user_name || 'Utilisateur',
+            location: s.location || `${s.lat || '18.54'}, ${s.lng || '-72.30'}`,
+            ride_id: s.ride_id || 'N/A',
+            status: s.status || 'ouvert'
+          }))
+        ];
 
-          const tickets = (data && Array.isArray(data.value)) ? data.value : [];
-          tickets.unshift(newTicket);
-          await window.db.from('kouriplus_settings').upsert({
-            key: 'support_tickets',
-            value: tickets,
-            updated_at: new Date().toISOString()
-          }, { onConflict: 'key' });
+        document.getElementById('kpi-sup-open').textContent = complaintsList.filter(c => c.status === 'ouvert').length;
+        document.getElementById('kpi-sup-progress').textContent = complaintsList.filter(c => c.status === 'en_suivi').length;
+        document.getElementById('kpi-sup-transmitted').textContent = complaintsList.filter(c => c.status === 'transmis').length;
+        document.getElementById('kpi-sup-reviews').textContent = reviewsList.length;
+        const lowCount = reviewsList.filter(r => Number(r.rating || 5) <= 3).length;
+        document.getElementById('kpi-sup-low-reviews').textContent = `${lowCount} note(s) ≤ 3★`;
+
+        renderComplaintsTable();
+        renderReviewsTable();
+        renderReportsTable();
+        renderSosTable();
+        if (window.lucide) window.lucide.createIcons();
+      } catch (err) {
+        console.error('Support load error:', err);
+        showToast('error', 'Erreur', err.message || 'Impossible de charger les dossiers.');
+      }
+    }
+
+    function renderComplaintsTable() {
+      const tbody = document.getElementById('complaints-tbody');
+      const q = (document.getElementById('filter-sup-search')?.value || '').trim().toLowerCase();
+      const typeF = document.getElementById('filter-sup-type')?.value || 'all';
+      const stF = document.getElementById('filter-sup-status')?.value || 'all';
+
+      const rows = complaintsList.filter(c => {
+        if (typeF !== 'all' && c.type !== typeF) return false;
+        if (stF !== 'all' && c.status !== stF) return false;
+        if (q) {
+          const hay = `${c.ticket_code} ${c.subject} ${c.description} ${c.rider_name} ${c.driver_name}`.toLowerCase();
+          if (!hay.includes(q)) return false;
         }
-
-        showToast('success', 'Tikè Kreye', 'Nouvo tikè sipò anrejistre.');
-        loadSupportData();
+        return true;
       });
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:28px; color:var(--text-muted);">Aucun dossier correspondant pour le moment.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(c => {
+        const tm = TYPE_LABELS[c.type] || TYPE_LABELS.plainte;
+        const sm = STATUS_LABELS[c.status] || STATUS_LABELS.ouvert;
+        const contactDisplay = maskPrivateText(c.rider_contact);
+        return `
+          <tr>
+            <td data-label="Dossier">
+              <code>${esc(c.ticket_code)}</code>
+              <div style="font-weight:700; margin-top:2px;">${esc(c.subject)}</div>
+              <div style="font-size:0.74rem; color:var(--text-muted);">${esc(c.channel || 'telephone')} ${c.ride_id ? `• Course ${esc(c.ride_id)}` : ''}</div>
+            </td>
+            <td data-label="Type">
+              <span class="badge ${tm.badge}">${tm.label}</span>
+              <div style="font-size:0.73rem; color:var(--text-muted); margin-top:3px;">Priorité : ${esc(c.priority)}</div>
+            </td>
+            <td data-label="Personnes">
+              <div><strong>Passager :</strong> ${esc(c.rider_name || 'Non précisé')}</div>
+              <div style="font-size:0.74rem; color:var(--text-muted);">Contact : ${esc(contactDisplay)}</div>
+              ${c.driver_name ? `<div style="font-size:0.74rem; color:var(--text-muted);">Chauffeur : ${esc(c.driver_name)}</div>` : ''}
+            </td>
+            <td data-label="Statut">
+              <span class="badge ${sm.badge}">${sm.label}</span>
+              <div style="font-size:0.73rem; color:var(--text-muted); margin-top:3px;">${esc(ROLE_TARGET_LABELS[c.assigned_to_role] || c.assigned_to_role)}</div>
+            </td>
+            <td data-label="Date">${new Date(c.created_at).toLocaleDateString('fr-FR')}</td>
+            <td data-label="Actions">
+              <button type="button" class="btn btn-primary btn-sm" onclick="openHandleModal('${c.id}')">Traiter / Transmettre</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderReviewsTable() {
+      const tbody = document.getElementById('reviews-tbody');
+      const rf = document.getElementById('filter-reviews-rating')?.value || 'all';
+
+      const rows = reviewsList.filter(r => {
+        const star = Number(r.rating || 5);
+        if (rf === 'low') return star <= 3;
+        if (rf === 'high') return star >= 4;
+        return true;
+      });
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:28px; color:var(--text-muted);">Aucun avis client enregistré.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => {
+        const star = Number(r.rating || 5);
+        const badgeCls = star <= 2 ? 'badge-danger' : (star <= 3 ? 'badge-warning' : 'badge-success');
+        return `
+          <tr>
+            <td data-label="Date">${new Date(r.created_at).toLocaleString('fr-FR', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })}</td>
+            <td data-label="Note"><span class="badge ${badgeCls}">${star} ★</span></td>
+            <td data-label="Commentaire">${r.rating_comment ? esc(r.rating_comment) : '<span style="color:var(--text-muted); font-style:italic;">Aucun commentaire texte</span>'}</td>
+            <td data-label="Acteurs">
+              <div><strong>Chauffeur :</strong> ${esc(r.driver_name || 'N/A')}</div>
+              <div style="font-size:0.74rem; color:var(--text-muted);">Passager : ${esc(r.rider_name || 'Passager')} (${esc(maskPrivateText(r.rider_phone))})</div>
+            </td>
+            <td data-label="Actions">
+              <button type="button" class="btn btn-outline btn-sm" onclick="openComplaintFromReview('${esc(String(r.id))}')">
+                Ouvrir Suivi
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderReportsTable() {
+      const tbody = document.getElementById('reports-tbody');
+      const roleF = document.getElementById('filter-transmitted-role')?.value || 'all';
+      const rows = complaintsList.filter(c => {
+        const hasTransferOrReport = c.status === 'transmis' || (c.assigned_to_role && c.assigned_to_role !== 'responsable_plaintes') || Boolean(c.report_notes);
+        if (!hasTransferOrReport) return false;
+        if (roleF !== 'all' && c.assigned_to_role !== roleF) return false;
+        return true;
+      });
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:28px; color:var(--text-muted);">Aucun rapport ou dossier transmis pour le moment.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(c => `
+        <tr>
+          <td data-label="Code"><code>${esc(c.ticket_code)}</code><div style="font-size:0.73rem; color:var(--text-muted);">${new Date(c.updated_at || c.created_at).toLocaleDateString('fr-FR')}</div></td>
+          <td data-label="Objet"><strong>${esc(c.subject)}</strong></td>
+          <td data-label="Rapport">${c.report_notes ? esc(c.report_notes) : '<span style="color:var(--text-muted);">-</span>'}</td>
+          <td data-label="Transmis à"><span class="badge badge-accent">${esc(ROLE_TARGET_LABELS[c.assigned_to_role] || c.assigned_to_role)}</span></td>
+          <td data-label="Note">${c.transfer_note ? esc(c.transfer_note) : '-'}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderSosTable() {
+      const tbody = document.getElementById('table-sos-body');
+      document.getElementById('sos-count-badge').textContent = `${sosList.length} alerte(s)`;
+      if (!sosList.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:28px; color:var(--text-muted);">Aucune alerte SOS déclenchée.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = sosList.map(s => `
+        <tr>
+          <td data-label="Date">${new Date(s.created_at || Date.now()).toLocaleString('fr-FR')}</td>
+          <td data-label="Personne"><strong>${esc(s.person)}</strong></td>
+          <td data-label="Localisation">${esc(s.location)}</td>
+          <td data-label="Course">${esc(s.ride_id)}</td>
+          <td data-label="Statut"><span class="badge ${s.status === 'resolu' ? 'badge-success' : 'badge-danger'}">${esc(s.status)}</span></td>
+          <td data-label="Actions">${s.id ? `<button type="button" class="btn btn-primary btn-sm" onclick="openHandleModal('${s.id}')">Traiter SOS</button>` : '-'}</td>
+        </tr>
+      `).join('');
+    }
+
+    function openNewComplaintModal(prefill = {}) {
+      document.getElementById('cmp-type').value = prefill.type || 'plainte';
+      document.getElementById('cmp-channel').value = prefill.channel || 'telephone';
+      document.getElementById('cmp-priority').value = prefill.priority || 'moyenne';
+      document.getElementById('cmp-ride-id').value = prefill.ride_id || '';
+      document.getElementById('cmp-subject').value = prefill.subject || '';
+      document.getElementById('cmp-rider-name').value = prefill.rider_name || '';
+      document.getElementById('cmp-driver-name').value = prefill.driver_name || '';
+      document.getElementById('cmp-rider-contact').value = prefill.rider_contact || '';
+      document.getElementById('cmp-description').value = prefill.description || '';
+      document.getElementById('modal-new-complaint').classList.add('active');
+    }
+
+    function openComplaintFromReview(rideId) {
+      const rev = reviewsList.find(r => String(r.id) === String(rideId));
+      if (!rev) return;
+      openNewComplaintModal({
+        type: 'plainte',
+        channel: 'in_app',
+        priority: Number(rev.rating || 5) <= 2 ? 'haute' : 'moyenne',
+        ride_id: String(rev.id).slice(0, 8).toUpperCase(),
+        subject: `Suivi avis ${rev.rating}★ sur course`,
+        rider_name: rev.rider_name || 'Passager',
+        driver_name: rev.driver_name || '',
+        description: rev.rating_comment ? `Commentaire passager : "${rev.rating_comment}"` : `Note attribuée : ${rev.rating}/5 étoiles.`
+      });
+    }
+
+    function openHandleModal(id) {
+      const c = complaintsList.find(x => x.id === id);
+      if (!c) return;
+      activeComplaintId = id;
+      document.getElementById('hdl-title').textContent = `${c.ticket_code} — ${c.subject}`;
+      document.getElementById('hdl-meta').textContent = `Passager : ${c.rider_name || 'N/A'} • Chauffeur : ${c.driver_name || 'N/A'} • ${new Date(c.created_at).toLocaleString('fr-FR')}`;
+      document.getElementById('hdl-desc-box').textContent = c.description || 'Aucune description détaillée.';
+      document.getElementById('hdl-status').value = c.status || 'ouvert';
+      document.getElementById('hdl-report-notes').value = c.report_notes || '';
+      document.getElementById('hdl-assign-role').value = c.assigned_to_role || 'responsable_plaintes';
+      document.getElementById('hdl-transfer-note').value = c.transfer_note || '';
+      document.getElementById('modal-handle-complaint').classList.add('active');
+    }
+
+    // Tab switching
+    document.querySelectorAll('.support-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.support-tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.support-tab-panel').forEach(p => { p.style.display = 'none'; });
+        btn.classList.add('active');
+        const panel = document.getElementById(btn.dataset.tab);
+        if (panel) panel.style.display = 'block';
+      });
+    });
+
+    document.getElementById('filter-sup-search')?.addEventListener('input', renderComplaintsTable);
+    document.getElementById('filter-sup-type')?.addEventListener('change', renderComplaintsTable);
+    document.getElementById('filter-sup-status')?.addEventListener('change', renderComplaintsTable);
+    document.getElementById('filter-reviews-rating')?.addEventListener('change', renderReviewsTable);
+    document.getElementById('filter-transmitted-role')?.addEventListener('change', renderReportsTable);
+
+    document.getElementById('btn-open-new-complaint')?.addEventListener('click', () => openNewComplaintModal());
+    document.getElementById('btn-close-new-complaint')?.addEventListener('click', () => document.getElementById('modal-new-complaint').classList.remove('active'));
+    document.getElementById('btn-cancel-new-complaint')?.addEventListener('click', () => document.getElementById('modal-new-complaint').classList.remove('active'));
+    document.getElementById('btn-close-handle-modal')?.addEventListener('click', () => document.getElementById('modal-handle-complaint').classList.remove('active'));
+    document.getElementById('btn-cancel-handle-modal')?.addEventListener('click', () => document.getElementById('modal-handle-complaint').classList.remove('active'));
+
+    document.getElementById('form-new-complaint')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!window.db) return;
+      const ticketCode = `PLT-${Math.floor(1000 + Math.random() * 9000)}`;
+      const payload = {
+        ticket_code: ticketCode,
+        type: document.getElementById('cmp-type').value,
+        channel: document.getElementById('cmp-channel').value,
+        priority: document.getElementById('cmp-priority').value,
+        status: 'ouvert',
+        ride_id: document.getElementById('cmp-ride-id').value.trim() || null,
+        subject: document.getElementById('cmp-subject').value.trim(),
+        rider_name: document.getElementById('cmp-rider-name').value.trim() || null,
+        driver_name: document.getElementById('cmp-driver-name').value.trim() || null,
+        rider_contact: document.getElementById('cmp-rider-contact').value.trim() || null,
+        description: document.getElementById('cmp-description').value.trim(),
+        assigned_to_role: 'responsable_plaintes',
+        created_by: window.adminNav?.currentUser?.email || 'support'
+      };
+      const { error } = await window.db.from('kouriplus_complaints').insert(payload);
+      if (error) {
+        showToast('error', 'Erreur', error.message);
+        return;
+      }
+      document.getElementById('modal-new-complaint').classList.remove('active');
+      showToast('success', 'Dossier Enregistré', `Code ${ticketCode} créé avec succès.`);
+      await loadAllSupportData();
+    });
+
+    document.getElementById('form-handle-complaint')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!window.db || !activeComplaintId) return;
+      const targetRole = document.getElementById('hdl-assign-role').value;
+      let status = document.getElementById('hdl-status').value;
+      if (targetRole !== 'responsable_plaintes' && status === 'ouvert') {
+        status = 'transmis';
+      }
+      const update = {
+        status,
+        report_notes: document.getElementById('hdl-report-notes').value.trim() || null,
+        assigned_to_role: targetRole,
+        transfer_note: document.getElementById('hdl-transfer-note').value.trim() || null,
+        transferred_by: targetRole !== 'responsable_plaintes' ? (window.adminNav?.currentUser?.email || 'responsable_plaintes') : null,
+        transferred_at: targetRole !== 'responsable_plaintes' ? new Date().toISOString() : null,
+        updated_at: new Date().toISOString()
+      };
+      const { error } = await window.db.from('kouriplus_complaints').update(update).eq('id', activeComplaintId);
+      if (error) {
+        showToast('error', 'Erreur', error.message);
+        return;
+      }
+      document.getElementById('modal-handle-complaint').classList.remove('active');
+      showToast('success', status === 'transmis' ? 'Dossier Transmis' : 'Dossier Mis à Jour',
+        status === 'transmis' ? `Transmis à : ${ROLE_TARGET_LABELS[targetRole] || targetRole}.` : 'Rapport de suivi enregistré.');
+      await loadAllSupportData();
+    });
+
+    document.getElementById('btn-export-complaints-csv')?.addEventListener('click', () => {
+      if (!complaintsList.length) return showToast('info', 'Vide', 'Aucun dossier à exporter.');
+      const header = ['Code', 'Type', 'Priorite', 'Statut', 'Sujet', 'Rapport', 'Transmis_A', 'Note_Transmission', 'Date'];
+      const lines = [header.join(';')].concat(complaintsList.map(c =>
+        [c.ticket_code, c.type, c.priority, c.status, c.subject, c.report_notes, ROLE_TARGET_LABELS[c.assigned_to_role] || c.assigned_to_role, c.transfer_note, c.created_at]
+          .map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')
+      ));
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `KOURI_Rapport_Plaintes_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('btn-print-complaints')?.addEventListener('click', () => window.print());
+    document.getElementById('btn-refresh-support')?.addEventListener('click', loadAllSupportData);
+
+    let supportInitialized = false;
+    function initSupportOnce() {
+      if (supportInitialized) return;
+      supportInitialized = true;
+      loadAllSupportData();
+    }
+    window.addEventListener('kouri:admin-nav-ready', initSupportOnce, { once: true });
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.adminNav?.ready) {
+        initSupportOnce();
+      } else {
+        setTimeout(initSupportOnce, 1500);
+      }
     });
   </script>
 </body>

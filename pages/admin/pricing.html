@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
-  <meta name="theme-color" content="#0B0F1A">
+  <meta name="theme-color" content="#000000">
   <link rel="manifest" href="/manifest.json">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,7 +26,8 @@
 
   <style>
     .surge-control-hero {
-      background: linear-gradient(135deg, #0B0F1A 0%, #1E293B 100%);
+      background: linear-gradient(135deg, #0A0A0A 0%, #1F0D03 100%);
+      border: 1px solid rgba(252, 93, 0, 0.35);
       color: #FFFFFF;
       border-radius: var(--radius-xl);
       padding: 22px 24px;
@@ -39,7 +40,7 @@
       box-shadow: var(--shadow-md);
     }
     .surge-rule-card {
-      background: #FFFFFF;
+      background: var(--surface);
       border: 1.5px solid var(--border);
       border-radius: var(--radius-lg);
       padding: 16px;
@@ -47,7 +48,7 @@
     }
     .surge-rule-card.active {
       border-color: var(--accent);
-      background: #F8FAFF;
+      background: var(--accent-subtle);
     }
     .cat-status-pill {
       display: inline-flex;
@@ -87,11 +88,11 @@
               <span class="badge" style="background:rgba(255,255,255,0.16); color:#FFFFFF;">Système Automatique & Manuel</span>
               <span id="live-demand-badge" class="badge" style="background:rgba(16,185,129,0.2); color:#34D399;">Affluence normale</span>
             </div>
-            <h3 style="margin:0 0 4px 0; font-size:1.25rem; color:#FFFFFF;">Multiplicateur Actif sur la Plateforme : <span id="live-surge-mult" style="color:#60A5FA;">1.00x</span></h3>
+            <h3 style="margin:0 0 4px 0; font-size:1.25rem; color:#FFFFFF;">Multiplicateur Actif sur la Plateforme : <span id="live-surge-mult" style="color:#FC5D00;">1.00x</span></h3>
             <div style="font-size:0.84rem; color:#CBD5E1;" id="live-surge-reasons">Tarif standard appliqué actuellement (aucune majoration active).</div>
           </div>
           <div style="display:flex; gap:10px; align-items:center;">
-            <button type="button" class="btn btn-pill" id="btn-save-surge" style="background:#FFFFFF; color:#0B0F1A; font-weight:700;">
+            <button type="button" class="btn btn-pill" id="btn-save-surge" style="background:var(--primary); color:#FFFFFF; font-weight:700;">
               <i data-lucide="zap"></i> Appliquer les Variations
             </button>
           </div>
@@ -235,7 +236,7 @@
       if (simRouteLine) simMap.removeLayer(simRouteLine);
 
       simPickupMarker = L.circleMarker([ptA[1], ptA[0]], { radius: 8, color: '#059669', fillColor: '#059669', fillOpacity: 1 }).addTo(simMap).bindTooltip('Départ');
-      simDestMarker = L.circleMarker([ptB[1], ptB[0]], { radius: 8, color: '#2563EB', fillColor: '#2563EB', fillOpacity: 1 }).addTo(simMap).bindTooltip('Arrivée');
+      simDestMarker = L.circleMarker([ptB[1], ptB[0]], { radius: 8, color: '#FC5D00', fillColor: '#FC5D00', fillOpacity: 1 }).addTo(simMap).bindTooltip('Arrivée');
 
       const r = await routingService.getRoute(ptA, ptB);
       const km = r?.success ? r.distanceKm : 4.2;
@@ -243,7 +244,7 @@
 
       if (r?.success && r.coordinates?.length) {
         const latlngs = r.coordinates.map(c => [c[1], c[0]]);
-        simRouteLine = L.polyline(latlngs, { color: '#2563EB', weight: 4 }).addTo(simMap);
+        simRouteLine = L.polyline(latlngs, { color: '#FC5D00', weight: 4 }).addTo(simMap);
       }
 
       const calc = window.kouriPricingEngine.calculateTripFare({

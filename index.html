@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="KOURI +">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#0B0F1A">
+  <meta name="theme-color" content="#000000">
   <link rel="manifest" href="/manifest.json">
   
   <!-- Favicon & PWA -->
@@ -48,7 +48,7 @@
   <div id="kouri-navbar"></div>
 
   <!-- Hero Section with Interactive Map (Editorial 2-Column Layout) -->
-  <header style="padding-top: clamp(88px, 12vw, 125px); padding-bottom: clamp(40px, 6vw, 70px); background:#FFFFFF;">
+  <header style="padding-top: clamp(88px, 12vw, 125px); padding-bottom: clamp(40px, 6vw, 70px); background:#000000;">
     <div class="container">
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: clamp(32px, 5vw, 56px); align-items: center;">
         
@@ -62,7 +62,7 @@
           </p>
 
           <!-- Interactive Fast Ride Calculator Card -->
-          <div class="card" style="padding: 20px; border-radius: var(--radius-xl); border: 1.5px solid var(--border); box-shadow: var(--shadow-md); margin-bottom: 20px; background: #FFFFFF;">
+          <div class="card" style="padding: 20px; border-radius: var(--radius-xl); border: 1.5px solid var(--border); box-shadow: var(--shadow-md); margin-bottom: 20px; background: var(--surface);">
             
             <!-- Pickup & Destination Inputs -->
             <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px;">
@@ -88,25 +88,25 @@
 
             <!-- Vehicle Category Pill Selector -->
             <div class="hero-categories-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px;">
-              <button type="button" class="hero-cat-btn" data-cat="moto" data-base="150" style="padding: 8px 4px; border-radius: var(--radius-md); border: 1.5px solid var(--border); background: #FFFFFF; cursor: pointer; text-align: center; transition: all var(--transition-fast);">
+              <button type="button" class="hero-cat-btn" data-cat="moto" data-base="150" style="padding: 8px 4px; border-radius: var(--radius-md); border: 1.5px solid var(--border); background: var(--surface-alt); color: var(--text-main); cursor: pointer; text-align: center; transition: all var(--transition-fast);">
                 <div style="display:flex; justify-content:center; margin-bottom:2px;"><i data-lucide="bike" style="width:18px; height:18px; color:var(--ink);"></i></div>
                 <div style="font-size:0.75rem; font-weight:700;">Moto</div>
                 <div style="font-size:0.7rem; color:var(--text-muted);">150 G</div>
               </button>
 
-              <button type="button" class="hero-cat-btn active" data-cat="standard" data-base="350" style="padding: 8px 4px; border-radius: var(--radius-md); border: 1.5px solid var(--ink); background: var(--surface-alt); cursor: pointer; text-align: center; transition: all var(--transition-fast);">
+              <button type="button" class="hero-cat-btn active" data-cat="standard" data-base="350" style="padding: 8px 4px; border-radius: var(--radius-md); border: 1.5px solid var(--primary); background: var(--accent-subtle); color: var(--text-main); cursor: pointer; text-align: center; transition: all var(--transition-fast);">
                 <div style="display:flex; justify-content:center; margin-bottom:2px;"><i data-lucide="car" style="width:18px; height:18px; color:var(--accent);"></i></div>
                 <div style="font-size:0.75rem; font-weight:700;">Klasik</div>
-                <div style="font-size:0.7rem; color:var(--ink); font-weight:700;">350 G</div>
+                <div style="font-size:0.7rem; color:var(--accent); font-weight:700;">350 G</div>
               </button>
 
-              <button type="button" class="hero-cat-btn" data-cat="comfort" data-base="600" style="padding: 8px 4px; border-radius: var(--radius-md); border: 1.5px solid var(--border); background: #FFFFFF; cursor: pointer; text-align: center; transition: all var(--transition-fast);">
+              <button type="button" class="hero-cat-btn" data-cat="comfort" data-base="600" style="padding: 8px 4px; border-radius: var(--radius-md); border: 1.5px solid var(--border); background: var(--surface-alt); color: var(--text-main); cursor: pointer; text-align: center; transition: all var(--transition-fast);">
                 <div style="display:flex; justify-content:center; margin-bottom:2px;"><i data-lucide="sparkles" style="width:18px; height:18px; color:var(--ink);"></i></div>
                 <div style="font-size:0.75rem; font-weight:700;">Konfò</div>
                 <div style="font-size:0.7rem; color:var(--text-muted);">600 G</div>
               </button>
 
-              <button type="button" class="hero-cat-btn" data-cat="van" data-base="1000" style="padding: 8px 4px; border-radius: var(--radius-md); border: 1.5px solid var(--border); background: #FFFFFF; cursor: pointer; text-align: center; transition: all var(--transition-fast);">
+              <button type="button" class="hero-cat-btn" data-cat="van" data-base="1000" style="padding: 8px 4px; border-radius: var(--radius-md); border: 1.5px solid var(--border); background: var(--surface-alt); color: var(--text-main); cursor: pointer; text-align: center; transition: all var(--transition-fast);">
                 <div style="display:flex; justify-content:center; margin-bottom:2px;"><i data-lucide="truck" style="width:18px; height:18px; color:var(--ink);"></i></div>
                 <div style="font-size:0.75rem; font-weight:700;">Van</div>
                 <div style="font-size:0.7rem; color:var(--text-muted);">1,000 G</div>
@@ -151,7 +151,7 @@
             <div id="hero-map">
               <!-- Watermark Logo -->
               <div class="map-watermark" data-kouri-logo data-logo-height="24">
-                <img src="/assets/logo-circle.png" alt="KOURI +" style="height:24px; width:24px; border-radius:50%; object-fit:contain; background:#FFFFFF; border:1px solid rgba(11,15,26,0.1);">
+                <img src="/assets/logo-circle.png" alt="KOURI +" style="height:24px; width:24px; border-radius:50%; object-fit:contain; background:var(--surface); border:1px solid rgba(11,15,26,0.1);">
               </div>
             </div>
 
@@ -168,7 +168,7 @@
   </header>
 
   <!-- Key Features Grid (Editorial Left-Aligned) -->
-  <section style="border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background:#FFFFFF;">
+  <section style="border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background:var(--surface);">
     <div class="container">
       <div style="max-width: 600px; margin-bottom: 48px;">
         <div class="badge badge-primary" style="margin-bottom: 12px;" data-i18n="badge_reliable_tech">Teknoloji Fyab</div>
@@ -264,7 +264,7 @@
   </section>
 
   <!-- Safety & SOS Section -->
-  <section style="border-top: 1px solid var(--border); background:#FFFFFF;">
+  <section style="border-top: 1px solid var(--border); background:#000000;">
     <div class="container">
       <div style="max-width: 720px;">
         <div class="badge badge-danger" style="margin-bottom: 16px;">
@@ -312,9 +312,9 @@
   </section>
 
   <!-- PWA Install Section -->
-  <section id="install-pwa" style="border-top: 1px solid var(--border); background:#FFFFFF;">
+  <section id="install-pwa" style="border-top: 1px solid var(--border); background:#000000;">
     <div class="container">
-      <div class="card" style="padding: 40px; border-radius: var(--radius-xl); border: 1.5px solid var(--ink);">
+      <div class="card" style="padding: 40px; border-radius: var(--radius-xl); border: 1.5px solid var(--primary);">
         <div style="max-width: 650px;">
           <div class="badge badge-primary" style="margin-bottom: 16px;" data-i18n="pwa_badge">Aplikasyon Enstale</div>
           <h2 style="margin-bottom: 16px;" data-i18n="install_pwa_title">Enstale aplikasyon KOURI + sou telefòn ou</h2>
@@ -341,7 +341,7 @@
     <div class="container">
       <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px;">
         <div data-kouri-logo data-logo-height="32">
-          <img src="/assets/logo-circle.png" alt="KOURI +" style="height:32px; width:32px; border-radius:50%; object-fit:contain; background:#FFFFFF; border:1px solid rgba(11,15,26,0.1);">
+          <img src="/assets/logo-circle.png" alt="KOURI +" style="height:32px; width:32px; border-radius:50%; object-fit:contain; background:var(--surface); border:1px solid rgba(11,15,26,0.1);">
         </div>
         <div style="display: flex; gap: 20px; font-size: 0.85rem;">
           <a href="/terms.html" style="color:var(--text-muted);" data-i18n="footer_terms">Kondisyon Itilizasyon</a>
@@ -450,11 +450,11 @@
         document.querySelectorAll('.hero-cat-btn').forEach(b => {
           b.classList.remove('active');
           b.style.borderColor = 'var(--border)';
-          b.style.background = '#FFFFFF';
+          b.style.background = 'var(--surface-alt)';
         });
         btn.classList.add('active');
-        btn.style.borderColor = 'var(--ink)';
-        btn.style.background = 'var(--surface-alt)';
+        btn.style.borderColor = 'var(--primary)';
+        btn.style.background = 'var(--accent-subtle)';
 
         selectedCategory = btn.getAttribute('data-cat') || 'standard';
         recalculateHeroFare();

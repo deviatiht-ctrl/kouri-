@@ -15,7 +15,7 @@ html, body {
   min-height: 100dvh;
   width: 100%;
   max-width: 100vw;
-  background-color: #FFFFFF;
+  background-color: #000000;
   overflow-x: hidden;
   position: relative;
 }
@@ -24,7 +24,7 @@ html, body {
 .admin-drawer-overlay {
   position: fixed;
   inset: 0;
-  background-color: rgba(11, 15, 26, 0.5);
+  background-color: rgba(0, 0, 0, 0.72);
   backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
   z-index: 998;
@@ -41,7 +41,7 @@ html, body {
 /* Sidebar (Desktop) */
 .admin-sidebar {
   width: 260px;
-  background-color: #FFFFFF;
+  background-color: #000000;
   border-right: 1px solid var(--border);
   display: flex;
   flex-direction: column;
@@ -105,7 +105,7 @@ html, body {
 }
 
 .admin-nav-item.active {
-  background-color: var(--ink);
+  background-color: var(--primary);
   color: #FFFFFF;
 }
 
@@ -127,7 +127,7 @@ html, body {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background-color: #FFFFFF;
+  background-color: #000000;
   transition: margin-left var(--transition-normal);
   width: calc(100vw - 260px);
   max-width: calc(100vw - 260px);
@@ -137,7 +137,7 @@ html, body {
 /* Top App Header */
 .admin-header {
   height: 70px;
-  background-color: #FFFFFF;
+  background-color: #000000;
   border-bottom: 1px solid var(--border);
   padding: 0 clamp(12px, 3vw, 28px);
   display: flex;
@@ -244,7 +244,7 @@ html, body {
 }
 
 .kpi-card {
-  background: #FFFFFF;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: 18px 20px;
@@ -313,7 +313,7 @@ html, body {
 
 /* Responsive Card Tables (No horizontal scroll) */
 .data-table-container {
-  background: #FFFFFF;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-xs);

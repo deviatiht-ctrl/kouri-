@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="KOURI +">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#0B0F1A">
+  <meta name="theme-color" content="#000000">
   <link rel="manifest" href="/manifest.json">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -248,7 +248,11 @@
                     <div style="font-size:0.75rem; color:var(--text-muted);">${s.rider_phone || s.rider_email}</div>
                   </td>
                   <td data-label="Forfait"><span class="badge badge-primary">${s.plan_name}</span></td>
-                  <td data-label="Courses">${ridesText}</td>
+                  <td data-label="Courses">
+                    <div><strong>${ridesText}</strong></div>
+                    <div style="font-size:0.71rem; color:var(--text-muted);">Début : ${s.started_at || s.starts_at ? new Date(s.started_at || s.starts_at).toLocaleDateString('fr-FR') : '-'}</div>
+                    <div style="font-size:0.71rem; color:var(--text-muted);">Exp. : ${s.expires_at || s.ends_at ? new Date(s.expires_at || s.ends_at).toLocaleDateString('fr-FR') : '-'}</div>
+                  </td>
                   <td data-label="Chauffeur">
                     ${s.driver_name ? `<strong>${s.driver_name}</strong><div style="font-size:0.72rem; color:var(--text-muted);">${s.driver_plate || ''}</div>` : '<span style="color:var(--text-muted);">Non assigné</span>'}
                   </td>

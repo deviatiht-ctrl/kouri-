@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="KOURI +">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#0B0F1A">
+  <meta name="theme-color" content="#000000">
   <link rel="manifest" href="/manifest.json">
 
   
@@ -239,7 +239,7 @@
               el.style.width = '14px';
               el.style.height = '14px';
               el.style.borderRadius = '50%';
-              el.style.backgroundColor = '#2563EB';
+              el.style.backgroundColor = '#FC5D00';
               el.style.border = '2px solid #FFF';
               el.style.boxShadow = '0 2px 6px rgba(0,0,0,0.4)';
               const icon = window.L.divIcon({ html: el, className: '', iconSize: [14, 14], iconAnchor: [7, 7] });
@@ -265,8 +265,8 @@
             datasets: [{
               label: 'Courses',
               data: [4, 12, 18, 25, 22, 34, 28, 14],
-              borderColor: '#0B0F1A',
-              backgroundColor: 'rgba(11, 15, 26, 0.05)',
+              borderColor: '#FC5D00',
+              backgroundColor: 'rgba(252, 93, 0, 0.14)',
               fill: true,
               tension: 0.35,
               borderWidth: 2.5
@@ -277,7 +277,7 @@
             maintainAspectRatio: false,
             plugins: { legend: { display: false } },
             scales: {
-              y: { beginAtZero: true, grid: { color: '#F1F5F9' } },
+              y: { beginAtZero: true, grid: { color: '#262626' } },
               x: { grid: { display: false } }
             }
           }

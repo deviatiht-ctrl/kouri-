@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="KOURI +">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#0B0F1A">
+  <meta name="theme-color" content="#000000">
   <link rel="manifest" href="/manifest.json">
 
   
@@ -29,7 +29,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
 </head>
-<body style="background:#FFFFFF; min-height:100dvh;">
+<body style="background:#000000; min-height:100dvh;">
 
   <div id="kouri-navbar"></div>
 
@@ -55,7 +55,7 @@
           <i data-lucide="star" style="width:20px; height:20px; fill:#D97706; color:#D97706;"></i>
         </div>
         <div id="driver-rating-count" style="font-size:0.875rem; color:var(--text-muted); margin-bottom:16px;">Chargement de votre note...</div>
-        <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; padding-top:16px; border-top:1px solid var(--border); max-width:520px; margin:0 auto;">
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap:10px; padding-top:16px; border-top:1px solid var(--border); max-width:600px; margin:0 auto;">
           <div>
             <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase;">Points</div>
             <div style="font-weight:800; font-size:1.25rem; color:var(--accent);" id="rating-points-val">100</div>
@@ -65,8 +65,12 @@
             <div style="font-weight:800; font-size:1.25rem; color:var(--success);" id="rating-discipline-val">100%</div>
           </div>
           <div>
+            <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase;">Acceptation</div>
+            <div style="font-weight:800; font-size:1.25rem; color:var(--ink);" id="rating-accept-val">100%</div>
+          </div>
+          <div>
             <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase;">Ponctualité</div>
-            <div style="font-weight:700; font-size:0.95rem; color:var(--ink);" id="rating-punctuality-val">0 à l'heure / 0 retard</div>
+            <div style="font-weight:700; font-size:0.9rem; color:var(--ink);" id="rating-punctuality-val">0 à l'heure / 0 retard</div>
           </div>
         </div>
       </div>
@@ -107,6 +111,7 @@
         const totalRides = Number(driver?.total_rides || 0);
         const pts = Number(driver?.points ?? 100);
         const disc = Number(driver?.discipline_score ?? 100);
+        const acc = Number(driver?.acceptance_rate ?? 100);
         const onTime = Number(driver?.on_time_count ?? 0);
         const late = Number(driver?.late_count ?? 0);
         document.getElementById('driver-rating-score').textContent = ratingNum.toFixed(ratingNum % 1 !== 0 ? 2 : 1);
@@ -115,6 +120,7 @@
           : 'Nouveau compte chauffeur • Note initiale 5.0';
         document.getElementById('rating-points-val').textContent = `${pts} pts`;
         document.getElementById('rating-discipline-val').textContent = `${disc}%`;
+        document.getElementById('rating-accept-val').textContent = `${acc}%`;
         document.getElementById('rating-punctuality-val').textContent = `${onTime} à l'heure / ${late} retard${late > 1 ? 's' : ''}`;
 
         let ratedRides = [];

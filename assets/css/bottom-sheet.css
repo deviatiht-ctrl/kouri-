@@ -9,7 +9,7 @@
   width: 100vw;
   height: 100dvh;
   overflow: hidden;
-  background-color: #FFFFFF;
+  background-color: #000000;
 }
 
 /* Map takes full screen on mobile, left-offset on desktop */
@@ -28,9 +28,9 @@
   right: 0;
   bottom: 0;
   z-index: var(--z-sheet);
-  background: #FFFFFF;
+  background: #000000;
   border-radius: 28px 28px 0 0;
-  box-shadow: 0 -12px 36px rgba(11, 15, 26, 0.12);
+  box-shadow: 0 -12px 36px rgba(0, 0, 0, 0.75);
   border-top: 1px solid var(--border);
   display: flex;
   flex-direction: column;

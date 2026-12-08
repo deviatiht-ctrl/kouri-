@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="KOURI +">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#0B0F1A">
+  <meta name="theme-color" content="#000000">
   <link rel="manifest" href="/manifest.json">
 
   
@@ -29,7 +29,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
 </head>
-<body style="background:#FFFFFF; min-height:100dvh;">
+<body style="background:#000000; min-height:100dvh;">
 
   <div id="kouri-navbar"></div>
 
@@ -51,6 +51,7 @@
               <span class="badge badge-warning" id="driver-verif-badge">Chargement...</span>
               <span class="badge badge-primary" id="driver-rating-badge"><i data-lucide="star" style="width:12px; height:12px; fill:#FFF;"></i> 5.0</span>
               <span class="badge badge-accent" id="driver-points-badge">100 pts • 100% Discipline</span>
+              <span class="badge badge-success" id="driver-accept-badge">Acceptation 100%</span>
             </div>
             <h2 style="font-size:1.5rem; margin-bottom:2px;" id="driver-full-name">Chargement...</h2>
             <div style="color:var(--text-muted); font-size:0.875rem;" id="driver-contact-line">--</div>
@@ -99,7 +100,7 @@
           <!-- Abonnés -->
           <a href="/pages/driver/subscribers.html" style="display:flex; align-items:center; justify-content:space-between; padding:12px; border-radius:var(--radius-md); text-decoration:none; color:var(--ink); background:var(--surface-alt); transition:background 0.15s ease;">
             <div style="display:flex; align-items:center; gap:12px;">
-              <div style="width:36px; height:36px; border-radius:50%; background:rgba(37,99,235,0.1); color:var(--accent); display:flex; align-items:center; justify-content:center;">
+              <div style="width:36px; height:36px; border-radius:50%; background:rgba(252, 93, 0,0.1); color:var(--accent); display:flex; align-items:center; justify-content:center;">
                 <i data-lucide="users" style="width:18px; height:18px;"></i>
               </div>
               <div>
@@ -164,7 +165,7 @@
           <!-- Mes Documents -->
           <a href="/pages/driver/documents.html" style="display:flex; align-items:center; justify-content:space-between; padding:12px; border-radius:var(--radius-md); text-decoration:none; color:var(--ink); background:var(--surface-alt); transition:background 0.15s ease;">
             <div style="display:flex; align-items:center; gap:12px;">
-              <div style="width:36px; height:36px; border-radius:50%; background:rgba(37,99,235,0.1); color:var(--accent); display:flex; align-items:center; justify-content:center;">
+              <div style="width:36px; height:36px; border-radius:50%; background:rgba(252, 93, 0,0.1); color:var(--accent); display:flex; align-items:center; justify-content:center;">
                 <i data-lucide="file-check" style="width:18px; height:18px;"></i>
               </div>
               <div>
@@ -276,10 +277,12 @@
         const totalRides = Number(driver?.total_rides || 0);
         const pts = Number(driver?.points ?? 100);
         const disc = Number(driver?.discipline_score ?? 100);
+        const accRate = Number(driver?.acceptance_rate ?? 100);
         document.getElementById('driver-rating-badge').innerHTML = `<i data-lucide="star" style="width:12px; height:12px; fill:#FFF;"></i> ${ratingVal}`;
         document.getElementById('driver-points-badge').textContent = `${pts} pts • ${disc}% Discipline`;
+        document.getElementById('driver-accept-badge').textContent = `Acceptation ${accRate}%`;
         document.getElementById('hub-rating-badge').textContent = `${ratingVal} ★`;
-        document.getElementById('hub-rating-desc').textContent = `Note moyenne • ${pts} pts • ${disc}% Discipline`;
+        document.getElementById('hub-rating-desc').textContent = `Note ${ratingVal} ★ • ${disc}% Discipline • ${accRate}% Acceptation`;
         document.getElementById('hub-trips-desc').textContent = `${totalRides} trajet${totalRides > 1 ? 's' : ''} enregistré${totalRides > 1 ? 's' : ''}`;
 
         if (driver) {

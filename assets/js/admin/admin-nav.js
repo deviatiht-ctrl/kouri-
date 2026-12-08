@@ -14,7 +14,7 @@ const ADMIN_PAGES = [
     { label: 'Carte en Direct', href: '/pages/admin/live-map.html', icon: 'map' },
     { label: 'Courses', href: '/pages/admin/rides.html', icon: 'navigation' },
     { label: 'Assurance Trajets', href: '/pages/admin/insurance.html', icon: 'shield-plus' },
-    { label: 'Alertes SOS & Tickets', href: '/pages/admin/support.html', icon: 'alert-octagon' },
+    { label: 'Plaintes, Appels & Avis', href: '/pages/admin/support.html', icon: 'headset' },
     { label: 'WhatsApp Gateway', href: '/pages/admin/whatsapp.html', icon: 'message-circle' }
   ]},
   { group: 'Utilisateurs & Équipe', items: [
@@ -39,19 +39,18 @@ const ROLE_ALLOWED_PATHS = {
   admin: null, // All pages allowed
   manager: null, // All pages allowed in strict READ-ONLY mode
   comptable: ['/pages/admin/accounting.html'],
+  responsable_plaintes: ['/pages/admin/support.html'],
   gestionnaire_afflux: [
     '/pages/admin/pricing.html',
     '/pages/admin/zones.html',
-    '/pages/admin/live-map.html',
-    '/pages/admin/dashboard.html'
+    '/pages/admin/live-map.html'
   ],
   controleur: [
     '/pages/admin/drivers.html',
     '/pages/admin/rides.html',
     '/pages/admin/live-map.html',
     '/pages/admin/support.html',
-    '/pages/admin/insurance.html',
-    '/pages/admin/dashboard.html'
+    '/pages/admin/insurance.html'
   ]
 };
 
@@ -59,6 +58,7 @@ const ROLE_LABELS_FR = {
   admin: 'Super Admin',
   comptable: 'Comptable',
   manager: 'Manager (Lecture seule)',
+  responsable_plaintes: 'Responsable Plaintes & Appels',
   gestionnaire_afflux: "Gestionnaire d'Afflux",
   controleur: 'Contrôleur'
 };
@@ -79,6 +79,7 @@ class AdminNav {
 
   getDefaultHome(role) {
     if (role === 'comptable') return '/pages/admin/accounting.html';
+    if (role === 'responsable_plaintes') return '/pages/admin/support.html';
     if (role === 'gestionnaire_afflux') return '/pages/admin/pricing.html';
     if (role === 'controleur') return '/pages/admin/drivers.html';
     return '/pages/admin/dashboard.html';
@@ -106,8 +107,17 @@ class AdminNav {
     this.renderSidebar();
     this.renderHeader(this.currentUser);
 
+    this.ready = true;
+    window.dispatchEvent(new CustomEvent('kouri:admin-nav-ready', {
+      detail: { staffRole: this.staffRole, user: this.currentUser }
+    }));
+
     if (this.staffRole === 'manager') {
       this.enforceReadOnlyManager();
+    }
+    if (this.staffRole === 'responsable_plaintes') {
+      const accessNotice = document.getElementById('support-access-notice');
+      if (accessNotice) accessNotice.style.display = 'flex';
     }
 
     if (window.lucide) window.lucide.createIcons();
@@ -238,6 +248,24 @@ class AdminNav {
       });
     });
 
+    const isRestrictedRole = ['responsable_plaintes', 'comptable', 'gestionnaire_afflux', 'controleur'].includes(this.staffRole);
+    const roleLabel = ROLE_LABELS_FR[this.staffRole] || 'Employé';
+    const footerHtml = isRestrictedRole
+      ? `
+        <div style="font-size:0.74rem; font-weight:700; color:var(--text-muted); padding:8px 10px; border-radius:10px; background:var(--surface-alt); border:1px solid var(--border); margin-bottom:8px; display:flex; align-items:center; gap:6px;">
+          <i data-lucide="lock" style="width:14px; height:14px; flex-shrink:0;"></i>
+          <span>Accès strictement réservé : ${roleLabel}</span>
+        </div>
+        <button type="button" class="btn btn-outline btn-block btn-sm" id="btn-sidebar-logout">
+          <i data-lucide="log-out"></i> <span>Se déconnecter</span>
+        </button>
+      `
+      : `
+        <a href="/pages/rider/home.html" class="btn btn-outline btn-block btn-sm">
+          <i data-lucide="external-link"></i> <span>Voir l'App Passager</span>
+        </a>
+      `;
+
     sidebar.innerHTML = `
       <div class="admin-sidebar-header">
         <div data-kouri-logo data-logo-height="30">
@@ -253,13 +281,14 @@ class AdminNav {
       </nav>
 
       <div class="admin-sidebar-footer">
-        <a href="/pages/rider/home.html" class="btn btn-outline btn-block btn-sm">
-          <i data-lucide="external-link"></i> <span>Voir l'App Passager</span>
-        </a>
+        ${footerHtml}
       </div>
     `;
 
     sidebar.querySelector('#btn-close-drawer')?.addEventListener('click', () => this.closeDrawer());
+    sidebar.querySelector('#btn-sidebar-logout')?.addEventListener('click', () => {
+      if (window.authService) window.authService.signOut();
+    });
     sidebar.querySelectorAll('.admin-nav-item').forEach(link => {
       link.addEventListener('click', () => {
         if (window.innerWidth <= 900) this.closeDrawer();

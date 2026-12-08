@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="KOURI +">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#0B0F1A">
+  <meta name="theme-color" content="#000000">
   <link rel="manifest" href="/manifest.json">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,7 +36,7 @@
       border-radius: var(--radius-md);
       cursor: pointer;
       transition: all 0.18s ease;
-      background: #FFFFFF;
+      background: var(--surface);
     }
     .sub-method-card:hover {
       border-color: rgba(11, 15, 26, 0.4);
@@ -47,7 +47,7 @@
     }
   </style>
 </head>
-<body style="background:#F8FAFC; min-height:100dvh;">
+<body style="background:#000000; min-height:100dvh;">
 
   <div id="kouri-navbar"></div>
 
@@ -233,7 +233,20 @@
           ]);
 
           currentPlans = plansRes.data || [];
-          currentSubscription = (subsRes.data && subsRes.data.length > 0) ? subsRes.data[0] : null;
+          const foundSub = (subsRes.data && subsRes.data.length > 0) ? subsRes.data[0] : null;
+          if (foundSub) {
+            const expIso = foundSub.expires_at || foundSub.ends_at;
+            const isExpired = expIso && Date.now() > new Date(expIso).getTime();
+            const isExhausted = Number(foundSub.rides_total || 0) < 900 && Number(foundSub.rides_used || 0) >= Number(foundSub.rides_total || 0);
+            if (isExpired && foundSub.status === 'active') {
+              await window.db.from('kouriplus_subscriptions').update({ status: 'expired' }).eq('id', foundSub.id);
+              foundSub.status = 'expired';
+            } else if (isExhausted && foundSub.status === 'active') {
+              await window.db.from('kouriplus_subscriptions').update({ status: 'completed' }).eq('id', foundSub.id);
+              foundSub.status = 'completed';
+            }
+          }
+          currentSubscription = (foundSub && ['active', 'pending_payment'].includes(foundSub.status)) ? foundSub : null;
         }
 
         renderActiveSubscription();
@@ -249,7 +262,7 @@
       const container = document.getElementById('active-subscription-section');
       if (!currentSubscription) {
         container.innerHTML = `
-          <div class="card" style="padding:28px; text-align:center; border:1.5px dashed var(--border); background:#FFFFFF;">
+          <div class="card" style="padding:28px; text-align:center; border:1.5px dashed var(--border); background:var(--surface);">
             <div style="width:52px; height:52px; border-radius:50%; background:rgba(245,158,11,0.12); color:#D97706; display:flex; align-items:center; justify-content:center; margin:0 auto 12px auto;">
               <i data-lucide="crown" style="width:24px; height:24px;"></i>
             </div>
@@ -272,9 +285,9 @@
 
       const driverHtml = sub.driver_name
         ? `
-          <div style="display:flex; align-items:center; justify-content:space-between; padding:14px; border:1px solid var(--border); border-radius:var(--radius-lg); flex-wrap:wrap; gap:12px; background:#FFFFFF;">
+          <div style="display:flex; align-items:center; justify-content:space-between; padding:14px; border:1px solid var(--border); border-radius:var(--radius-lg); flex-wrap:wrap; gap:12px; background:var(--surface);">
             <div style="display:flex; align-items:center; gap:14px;">
-              <div style="width:48px; height:48px; border-radius:50%; background:rgba(37,99,235,0.1); color:var(--accent); display:flex; align-items:center; justify-content:center; font-weight:800;">
+              <div style="width:48px; height:48px; border-radius:50%; background:rgba(252, 93, 0,0.1); color:var(--accent); display:flex; align-items:center; justify-content:center; font-weight:800;">
                 <i data-lucide="user-check" style="width:22px; height:22px;"></i>
               </div>
               <div>
@@ -304,7 +317,7 @@
         `;
 
       container.innerHTML = `
-        <div class="card" style="border: 2px solid ${isPending ? 'var(--warning, #D97706)' : 'var(--ink)'}; box-shadow: var(--shadow-sm); background:#FFFFFF;">
+        <div class="card" style="border: 2px solid ${isPending ? 'var(--warning, #D97706)' : 'var(--ink)'}; box-shadow: var(--shadow-sm); background:var(--surface);">
           <div class="card-header">
             <div>
               <span class="badge ${isPending ? 'badge-warning' : 'badge-success'}" style="margin-bottom:6px;">
@@ -327,17 +340,17 @@
 
           <div style="background:var(--surface-alt); border-radius:var(--radius-md); padding:16px; margin-bottom:20px;">
             <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:0.875rem;">
-              <span style="font-weight:600;">Courses disponibles :</span>
+              <span style="font-weight:600;">Courses achetées / restantes :</span>
               <span style="font-weight:800; color:var(--ink);">
-                ${isUnlimited ? 'Illimité' : `${ridesRemaining} sur ${ridesTotal} courses`}
+                ${isUnlimited ? `${ridesUsed} utilisées (Illimité)` : `${ridesRemaining} restantes / ${ridesTotal} achetées (${ridesUsed} utilisées)`}
               </span>
             </div>
             <div style="height:8px; width:100%; background:var(--border); border-radius:var(--radius-full); overflow:hidden;">
               <div style="height:100%; width:${pct}%; background:var(--accent); border-radius:var(--radius-full);"></div>
             </div>
             <div style="display:flex; justify-content:space-between; margin-top:8px; font-size:0.75rem; color:var(--text-muted);">
-              <span>Début : ${formatDateFR(sub.starts_at)}</span>
-              <span>Expiration : ${formatDateFR(sub.ends_at)}</span>
+              <span>Début : ${formatDateFR(sub.started_at || sub.starts_at)}</span>
+              <span>Expiration : ${formatDateFR(sub.expires_at || sub.ends_at)}</span>
             </div>
           </div>
 
@@ -376,7 +389,7 @@
         const ridesLabel = p.rides_count >= 900 ? 'Courses illimitées' : `${p.rides_count} courses incluses`;
 
         return `
-          <div class="card" style="background:#FFFFFF; ${isCurrentPlan ? 'border: 2px solid var(--accent);' : ''}">
+          <div class="card" style="background:var(--surface); ${isCurrentPlan ? 'border: 2px solid var(--accent);' : ''}">
             <div class="card-header" style="align-items:flex-start;">
               <div>
                 <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px; flex-wrap:wrap;">
@@ -507,7 +520,9 @@
         schedule_slot: schedule,
         auto_renew: true,
         starts_at: startsAt.toISOString(),
-        ends_at: endsAt.toISOString()
+        ends_at: endsAt.toISOString(),
+        started_at: startsAt.toISOString(),
+        expires_at: endsAt.toISOString()
       };
 
       const { error } = await window.db.from('kouriplus_subscriptions').insert(payload);

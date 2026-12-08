@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="KOURI +">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#0B0F1A">
+  <meta name="theme-color" content="#000000">
   <link rel="manifest" href="/manifest.json">
 
   
@@ -55,7 +55,7 @@
       width: 80px;
       height: 80px;
       border-radius: 50%;
-      background: rgba(37, 99, 235, 0.15);
+      background: rgba(252, 93, 0, 0.15);
       border: 2px solid var(--accent);
       display: flex;
       align-items: center;
@@ -67,7 +67,7 @@
       position: absolute;
       inset: -12px;
       border-radius: 50%;
-      border: 2px solid rgba(37, 99, 235, 0.35);
+      border: 2px solid rgba(252, 93, 0, 0.35);
       animation: radar-expand 1.8s infinite cubic-bezier(0.215, 0.61, 0.355, 1);
     }
     @keyframes radar-expand {
@@ -194,7 +194,7 @@
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); gap: 6px;">
           <a href="/index.html" style="display: flex; align-items: center; gap: 6px; text-decoration: none; color: var(--ink); flex-shrink: 0;">
             <div data-kouri-logo data-logo-height="26">
-              <img src="/assets/logo-circle.png" alt="KOURI +" style="height:26px; width:26px; border-radius:50%; object-fit:contain; background:#FFFFFF; border:1px solid rgba(11,15,26,0.1);">
+              <img src="/assets/logo-circle.png" alt="KOURI +" style="height:26px; width:26px; border-radius:50%; object-fit:contain; background:var(--surface); border:1px solid rgba(11,15,26,0.1);">
             </div>
           </a>
           <div style="display: flex; align-items: center; gap: 5px; flex-shrink: 0;">
@@ -256,7 +256,7 @@
           <div style="margin-bottom: 10px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
             <h2 style="font-size: 1.25rem; margin:0;" data-i18n="where_to">Où allez-vous ?</h2>
             <div style="display:flex; align-items:center; gap:6px;">
-              <button type="button" id="btn-pick-on-map" class="btn btn-ghost btn-xs" style="font-size:11px; font-weight:700; color:var(--accent); padding:3px 8px; border-radius:9999px; border:1px solid rgba(37,99,235,0.22); background:rgba(37,99,235,0.06); display:inline-flex; align-items:center; gap:4px; cursor:pointer;" title="Placer mon point de départ sur la carte">
+              <button type="button" id="btn-pick-on-map" class="btn btn-ghost btn-xs" style="font-size:11px; font-weight:700; color:var(--accent); padding:3px 8px; border-radius:9999px; border:1px solid rgba(252, 93, 0,0.22); background:rgba(252, 93, 0,0.06); display:inline-flex; align-items:center; gap:4px; cursor:pointer;" title="Placer mon point de départ sur la carte">
                 <i data-lucide="map-pin" style="width:11px; height:11px;"></i> Ajuster sur la carte
               </button>
               <span id="gps-status-indicator" class="badge badge-success" style="font-size:10px; display:inline-flex; align-items:center; gap:3px;">
@@ -438,7 +438,7 @@
           </div>
 
           <!-- Compact 1-Line Optional Accident Insurance (+10%) with (?) Details -->
-          <div id="rider-insurance-card" style="padding:9px 12px; margin:8px 0; border-radius:12px; border:1px solid var(--border); background:#FFFFFF;">
+          <div id="rider-insurance-card" style="padding:9px 12px; margin:8px 0; border-radius:12px; border:1px solid var(--border); background:var(--surface);">
             <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
               <div style="display:flex; align-items:center; gap:8px; min-width:0;">
                 <input type="checkbox" id="chk-ride-insurance" style="width:17px; height:17px; accent-color:var(--accent); cursor:pointer; flex-shrink:0;">
@@ -485,7 +485,7 @@
             </div>
           </div>
 
-          <label id="rider-credit-opt" style="display:none; align-items:center; gap:8px; margin-top:6px; padding:7px 10px; background:rgba(37,99,235,0.06); border:1px solid rgba(37,99,235,0.25); border-radius:10px; font-size:0.75rem; cursor:pointer;">
+          <label id="rider-credit-opt" style="display:none; align-items:center; gap:8px; margin-top:6px; padding:7px 10px; background:rgba(252, 93, 0,0.06); border:1px solid rgba(252, 93, 0,0.25); border-radius:10px; font-size:0.75rem; cursor:pointer;">
             <input type="checkbox" id="chk-use-credit" style="width:15px; height:15px; accent-color:var(--accent);">
             <span id="rider-credit-opt-label">Utiliser mon Crédit KOURI si le solde est insuffisant</span>
           </label>
@@ -557,7 +557,12 @@
                   <div style="font-weight:700; font-size:1rem;" id="driver-name">Mackenzy Pierre</div>
                   <div style="display:flex; align-items:center; gap:4px; font-size:0.8rem; color:var(--text-muted);">
                     <i data-lucide="star" style="width:13px; height:13px; fill:#D97706; color:#D97706;"></i>
-                    <span id="driver-rating">4.92</span> • <span>Toyota Corolla (Noir)</span>
+                    <span id="driver-rating">4.92</span> • <span id="driver-vehicle-label">Véhicule KOURI +</span>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:5px; margin-top:4px; flex-wrap:wrap;">
+                    <span class="badge badge-success" id="driver-badge-avail" style="font-size:9px; padding:2px 6px;">Disponible</span>
+                    <span class="badge badge-primary" id="driver-badge-disc" style="font-size:9px; padding:2px 6px;">Discipline 100%</span>
+                    <span class="badge badge-accent" id="driver-badge-accept" style="font-size:9px; padding:2px 6px;">Acceptation 100%</span>
                   </div>
                 </div>
               </div>
@@ -620,29 +625,34 @@
           </button>
         </div>
 
-        <!-- 6. STEP: COMPLETED & RATING -->
+        <!-- 6. STEP: COMPLETED, REVIEW COMMENT & COMPLAINT -->
         <div id="step-completed" class="step-panel" style="display:none; text-align:center;">
-          <div style="width:56px; height:56px; border-radius:50%; background:var(--success-subtle); color:var(--success); display:flex; align-items:center; justify-content:center; margin:0 auto 14px auto;">
-            <i data-lucide="check" style="width:28px; height:28px;"></i>
+          <div style="width:52px; height:52px; border-radius:50%; background:var(--success-subtle); color:var(--success); display:flex; align-items:center; justify-content:center; margin:0 auto 12px auto;">
+            <i data-lucide="check" style="width:26px; height:26px;"></i>
           </div>
-          <h2 style="font-size:1.5rem; margin-bottom:4px;" data-i18n="trip_completed">Kous la fini!</h2>
-          <div style="font-size:1.5rem; font-weight:800; font-family:var(--font-heading); color:var(--ink); margin-bottom:16px;" id="final-fare-label" data-money-htg="650">
+          <h2 style="font-size:1.4rem; margin-bottom:4px;">Course terminée !</h2>
+          <div style="font-size:1.45rem; font-weight:800; font-family:var(--font-heading); color:var(--ink); margin-bottom:14px;" id="final-fare-label" data-money-htg="650">
             650 HTG
           </div>
 
-          <div style="margin-bottom:20px;">
-            <div style="font-size:0.9rem; font-weight:700; margin-bottom:8px;" data-i18n="rate_trip_title">Ki jan kous la te pase?</div>
-            <div style="display:flex; justify-content:center; gap:8px;" id="star-rating-box">
-              <button type="button" class="btn btn-ghost" style="padding:6px;" data-star="1"><i data-lucide="star" style="width:28px; height:28px; fill:#D97706; color:#D97706;"></i></button>
-              <button type="button" class="btn btn-ghost" style="padding:6px;" data-star="2"><i data-lucide="star" style="width:28px; height:28px; fill:#D97706; color:#D97706;"></i></button>
-              <button type="button" class="btn btn-ghost" style="padding:6px;" data-star="3"><i data-lucide="star" style="width:28px; height:28px; fill:#D97706; color:#D97706;"></i></button>
-              <button type="button" class="btn btn-ghost" style="padding:6px;" data-star="4"><i data-lucide="star" style="width:28px; height:28px; fill:#D97706; color:#D97706;"></i></button>
-              <button type="button" class="btn btn-ghost" style="padding:6px;" data-star="5"><i data-lucide="star" style="width:28px; height:28px; fill:#D97706; color:#D97706;"></i></button>
+          <div style="margin-bottom:14px;">
+            <div style="font-size:0.88rem; font-weight:700; margin-bottom:6px;">Comment s'est passée votre course ?</div>
+            <div style="display:flex; justify-content:center; gap:6px; margin-bottom:10px;" id="star-rating-box">
+              <button type="button" class="btn btn-ghost" style="padding:5px;" data-star="1"><i data-lucide="star" style="width:26px; height:26px; fill:#D97706; color:#D97706;"></i></button>
+              <button type="button" class="btn btn-ghost" style="padding:5px;" data-star="2"><i data-lucide="star" style="width:26px; height:26px; fill:#D97706; color:#D97706;"></i></button>
+              <button type="button" class="btn btn-ghost" style="padding:5px;" data-star="3"><i data-lucide="star" style="width:26px; height:26px; fill:#D97706; color:#D97706;"></i></button>
+              <button type="button" class="btn btn-ghost" style="padding:5px;" data-star="4"><i data-lucide="star" style="width:26px; height:26px; fill:#D97706; color:#D97706;"></i></button>
+              <button type="button" class="btn btn-ghost" style="padding:5px;" data-star="5"><i data-lucide="star" style="width:26px; height:26px; fill:#D97706; color:#D97706;"></i></button>
             </div>
+            <textarea id="rider-rating-comment" class="form-input" rows="2" placeholder="Laissez un commentaire ou avis (optionnel)..." style="font-size:0.84rem;"></textarea>
           </div>
 
-          <button type="button" id="btn-finish-rating" class="btn btn-primary btn-block btn-lg">
-            <span data-i18n="btn_submit_rating">Voye evalyasyon</span>
+          <button type="button" id="btn-finish-rating" class="btn btn-primary btn-block btn-lg btn-pill">
+            <span>Envoyer l'évaluation</span>
+          </button>
+          <button type="button" id="btn-rider-report-problem" class="btn btn-outline btn-block btn-sm btn-pill" style="margin-top:8px;">
+            <i data-lucide="alert-circle" style="width:14px; height:14px;"></i>
+            <span>Signaler un problème / Plainte</span>
           </button>
         </div>
 
@@ -654,12 +664,12 @@
 
   <!-- Slide-out Rider Account & Navigation Drawer -->
   <div id="rider-account-drawer" style="display:none; position:fixed; inset:0; z-index:200; background:rgba(11, 15, 26, 0.45); backdrop-filter:blur(4px);">
-    <div style="position:absolute; top:0; left:0; bottom:0; width:min(360px, 85vw); background:#FFFFFF; box-shadow:var(--shadow-float); display:flex; flex-direction:column; padding:24px; overflow-y:auto;">
+    <div style="position:absolute; top:0; left:0; bottom:0; width:min(360px, 85vw); background:var(--surface); box-shadow:var(--shadow-float); display:flex; flex-direction:column; padding:24px; overflow-y:auto;">
       
       <!-- Drawer Top Bar -->
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
         <div data-kouri-logo data-logo-height="28">
-          <img src="/assets/logo-circle.png" alt="KOURI +" style="height:28px; width:28px; border-radius:50%; object-fit:contain; background:#FFFFFF; border:1px solid rgba(11,15,26,0.1);">
+          <img src="/assets/logo-circle.png" alt="KOURI +" style="height:28px; width:28px; border-radius:50%; object-fit:contain; background:var(--surface); border:1px solid rgba(11,15,26,0.1);">
         </div>
         <button type="button" id="btn-close-user-menu" class="btn btn-ghost btn-sm" style="width:32px; height:32px; padding:0; border-radius:50%; display:flex; align-items:center; justify-content:center;">
           <i data-lucide="x" style="width:18px; height:18px;"></i>
@@ -1075,6 +1085,7 @@
             ? window.kouriPricingEngine.calculateTripFare({
                 pickupCoord,
                 destCoord,
+                routeCoords: currentTripRoute?.coordinates || null,
                 distanceKm,
                 durationMin,
                 categoryId: c.id,
@@ -1098,7 +1109,7 @@
             <div class="vehicle-card-modern ${isSelected ? 'selected' : ''} ${!c.is_active ? 'disabled' : ''}"
                  data-cat="${c.id}"
                  data-active="${c.is_active ? '1' : '0'}"
-                 style="${!c.is_active ? 'opacity:0.58; cursor:not-allowed; background:#F8FAFC; padding:10px 12px;' : ''}">
+                 style="${!c.is_active ? 'opacity:0.58; cursor:not-allowed; background:var(--surface-alt); padding:10px 12px;' : ''}">
               <div class="vehicle-card-left">
                 <div class="vehicle-icon-circle">
                   <i data-lucide="${iconName}" style="width:22px; height:22px;"></i>
@@ -1123,7 +1134,7 @@
         const activeHtml = activeCats.map(renderVehicleCard).join('');
         const inactiveCats = cats.filter(c => !c.is_active);
         const inactiveGroupHtml = inactiveCats.length > 0 ? `
-          <div style="margin-top:8px; border:1px solid var(--border); border-radius:12px; background:#F8FAFC; overflow:hidden;">
+          <div style="margin-top:8px; border:1px solid var(--border); border-radius:12px; background:var(--surface-alt); overflow:hidden;">
             <button type="button" id="unavailable-cats-toggle" style="width:100%; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 12px; background:transparent; border:none; cursor:pointer; text-align:left; font-size:0.78rem; color:var(--text-muted);">
               <span style="display:flex; align-items:center; gap:6px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
                 <i data-lucide="car" style="width:14px; height:14px; flex-shrink:0;"></i>
@@ -1185,8 +1196,16 @@
         lastPricingCalc.insuranceFee = appliedInsFee;
         lastPricingCalc.clientTotal = lastPricingCalc.grossFare + appliedInsFee;
 
-        if (scopeBadge) scopeBadge.textContent = `${lastPricingCalc.tripScopeLabel} • ${lastPricingCalc.distanceKm.toFixed(1)} km`;
-        if (zonePath) zonePath.textContent = `${lastPricingCalc.pickupZoneName} (${lastPricingCalc.pickupZoneTypeLabel}) → ${lastPricingCalc.destZoneName} (${lastPricingCalc.destZoneTypeLabel})`;
+        if (scopeBadge) {
+          scopeBadge.textContent = lastPricingCalc.zonesCrossedCount > 1
+            ? `${lastPricingCalc.tripScopeLabel} (${lastPricingCalc.zonesCrossedCount} zones) • ${lastPricingCalc.distanceKm.toFixed(1)} km`
+            : `${lastPricingCalc.tripScopeLabel} • ${lastPricingCalc.distanceKm.toFixed(1)} km`;
+        }
+        if (zonePath) {
+          zonePath.textContent = lastPricingCalc.zonesCrossedCount > 1 && lastPricingCalc.zonesCrossedLabels
+            ? lastPricingCalc.zonesCrossedLabels
+            : `${lastPricingCalc.pickupZoneName} (${lastPricingCalc.pickupZoneTypeLabel}) → ${lastPricingCalc.destZoneName} (${lastPricingCalc.destZoneTypeLabel})`;
+        }
         if (zoneRule) zoneRule.textContent = lastPricingCalc.ruleLabel;
 
         if (surgeBadge) {
@@ -1421,8 +1440,10 @@
     });
 
     // -------------------------------------------------------------
-    // Active Subscription Detection
+    // Active Subscription Detection (With Date & Quota Enforcement)
     // -------------------------------------------------------------
+    let activeRiderSubscription = null;
+
     async function checkActiveSubscription() {
       try {
         const session = await window.authService.getCurrentUser();
@@ -1443,14 +1464,35 @@
         }
 
         if (activeSub) {
+          const expIso = activeSub.expires_at || activeSub.ends_at;
+          const isExpired = expIso && Date.now() > new Date(expIso).getTime();
+          const isUnlimited = Number(activeSub.rides_total || 0) >= 900;
+          const rem = Math.max(0, Number(activeSub.rides_total || 0) - Number(activeSub.rides_used || 0));
+
+          if (isExpired) {
+            try { await window.db.from('kouriplus_subscriptions').update({ status: 'expired' }).eq('id', activeSub.id); } catch (e) {}
+            activeSub = null;
+          } else if (!isUnlimited && rem <= 0) {
+            try { await window.db.from('kouriplus_subscriptions').update({ status: 'completed' }).eq('id', activeSub.id); } catch (e) {}
+            activeSub = null;
+          }
+        }
+
+        activeRiderSubscription = activeSub;
+
+        if (activeSub) {
           const banner = document.getElementById('sub-vip-card');
+          const expIso = activeSub.expires_at || activeSub.ends_at;
+          const expStr = expIso ? new Date(expIso).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' }) : '';
+          const rem = Math.max(0, (activeSub.rides_total || 0) - (activeSub.rides_used || 0));
           if (banner) {
             banner.style.display = 'flex';
             const titleEl = document.getElementById('sub-vip-title');
             if (titleEl) titleEl.textContent = `Pass Actif : ${activeSub.plan_name}`;
             const meta = document.getElementById('sub-vip-meta');
-            const rem = Math.max(0, (activeSub.rides_total || 0) - (activeSub.rides_used || 0));
-            if (meta) meta.textContent = `${activeSub.rides_total >= 900 ? 'Illimité' : rem + ' courses restantes'} • 0 HTG`;
+            if (meta) {
+              meta.textContent = `${activeSub.rides_total >= 900 ? 'Illimité' : rem + ' courses restantes'}${expStr ? ` • Exp. ${expStr}` : ''} • 0 HTG`;
+            }
           }
           const subAppBadge = document.getElementById('sub-active-banner');
           if (subAppBadge) subAppBadge.style.display = 'flex';
@@ -1768,6 +1810,28 @@
         if (callBtn && updated.driver_phone) callBtn.href = `tel:${updated.driver_phone}`;
         document.getElementById('trip-status-text').textContent = isHt ? 'Chofè a aksepte, l ap vini' : 'Chauffeur en route';
         document.getElementById('driver-eta-label').textContent = updated.eta_label || '3 min';
+
+        // Load real driver availability, discipline & acceptance rate (EXPERLOG D)
+        if (window.db && updated.driver_id) {
+          window.db.from('kouriplus_drivers')
+            .select('is_online, discipline_score, acceptance_rate, rating, vehicle_make, vehicle_model, vehicle_color')
+            .eq('id', updated.driver_id)
+            .maybeSingle()
+            .then(({ data: drv }) => {
+              if (!drv) return;
+              const ratEl = document.getElementById('driver-rating');
+              if (ratEl && drv.rating != null) ratEl.textContent = Number(drv.rating).toFixed(2);
+              const vehEl = document.getElementById('driver-vehicle-label');
+              if (vehEl && drv.vehicle_make) vehEl.textContent = `${drv.vehicle_make} ${drv.vehicle_model || ''}${drv.vehicle_color ? ` (${drv.vehicle_color})` : ''}`.trim();
+              const avEl = document.getElementById('driver-badge-avail');
+              if (avEl) avEl.textContent = drv.is_online ? 'En ligne (En course)' : 'Assigné';
+              const dscEl = document.getElementById('driver-badge-disc');
+              if (dscEl) dscEl.textContent = `Discipline ${drv.discipline_score ?? 100}%`;
+              const accEl = document.getElementById('driver-badge-accept');
+              if (accEl) accEl.textContent = `Acceptation ${drv.acceptance_rate ?? 100}%`;
+            }).catch(() => {});
+        }
+
         showStep('step-assigned', 'half');
         showToast('success', isHt ? 'Chofè Twouve!' : 'Chauffeur Trouvé !', `${updated.driver_name || (isHt ? 'Yon chofè' : 'Un chauffeur')} ${isHt ? 'aksepte kous ou a epi l ap vini.' : 'a accepté votre course et est en route.'}`);
       } else if (updated.status === 'arrived') {
@@ -1975,6 +2039,9 @@
           pickup_zone_type: calc.pickupZoneType || null,
           dest_zone_name: calc.destZoneName || null,
           dest_zone_type: calc.destZoneType || null,
+          zones_crossed_count: Number(calc.zonesCrossedCount || 1),
+          zones_crossed_labels: calc.zonesCrossedLabels || null,
+          subscription_id: paymentMethod === 'subscription' ? (activeRiderSubscription?.id || null) : null,
           pricing_rule_applied: calc.ruleLabel || null,
           surge_multiplier: Number(calc.surgeMultiplier || 1.0),
           surge_reasons: Array.isArray(calc.surgeReasons) ? calc.surgeReasons.join(', ') : null,
@@ -1991,6 +2058,22 @@
 
         if (rideErr || !newRide) {
           throw new Error(rideErr?.message || (isHt ? 'Pa t kapab voye demann kous la.' : 'Impossible d\'envoyer la demande de course.'));
+        }
+
+        // Decrement remaining subscription / bulk pack rides atomically
+        if (paymentMethod === 'subscription' && activeRiderSubscription?.id) {
+          try {
+            const nextUsed = Number(activeRiderSubscription.rides_used || 0) + 1;
+            const totalAllowed = Number(activeRiderSubscription.rides_total || 20);
+            const nextStatus = (totalAllowed < 900 && nextUsed >= totalAllowed) ? 'completed' : 'active';
+            await window.db.from('kouriplus_subscriptions').update({
+              rides_used: nextUsed,
+              status: nextStatus,
+              updated_at: new Date().toISOString()
+            }).eq('id', activeRiderSubscription.id);
+            activeRiderSubscription.rides_used = nextUsed;
+            activeRiderSubscription.status = nextStatus;
+          } catch (e) {}
         }
 
         activeRideId = newRide.id;
@@ -2058,9 +2141,30 @@
       }
     });
 
-    document.getElementById('btn-sos-rider')?.addEventListener('click', () => {
-      if (confirm('Èske w nan yon ijans reyèl? Bouton sa a voye kowòdone GPS ou imedyatman bay sant sekirite nou.')) {
-        showToast('error', 'SOS AKTIVE', 'Ekip sipò ak sekirite KOURI ap kontakte w imedyatman.');
+    document.getElementById('btn-sos-rider')?.addEventListener('click', async () => {
+      if (confirm('Êtes-vous dans une urgence réelle ? Ce bouton transmet votre position au centre de sécurité KOURI +.')) {
+        if (window.db) {
+          try {
+            const sess = await window.authService.getCurrentUser();
+            const prof = sess?.profile || {};
+            await window.db.from('kouriplus_complaints').insert({
+              ticket_code: `SOS-${Math.floor(1000 + Math.random() * 9000)}`,
+              type: 'sos',
+              channel: 'in_app',
+              priority: 'urgente',
+              status: 'ouvert',
+              subject: 'Alerte SOS Passager pendant course',
+              description: `GPS: ${pickupCoord[1]}, ${pickupCoord[0]}`,
+              rider_name: prof.full_name || 'Passager KOURI',
+              rider_contact: prof.phone || null,
+              driver_name: document.getElementById('driver-name')?.textContent || null,
+              ride_id: activeRideId || null,
+              assigned_to_role: 'controleur',
+              created_by: prof.email || 'rider'
+            });
+          } catch (e) {}
+        }
+        showToast('error', 'SOS ACTIVÉ', 'L\'équipe support et sécurité KOURI + vous contacte immédiatement.');
       }
     });
 
@@ -2077,9 +2181,14 @@
     });
 
     document.getElementById('btn-finish-rating')?.addEventListener('click', async () => {
+      const commentEl = document.getElementById('rider-rating-comment');
+      const commentText = commentEl ? commentEl.value.trim() : '';
       if (window.db && activeRideId && !String(activeRideId).startsWith('sim_ride_')) {
         try {
-          await window.db.from('rides').update({ rating: selectedRatingStars }).eq('id', activeRideId);
+          await window.db.from('rides').update({
+            rating: selectedRatingStars,
+            rating_comment: commentText || null
+          }).eq('id', activeRideId);
           if (activeRideDriverId) {
             const ptsMap = { 5: 10, 4: 5, 3: 1, 2: -5, 1: -10 };
             const delta = ptsMap[selectedRatingStars] ?? 0;
@@ -2092,7 +2201,39 @@
           }
         } catch (e) {}
       }
-      showToast('success', 'Merci !', `Votre note (${selectedRatingStars}/5) a été enregistrée avec succès.`);
+      if (commentEl) commentEl.value = '';
+      showToast('success', 'Merci !', `Votre évaluation (${selectedRatingStars}/5) a été enregistrée.`);
+      showStep('step-location', 'half');
+      updateRouteAndMap();
+    });
+
+    document.getElementById('btn-rider-report-problem')?.addEventListener('click', async () => {
+      const commentEl = document.getElementById('rider-rating-comment');
+      const desc = commentEl?.value.trim() || prompt('Décrivez le problème rencontré durant votre course :');
+      if (!desc) return;
+      if (window.db) {
+        try {
+          const sess = await window.authService.getCurrentUser();
+          const prof = sess?.profile || {};
+          await window.db.from('kouriplus_complaints').insert({
+            ticket_code: `PLT-${Math.floor(1000 + Math.random() * 9000)}`,
+            type: 'plainte',
+            channel: 'in_app',
+            priority: selectedRatingStars <= 2 ? 'haute' : 'moyenne',
+            status: 'ouvert',
+            subject: 'Signalement client après course',
+            description: desc,
+            rider_name: prof.full_name || 'Passager KOURI',
+            rider_contact: prof.phone || null,
+            driver_name: document.getElementById('driver-name')?.textContent || null,
+            ride_id: activeRideId ? String(activeRideId).slice(0, 12) : null,
+            assigned_to_role: 'responsable_plaintes',
+            created_by: prof.email || 'rider'
+          });
+        } catch (e) {}
+      }
+      if (commentEl) commentEl.value = '';
+      showToast('success', 'Plainte transmise', 'Notre Responsable Plaintes & Appels a bien reçu votre signalement.');
       showStep('step-location', 'half');
       updateRouteAndMap();
     });

@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="KOURI +">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#0B0F1A">
+  <meta name="theme-color" content="#000000">
   <link rel="manifest" href="/manifest.json">
 
   
@@ -31,15 +31,15 @@
   <style>
     /* Liquid Glass Balance Card */
     .wallet-hero-card {
-      background: linear-gradient(135deg, #0B0F1A 0%, #151F32 60%, #0F172A 100%);
+      background: linear-gradient(135deg, #0A0A0A 0%, #1F0D03 65%, #331302 100%);
       color: #FFFFFF;
       border-radius: 24px;
       padding: 30px;
       margin-bottom: 24px;
       position: relative;
       overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 20px 45px -12px rgba(11, 15, 26, 0.35);
+      border: 1px solid rgba(252, 93, 0, 0.35);
+      box-shadow: 0 20px 45px -12px rgba(252, 93, 0, 0.22);
     }
     .wallet-hero-card::before {
       content: '';
@@ -48,7 +48,7 @@
       right: -50px;
       width: 180px;
       height: 180px;
-      background: radial-gradient(circle, rgba(37, 99, 235, 0.3) 0%, transparent 70%);
+      background: radial-gradient(circle, rgba(252, 93, 0, 0.3) 0%, transparent 70%);
       border-radius: 50%;
       pointer-events: none;
     }
@@ -82,8 +82,8 @@
       justify-content: space-between;
       padding: 14px 16px;
       border-radius: 16px;
-      border: 1.5px solid var(--border, #E2E8F0);
-      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
       cursor: pointer;
       transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
     }
@@ -97,9 +97,9 @@
       box-shadow: 0 4px 16px rgba(220, 38, 38, 0.12);
     }
     .method-pill-btn.selected[data-method="natcash"] {
-      border-color: #2563EB;
-      background: rgba(37, 99, 235, 0.05);
-      box-shadow: 0 4px 16px rgba(37, 99, 235, 0.12);
+      border-color: #FC5D00;
+      background: rgba(252, 93, 0, 0.05);
+      box-shadow: 0 4px 16px rgba(252, 93, 0, 0.12);
     }
     .method-pill-btn.selected[data-method="pos_cash"] {
       border-color: #10B981;
@@ -110,7 +110,7 @@
     /* Quick Amount Chips */
     .chip-btn {
       border: 1px solid var(--border);
-      background: var(--surface-alt, #F1F5F9);
+      background: var(--surface-alt);
       border-radius: 9999px;
       padding: 6px 14px;
       font-size: 0.85rem;
@@ -120,13 +120,14 @@
       transition: all 0.15s ease;
     }
     .chip-btn:hover {
-      background: #E2E8F0;
+      background: var(--surface-hover);
+      border-color: var(--primary);
       transform: scale(1.02);
     }
     .chip-btn.active {
-      background: var(--ink);
+      background: var(--primary);
       color: #FFFFFF;
-      border-color: var(--ink);
+      border-color: var(--primary);
     }
 
     /* Pulse animation for POS waiting */
@@ -148,7 +149,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
 </head>
-<body style="background:#F8FAFC; min-height:100dvh; display:flex; flex-direction:column;">
+<body style="background:#000000; min-height:100dvh; display:flex; flex-direction:column;">
 
   <!-- Desktop Header -->
   <div id="kouri-navbar"></div>
@@ -176,7 +177,7 @@
         <div style="font-size:0.92rem; opacity:0.78; margin-bottom:24px;" id="wallet-balance-usd">≈ $0.00 USD (To: 132.00)</div>
 
         <div class="wallet-actions-row" style="display:flex; gap:12px; flex-wrap:wrap;">
-          <button type="button" id="btn-open-topup" class="btn btn-pill" style="background:#FFFFFF; color:var(--ink); font-weight:700; padding:12px 20px; box-shadow:0 4px 15px rgba(0,0,0,0.15); display:inline-flex; align-items:center; gap:8px;">
+          <button type="button" id="btn-open-topup" class="btn btn-pill" style="background:var(--surface); color:var(--ink); font-weight:700; padding:12px 20px; box-shadow:0 4px 15px rgba(0,0,0,0.15); display:inline-flex; align-items:center; gap:8px;">
             <i data-lucide="plus-circle" style="width:18px; height:18px; color:var(--accent);"></i>
             <span>Rechaje Bous la</span>
           </button>
@@ -188,7 +189,7 @@
       </div>
 
       <!-- Top-up Methods Card -->
-      <div id="topup-card" class="card" style="display:none; padding:24px; margin-bottom:24px; border-radius:20px; border:1.5px solid var(--accent); background:#FFFFFF; box-shadow:0 10px 30px rgba(0,0,0,0.06);">
+      <div id="topup-card" class="card" style="display:none; padding:24px; margin-bottom:24px; border-radius:20px; border:1.5px solid var(--accent); background:var(--surface); box-shadow:0 10px 30px rgba(0,0,0,0.06);">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
           <div>
             <h3 style="font-size:1.2rem; font-weight:700; margin-bottom:2px;">Chwazi Mwayen Rechaj</h3>
@@ -212,13 +213,13 @@
 
           <div class="method-pill-btn" data-method="natcash">
             <div style="display:flex; align-items:center; gap:10px;">
-              <div style="width:34px; height:34px; border-radius:8px; background:rgba(37,99,235,0.1); color:#2563EB; display:flex; align-items:center; justify-content:center; overflow:hidden;">
+              <div style="width:34px; height:34px; border-radius:8px; background:rgba(252, 93, 0,0.1); color:#FC5D00; display:flex; align-items:center; justify-content:center; overflow:hidden;">
                 <img src="/assets/img/natcash-logo.svg" alt="NatCash" class="pay-logo-natcash" style="width:24px; height:24px; object-fit:contain;" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
                 <i data-lucide="smartphone" style="width:18px; height:18px; display:none;"></i>
               </div>
-              <span style="font-weight:700; color:#2563EB;">NatCash</span>
+              <span style="font-weight:700; color:#FC5D00;">NatCash</span>
             </div>
-            <i data-lucide="check-circle" class="method-check" style="width:18px; height:18px; color:#2563EB; display:none;"></i>
+            <i data-lucide="check-circle" class="method-check" style="width:18px; height:18px; color:#FC5D00; display:none;"></i>
           </div>
 
           <div class="method-pill-btn" data-method="pos_cash">
@@ -248,7 +249,7 @@
           <p style="font-size:0.86rem; margin:0 0 14px 0; color:var(--text-muted); line-height:1.4;">
             Rendez-vous dans n'importe quel kiosque ou comptoir agréé KOURI avec vos espèces. Présentez ce code PIN unique ou votre numéro de téléphone à l'agent.
           </p>
-          <div style="display:flex; justify-content:space-between; align-items:center; background:#FFF; padding:12px 16px; border-radius:12px; border:1px solid #10B981; box-shadow:0 2px 8px rgba(16,185,129,0.1);">
+          <div style="display:flex; justify-content:space-between; align-items:center; background:var(--surface); padding:12px 16px; border-radius:12px; border:1px solid #10B981; box-shadow:0 2px 8px rgba(16,185,129,0.1);">
             <div>
               <div style="font-size:0.75rem; text-transform:uppercase; color:var(--text-muted); font-weight:600;">Code PIN de Dépôt Cash</div>
               <strong id="pos-display-pin" style="font-size:1.4rem; letter-spacing:0.2em; color:var(--ink); font-family:var(--font-heading);">--- ---</strong>
@@ -289,7 +290,7 @@
       </div>
 
       <!-- Transactions History -->
-      <div class="card" style="padding:24px; border-radius:20px; background:#FFFFFF; border:1px solid var(--border);">
+      <div class="card" style="padding:24px; border-radius:20px; background:var(--surface); border:1px solid var(--border);">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
           <div>
             <h3 style="font-size:1.15rem; font-weight:700; margin-bottom:2px;" data-i18n="transaction_history">Dènye Tranzaksyon yo</h3>

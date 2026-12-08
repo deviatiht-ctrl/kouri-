@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
-  <meta name="theme-color" content="#0B0F1A">
+  <meta name="theme-color" content="#000000">
   <link rel="manifest" href="/manifest.json">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -42,6 +42,18 @@
             <button type="button" class="btn btn-outline btn-sm" id="btn-refresh-accounting"><i data-lucide="refresh-cw"></i> Actualiser</button>
             <button type="button" class="btn btn-primary btn-sm" id="btn-export-csv"><i data-lucide="download"></i> Exporter Grand Livre (CSV)</button>
           </div>
+        </div>
+
+        <!-- Escalated Dossiers from Service Plaintes -->
+        <div id="acc-escalated-card" class="card" style="display:none; margin-bottom:20px; border:1.5px solid rgba(252, 93, 0,0.35); background:rgba(252, 93, 0,0.04);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <i data-lucide="inbox" style="width:18px; height:18px; color:var(--accent);"></i>
+              <h3 style="margin:0; font-size:1.05rem;">Dossiers Transmis à la Comptabilité</h3>
+            </div>
+            <span class="badge badge-accent" id="acc-escalated-count">0 dossier</span>
+          </div>
+          <div id="acc-escalated-list" style="display:flex; flex-direction:column; gap:8px;"></div>
         </div>
 
         <!-- Primary Financial KPIs -->
@@ -181,10 +193,13 @@
           </table>
         </div>
 
-        <!-- Per-Driver Balance Summary -->
+        <!-- Per-Driver Balance Summary With Search & Inspect -->
         <div class="data-table-container" style="margin-bottom:24px;">
-          <div class="table-toolbar">
-            <h3 class="card-title">Situation Financière par Chauffeur</h3>
+          <div class="table-toolbar" style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+            <h3 class="card-title" style="margin:0;">Situation Financière par Chauffeur</h3>
+            <div style="display:flex; align-items:center; gap:8px; flex:1; max-width:340px;">
+              <input type="text" id="acc-driver-search" class="form-input" placeholder="Rechercher un chauffeur (nom, tél, plaque)..." style="padding:7px 12px; font-size:0.84rem;">
+            </div>
           </div>
           <table class="data-table">
             <thead>
@@ -196,10 +211,11 @@
                 <th>Gains Nets Chauffeur</th>
                 <th>Déjà Versé</th>
                 <th>Solde À Virer</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody id="drv-balances-tbody">
-              <tr><td colspan="7" style="text-align:center; padding:24px; color:var(--text-muted);">Calcul en cours...</td></tr>
+              <tr><td colspan="8" style="text-align:center; padding:24px; color:var(--text-muted);">Calcul en cours...</td></tr>
             </tbody>
           </table>
         </div>
@@ -229,6 +245,131 @@
 
       </div>
     </main>
+  </div>
+
+  <!-- MODAL 1: DRIVER FINANCIAL DOSSIER & DIRECT PAYOUT -->
+  <div id="modal-driver-finance" style="display:none; position:fixed; inset:0; z-index:2000; background:rgba(11,15,26,0.55); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:16px;">
+    <div style="width:100%; max-width:780px; background:var(--surface); border-radius:var(--radius-xl); border:1px solid var(--border); padding:24px; max-height:92dvh; overflow-y:auto; box-shadow:var(--shadow-lg);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--border);">
+        <div>
+          <h3 style="margin:0; font-size:1.18rem;" id="drv-fin-title">Dossier Financier Chauffeur</h3>
+          <div style="font-size:0.8rem; color:var(--text-muted);" id="drv-fin-sub">--</div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-close-drv-fin"><i data-lucide="x"></i></button>
+      </div>
+
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap:10px; margin-bottom:18px; background:var(--surface-alt); padding:12px; border-radius:12px; font-size:0.84rem;">
+        <div><div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase;">Brut Courses</div><strong id="df-gross">0 HTG</strong></div>
+        <div><div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase;">Gains Nets</div><strong id="df-net">0 HTG</strong></div>
+        <div><div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase;">Déjà Versé</div><strong id="df-paid">0 HTG</strong></div>
+        <div><div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase;">Disponible à Payer</div><strong id="df-avail" style="color:var(--accent); font-size:1rem;">0 HTG</strong></div>
+      </div>
+
+      <!-- Direct Payout & Proof Form -->
+      <div class="card" style="padding:16px; margin-bottom:18px; border:1px solid var(--border);">
+        <h4 style="margin:0 0 12px 0; font-size:0.98rem;">Effectuer un Virement Chauffeur & Enregistrer la Preuve</h4>
+        <form id="form-direct-payout">
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:10px; margin-bottom:10px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">Montant Brut (HTG) *</label>
+              <input type="number" id="dp-amount" class="form-input" min="1" step="1" required>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">Canal de Paiement *</label>
+              <select id="dp-channel" class="form-select">
+                <option value="moncash">MonCash (Frais sur chauffeur)</option>
+                <option value="natcash">NatCash (Frais sur chauffeur)</option>
+                <option value="pos">Point de Vente (POS)</option>
+                <option value="bureau">Bureau KOURI + (Sans frais)</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">Référence Transaction *</label>
+              <input type="text" id="dp-ref" class="form-input" placeholder="Ex : MC-2026-9041" required>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:10px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">Preuve de Paiement (Photo reçu / capture)</label>
+              <input type="file" id="dp-proof-file" class="form-input" accept="image/*">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">Notes comptables</label>
+              <input type="text" id="dp-notes" class="form-input" placeholder="Ex : Virement semaine S49">
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:var(--surface-alt); padding:10px 12px; border-radius:10px; font-size:0.84rem;">
+            <div>Frais : <strong id="dp-fee-preview">0 HTG</strong> • Net versé au chauffeur : <strong id="dp-net-preview" style="color:var(--success);">0 HTG</strong></div>
+            <button type="submit" class="btn btn-primary btn-sm"><i data-lucide="send"></i> Valider & Enregistrer le Virement</button>
+          </div>
+        </form>
+      </div>
+
+      <div style="margin-bottom:16px;">
+        <h4 style="font-size:0.95rem; margin-bottom:8px;">Historique & Preuves des Paiements au Chauffeur</h4>
+        <div class="data-table-container">
+          <table class="data-table">
+            <thead><tr><th>Date</th><th>Canal</th><th>Brut</th><th>Net Versé</th><th>Référence</th><th>Preuve</th></tr></thead>
+            <tbody id="drv-fin-wd-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <h4 style="font-size:0.95rem; margin-bottom:8px;">Dernières Transactions / Courses de ce Chauffeur</h4>
+        <div class="data-table-container">
+          <table class="data-table">
+            <thead><tr><th>Date</th><th>Trajet</th><th>Tarif Brut</th><th>Commission</th><th>Gain Net</th></tr></thead>
+            <tbody id="drv-fin-rides-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: CONFIRM PENDING WITHDRAWAL PAYMENT WITH PROOF -->
+  <div id="modal-pay-proof" style="display:none; position:fixed; inset:0; z-index:2050; background:rgba(11,15,26,0.55); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:16px;">
+    <div style="width:100%; max-width:460px; background:var(--surface); border-radius:var(--radius-xl); border:1px solid var(--border); padding:22px; box-shadow:var(--shadow-lg);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 style="margin:0; font-size:1.1rem;">Confirmer Paiement & Preuve</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-close-pay-proof"><i data-lucide="x"></i></button>
+      </div>
+      <form id="form-pay-proof">
+        <div style="font-size:0.85rem; margin-bottom:12px; padding:10px; background:var(--surface-alt); border-radius:10px;" id="pp-summary">--</div>
+        <div class="form-group">
+          <label class="form-label">Numéro / Référence du Virement *</label>
+          <input type="text" id="pp-ref" class="form-input" placeholder="Ex : TRX-882419" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Photo Preuve de Paiement (Optionnel)</label>
+          <input type="file" id="pp-file" class="form-input" accept="image/*">
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn btn-outline btn-md" id="btn-cancel-pay-proof">Annuler</button>
+          <button type="submit" class="btn btn-primary btn-md"><i data-lucide="check-circle"></i> Marquer Payé</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: VIEW STORED PAYMENT PROOF & PRINTABLE RECEIPT -->
+  <div id="modal-view-proof" style="display:none; position:fixed; inset:0; z-index:2100; background:rgba(11,15,26,0.6); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:16px;">
+    <div style="width:100%; max-width:480px; background:var(--surface); border-radius:var(--radius-xl); border:1px solid var(--border); padding:24px; box-shadow:var(--shadow-lg);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px dashed var(--border); padding-bottom:10px;">
+        <h3 style="margin:0; font-size:1.08rem;">Preuve & Reçu de Virement KOURI +</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-close-view-proof"><i data-lucide="x"></i></button>
+      </div>
+      <div id="vp-details" style="font-size:0.86rem; margin-bottom:14px;"></div>
+      <div id="vp-img-box" style="display:none; margin-bottom:14px; text-align:center;">
+        <img id="vp-img" src="" alt="Preuve de paiement" style="max-width:100%; max-height:260px; border-radius:12px; border:1px solid var(--border);">
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button type="button" class="btn btn-outline btn-block" onclick="window.print()"><i data-lucide="printer"></i> Imprimer</button>
+        <button type="button" class="btn btn-primary btn-block" id="btn-done-view-proof">Fermer</button>
+      </div>
+    </div>
   </div>
 
   <script src="/assets/js/supabase.js"></script>
@@ -281,7 +422,7 @@
           labels: ['Commissions Courses', 'Assurance (10%)', 'Recharges Portefeuille', 'Abonnements & Packs'],
           datasets: [{
             data: values,
-            backgroundColor: ['#059669', '#2563EB', '#0B0F1A', '#7C3AED'],
+            backgroundColor: ['#10B981', '#FC5D00', '#FFFFFF', '#A855F7'],
             borderWidth: 0
           }]
         },
@@ -293,28 +434,200 @@
       });
     }
 
+    let allDrvRows = [];
+    let allCompletedRides = [];
+    let allWithdrawalsList = [];
+    let wdSettingsCache = { pos_max_htg: 10000, moncash_fee_rate: 0.02, natcash_fee_rate: 0.02, bureau_fee_rate: 0 };
+    let activeInspectedDriver = null;
+    let pendingProofWithdrawalId = null;
+
+    function renderDriverBalancesTable() {
+      const q = (document.getElementById('acc-driver-search')?.value || '').trim().toLowerCase();
+      const rows = allDrvRows.filter(d => {
+        if (!q) return true;
+        return `${d.name} ${d.phone} ${d.plate}`.toLowerCase().includes(q);
+      });
+      const tbody = document.getElementById('drv-balances-tbody');
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:24px; color:var(--text-muted);">Aucun chauffeur correspondant.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.map(d => {
+        const avail = Math.max(0, d.net - d.paidOut);
+        return `
+          <tr>
+            <td data-label="Chauffeur">
+              <strong>${esc(d.name)}</strong>
+              <div style="font-size:0.74rem; color:var(--text-muted);">${esc(d.phone)}${d.plate ? ` • ${esc(d.plate)}` : ''}</div>
+            </td>
+            <td data-label="Courses">${d.count}</td>
+            <td data-label="Brut">${fmt(d.gross)}</td>
+            <td data-label="Commission">${fmt(d.comm)}</td>
+            <td data-label="Net Chauffeur"><strong>${fmt(d.net)}</strong></td>
+            <td data-label="Déjà Versé">${fmt(d.paidOut)}</td>
+            <td data-label="Solde À Virer"><strong style="color:${avail > 0 ? 'var(--accent)' : 'var(--text-muted)'};">${fmt(avail)}</strong></td>
+            <td data-label="Actions">
+              <button type="button" class="btn btn-primary btn-sm" onclick="openDriverFinanceModal('${d.id}')">
+                <i data-lucide="folder-search" style="width:14px; height:14px;"></i> Inspecter & Payer
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function updateDirectPayoutPreview() {
+      const amt = Number(document.getElementById('dp-amount')?.value || 0);
+      const ch = document.getElementById('dp-channel')?.value || 'moncash';
+      const rateMap = {
+        moncash: Number(wdSettingsCache.moncash_fee_rate ?? 0.02),
+        natcash: Number(wdSettingsCache.natcash_fee_rate ?? 0.02),
+        pos: 0,
+        bureau: Number(wdSettingsCache.bureau_fee_rate ?? 0)
+      };
+      const fee = Math.round(amt * (rateMap[ch] ?? 0));
+      const net = Math.max(0, amt - fee);
+      document.getElementById('dp-fee-preview').textContent = fmt(fee);
+      document.getElementById('dp-net-preview').textContent = fmt(net);
+    }
+
+    function openDriverFinanceModal(driverId) {
+      const d = allDrvRows.find(x => x.id === driverId);
+      if (!d) return;
+      activeInspectedDriver = d;
+      const avail = Math.max(0, Math.round(d.net - d.paidOut));
+      document.getElementById('drv-fin-title').textContent = `Dossier Financier — ${d.name}`;
+      document.getElementById('drv-fin-sub').textContent = `${d.phone || ''}${d.plate ? ` • Plaque : ${d.plate}` : ''}`;
+      document.getElementById('df-gross').textContent = fmt(d.gross);
+      document.getElementById('df-net').textContent = fmt(d.net);
+      document.getElementById('df-paid').textContent = fmt(d.paidOut);
+      document.getElementById('df-avail').textContent = fmt(avail);
+
+      document.getElementById('dp-amount').value = avail > 0 ? String(avail) : '0';
+      document.getElementById('dp-ref').value = '';
+      document.getElementById('dp-notes').value = '';
+      const fInput = document.getElementById('dp-proof-file');
+      if (fInput) fInput.value = '';
+      updateDirectPayoutPreview();
+
+      const drvWithdrawals = allWithdrawalsList.filter(w => w.driver_id === driverId);
+      document.getElementById('drv-fin-wd-tbody').innerHTML = drvWithdrawals.length
+        ? drvWithdrawals.map(w => `
+          <tr>
+            <td data-label="Date">${new Date(w.paid_at || w.created_at).toLocaleDateString('fr-FR')}</td>
+            <td data-label="Canal">${esc((w.channel || '').toUpperCase())}</td>
+            <td data-label="Brut">${fmt(w.gross_amount)}</td>
+            <td data-label="Net Versé"><strong style="color:var(--success);">${fmt(w.net_payout)}</strong></td>
+            <td data-label="Référence"><code>${esc(w.payment_reference || '-')}</code></td>
+            <td data-label="Preuve"><button type="button" class="btn btn-outline btn-sm" onclick="openProofViewer('${w.id}')">Reçu / Preuve</button></td>
+          </tr>
+        `).join('')
+        : `<tr><td colspan="6" style="text-align:center; padding:14px; color:var(--text-muted);">Aucun virement enregistré pour ce chauffeur.</td></tr>`;
+
+      const drvRides = allCompletedRides.filter(r => r.driver_id === driverId).slice(0, 25);
+      document.getElementById('drv-fin-rides-tbody').innerHTML = drvRides.length
+        ? drvRides.map(r => {
+          const fare = Number(r.fare ?? r.estimated_fare ?? 0);
+          const comm = r.commission_amount != null ? Number(r.commission_amount) : Math.round(fare * Number(r.commission_rate ?? 0.20));
+          const net = r.driver_net_fare != null ? Number(r.driver_net_fare) : Math.max(0, fare - comm);
+          return `
+            <tr>
+              <td data-label="Date">${new Date(r.created_at).toLocaleDateString('fr-FR')}</td>
+              <td data-label="Trajet">${esc(r.pickup_address || 'Départ')} → ${esc(r.destination_address || 'Arrivée')}</td>
+              <td data-label="Brut">${fmt(fare)}</td>
+              <td data-label="Commission">${fmt(comm)}</td>
+              <td data-label="Net"><strong style="color:var(--success);">${fmt(net)}</strong></td>
+            </tr>
+          `;
+        }).join('')
+        : `<tr><td colspan="5" style="text-align:center; padding:14px; color:var(--text-muted);">Aucune course terminée trouvée.</td></tr>`;
+
+      document.getElementById('modal-driver-finance').style.display = 'flex';
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function openPayProofModal(wdId) {
+      const w = allWithdrawalsList.find(x => x.id === wdId);
+      if (!w) return;
+      pendingProofWithdrawalId = wdId;
+      document.getElementById('pp-summary').innerHTML = `<strong>${esc(w.driver_name)}</strong> (${esc((w.channel || '').toUpperCase())}) • Net à verser : <strong style="color:var(--success);">${fmt(w.net_payout)}</strong>`;
+      document.getElementById('pp-ref').value = w.payment_reference || `PAY-${Date.now().toString().slice(-6)}`;
+      const pf = document.getElementById('pp-file');
+      if (pf) pf.value = '';
+      document.getElementById('modal-pay-proof').style.display = 'flex';
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function openProofViewer(wdId) {
+      const w = allWithdrawalsList.find(x => x.id === wdId);
+      if (!w) return;
+      document.getElementById('vp-details').innerHTML = `
+        <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--border);"><span>Chauffeur :</span><strong>${esc(w.driver_name)}</strong></div>
+        <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--border);"><span>Canal & Cycle :</span><strong>${esc((w.channel || '').toUpperCase())} (${w.cycle_type === 'monthly' ? 'Mensuel' : 'Hebdomadaire'})</strong></div>
+        <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--border);"><span>Montant Brut :</span><strong>${fmt(w.gross_amount)}</strong></div>
+        <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--border);"><span>Frais Transfert :</span><strong>-${fmt(w.transfer_fee)}</strong></div>
+        <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--border); color:var(--success);"><span>Net Versé :</span><strong>${fmt(w.net_payout)}</strong></div>
+        <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--border);"><span>Référence :</span><code>${esc(w.payment_reference || 'N/A')}</code></div>
+        <div style="display:flex; justify-content:space-between; padding:6px 0;"><span>Traité par / Date :</span><span>${esc(w.processed_by || 'Comptable')} • ${new Date(w.paid_at || w.created_at).toLocaleString('fr-FR')}</span></div>
+      `;
+      const imgBox = document.getElementById('vp-img-box');
+      const img = document.getElementById('vp-img');
+      if (w.proof_url) {
+        img.src = w.proof_url;
+        imgBox.style.display = 'block';
+      } else {
+        imgBox.style.display = 'none';
+      }
+      document.getElementById('modal-view-proof').style.display = 'flex';
+      if (window.lucide) window.lucide.createIcons();
+    }
+
     async function loadAccountingData() {
       if (!window.db) return;
       try {
-        const [ridesRes, paysRes, subsRes, wdRes, drvRes, profRes, setRes] = await Promise.all([
+        const [ridesRes, paysRes, subsRes, wdRes, drvRes, profRes, setRes, escRes] = await Promise.all([
           window.db.from('rides').select('*').order('created_at', { ascending: false }).limit(500),
           window.db.from('kouriplus_payments').select('*').order('created_at', { ascending: false }).limit(300),
           window.db.from('kouriplus_subscriptions').select('*').order('created_at', { ascending: false }).limit(200),
           window.db.from('kouriplus_withdrawals').select('*').order('created_at', { ascending: false }).limit(200),
           window.db.from('kouriplus_drivers').select('*'),
           window.db.from('kouriplus_profiles').select('id, email, credit_used'),
-          window.db.from('kouriplus_platform_settings').select('*').eq('setting_key', 'withdrawals').maybeSingle()
+          window.db.from('kouriplus_platform_settings').select('*').eq('setting_key', 'withdrawals').maybeSingle(),
+          window.db.from('kouriplus_complaints').select('*').eq('assigned_to_role', 'comptable').neq('status', 'resolu').order('created_at', { ascending: false }).limit(20)
         ]);
+
+        const escalatedList = escRes.data || [];
+        const escCard = document.getElementById('acc-escalated-card');
+        if (escCard) {
+          if (escalatedList.length > 0) {
+            escCard.style.display = 'block';
+            document.getElementById('acc-escalated-count').textContent = `${escalatedList.length} dossier(s)`;
+            document.getElementById('acc-escalated-list').innerHTML = escalatedList.map(c => `
+              <div style="background:var(--surface); padding:10px 12px; border-radius:10px; border:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:0.84rem;">
+                <div>
+                  <code>${esc(c.ticket_code)}</code> <strong>${esc(c.subject)}</strong>
+                  <div style="font-size:0.75rem; color:var(--text-muted);">${esc(c.transfer_note || c.report_notes || c.description || '')}</div>
+                </div>
+                <span class="badge badge-accent">${esc(c.driver_name || c.rider_name || 'Dossier')}</span>
+              </div>
+            `).join('');
+          } else {
+            escCard.style.display = 'none';
+          }
+        }
 
         const rides = ridesRes.data || [];
         const payments = paysRes.data || [];
         const subs = subsRes.data || [];
         const withdrawals = wdRes.data || [];
+        allWithdrawalsList = withdrawals;
         const drivers = drvRes.data || [];
         const profiles = profRes.data || [];
 
         if (setRes.data?.setting_value) {
           const sv = setRes.data.setting_value;
+          wdSettingsCache = { ...wdSettingsCache, ...sv };
           document.getElementById('wd-cfg-cycle').value = sv.cycle || 'weekly';
           document.getElementById('wd-cfg-pos-max').value = sv.pos_max_htg ?? 10000;
           document.getElementById('wd-cfg-mc-fee').value = Math.round((sv.moncash_fee_rate ?? 0.02) * 1000) / 10;
@@ -322,11 +635,12 @@
         }
 
         const completedRides = rides.filter(r => r.status === 'completed' || r.status === 'paid' || r.payment_status === 'paid');
+        allCompletedRides = completedRides;
         let grossRides = 0, totalComm = 0, totalIns = 0, insuredCount = 0;
 
         const drvStats = {};
         drivers.forEach(d => {
-          drvStats[d.id] = { id: d.id, name: d.full_name, phone: d.phone, count: 0, gross: 0, comm: 0, net: 0, paidOut: 0 };
+          drvStats[d.id] = { id: d.id, name: d.full_name, phone: d.phone, plate: d.vehicle_plate || '', count: 0, gross: 0, comm: 0, net: 0, paidOut: 0 };
         });
 
         completedRides.forEach(r => {
@@ -379,7 +693,7 @@
 
         renderAccChart([totalComm || 1, totalIns, completedTopups, activeSubsRev]);
 
-        // Withdrawals Table
+        // Withdrawals Table (with Payment Proof support)
         document.getElementById('wd-list-count').textContent = `${withdrawals.length} demande(s)`;
         const wdTbody = document.getElementById('wd-tbody');
         if (withdrawals.length === 0) {
@@ -396,38 +710,25 @@
                 <td data-label="Brut"><strong>${fmt(w.gross_amount)}</strong></td>
                 <td data-label="Frais">${fmt(w.transfer_fee)}</td>
                 <td data-label="Net à Verser"><strong style="color:var(--success);">${fmt(w.net_payout)}</strong></td>
-                <td data-label="Statut"><span class="badge ${stBadge}">${stLabel}</span></td>
+                <td data-label="Statut"><span class="badge ${stBadge}">${stLabel}</span>${w.payment_reference ? `<div style="font-size:0.7rem; color:var(--text-muted); margin-top:2px;"><code>${esc(w.payment_reference)}</code></div>` : ''}</td>
                 <td data-label="Actions">
                   ${(w.status === 'pending' || w.status === 'approved') ? `
-                    <div style="display:flex; gap:6px;">
-                      <button type="button" class="btn btn-primary btn-sm" onclick="processWithdrawal('${w.id}', 'paid')">Marquer Payé</button>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                      <button type="button" class="btn btn-primary btn-sm" onclick="openPayProofModal('${w.id}')">Marquer Payé</button>
                       <button type="button" class="btn btn-danger btn-sm" onclick="processWithdrawal('${w.id}', 'rejected')">Rejeter</button>
                     </div>
-                  ` : `<span style="font-size:0.76rem; color:var(--text-muted);">${w.paid_at ? new Date(w.paid_at).toLocaleDateString('fr-FR') : 'Traité'}</span>`}
+                  ` : (w.status === 'paid'
+                    ? `<button type="button" class="btn btn-outline btn-sm" onclick="openProofViewer('${w.id}')"><i data-lucide="file-check" style="width:13px; height:13px;"></i> Reçu / Preuve</button>`
+                    : `<span style="font-size:0.76rem; color:var(--text-muted);">Rejeté</span>`)}
                 </td>
               </tr>
             `;
           }).join('');
         }
 
-        // Driver Balances Table
-        const drvRows = Object.values(drvStats);
-        document.getElementById('drv-balances-tbody').innerHTML = drvRows.length === 0
-          ? `<tr><td colspan="7" style="text-align:center; padding:24px; color:var(--text-muted);">Aucun chauffeur enregistré.</td></tr>`
-          : drvRows.map(d => {
-            const avail = Math.max(0, d.net - d.paidOut);
-            return `
-              <tr>
-                <td data-label="Chauffeur"><strong>${esc(d.name)}</strong><div style="font-size:0.74rem; color:var(--text-muted);">${esc(d.phone)}</div></td>
-                <td data-label="Courses">${d.count}</td>
-                <td data-label="Brut">${fmt(d.gross)}</td>
-                <td data-label="Commission">${fmt(d.comm)}</td>
-                <td data-label="Net Chauffeur"><strong>${fmt(d.net)}</strong></td>
-                <td data-label="Déjà Versé">${fmt(d.paidOut)}</td>
-                <td data-label="Solde À Virer"><strong style="color:${avail > 0 ? 'var(--accent)' : 'var(--text-muted)'};">${fmt(avail)}</strong></td>
-              </tr>
-            `;
-          }).join('');
+        // Driver Balances Table (Filterable + Inspecter & Payer)
+        allDrvRows = Object.values(drvStats);
+        renderDriverBalancesTable();
 
         // Unified Ledger
         const ledger = [];
@@ -466,9 +767,9 @@
         });
         withdrawals.forEach(w => {
           ledger.push({
-            date: w.created_at,
+            date: w.paid_at || w.created_at,
             source: `Virement Chauffeur (${w.channel})`,
-            party: w.driver_name,
+            party: `${w.driver_name}${w.payment_reference ? ` [${w.payment_reference}]` : ''}`,
             amount: -Number(w.net_payout || 0),
             platformPart: `Frais: ${fmt(w.transfer_fee)}`,
             status: w.status
@@ -496,21 +797,112 @@
       }
     }
 
-    async function processWithdrawal(wdId, nextStatus) {
+    async function processWithdrawal(wdId, nextStatus, { payment_reference = null, proof_url = null } = {}) {
       if (!window.db) return;
       const update = {
         status: nextStatus,
         processed_by: window.adminNav?.currentUser?.email || 'comptable'
       };
-      if (nextStatus === 'paid') update.paid_at = new Date().toISOString();
+      if (nextStatus === 'paid') {
+        update.paid_at = new Date().toISOString();
+        if (payment_reference) update.payment_reference = payment_reference;
+        if (proof_url) update.proof_url = proof_url;
+      }
       const { error } = await window.db.from('kouriplus_withdrawals').update(update).eq('id', wdId);
       if (error) {
         showToast('error', 'Erreur', error.message);
         return;
       }
-      showToast('success', nextStatus === 'paid' ? 'Virement Effectué' : 'Demande Rejetée', 'Le grand livre comptable a été mis à jour.');
+      showToast('success', nextStatus === 'paid' ? 'Virement Effectué & Preuve Archivée' : 'Demande Rejetée', 'Le grand livre comptable a été mis à jour.');
       loadAccountingData();
     }
+
+    document.getElementById('acc-driver-search')?.addEventListener('input', renderDriverBalancesTable);
+    document.getElementById('dp-amount')?.addEventListener('input', updateDirectPayoutPreview);
+    document.getElementById('dp-channel')?.addEventListener('change', updateDirectPayoutPreview);
+
+    document.getElementById('btn-close-drv-fin')?.addEventListener('click', () => { document.getElementById('modal-driver-finance').style.display = 'none'; });
+    document.getElementById('btn-close-pay-proof')?.addEventListener('click', () => { document.getElementById('modal-pay-proof').style.display = 'none'; });
+    document.getElementById('btn-cancel-pay-proof')?.addEventListener('click', () => { document.getElementById('modal-pay-proof').style.display = 'none'; });
+    document.getElementById('btn-close-view-proof')?.addEventListener('click', () => { document.getElementById('modal-view-proof').style.display = 'none'; });
+    document.getElementById('btn-done-view-proof')?.addEventListener('click', () => { document.getElementById('modal-view-proof').style.display = 'none'; });
+
+    document.getElementById('form-direct-payout')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!window.db || !activeInspectedDriver) return;
+      const grossAmt = Number(document.getElementById('dp-amount').value || 0);
+      const channel = document.getElementById('dp-channel').value;
+      const ref = document.getElementById('dp-ref').value.trim();
+      const notes = document.getElementById('dp-notes').value.trim();
+      const avail = Math.max(0, Math.round(activeInspectedDriver.net - activeInspectedDriver.paidOut));
+
+      if (!Number.isFinite(grossAmt) || grossAmt <= 0) {
+        showToast('error', 'Montant invalide', 'Saisissez un montant valide.');
+        return;
+      }
+      if (grossAmt > avail && avail > 0) {
+        showToast('warning', 'Attention', `Le montant demandé (${fmt(grossAmt)}) dépasse le solde disponible (${fmt(avail)}).`);
+        return;
+      }
+      if (channel === 'pos' && grossAmt > Number(wdSettingsCache.pos_max_htg ?? 10000)) {
+        showToast('error', 'Plafond POS', `Le retrait POS est plafonné à ${fmt(wdSettingsCache.pos_max_htg ?? 10000)}.`);
+        return;
+      }
+
+      const rateMap = {
+        moncash: Number(wdSettingsCache.moncash_fee_rate ?? 0.02),
+        natcash: Number(wdSettingsCache.natcash_fee_rate ?? 0.02),
+        pos: 0,
+        bureau: Number(wdSettingsCache.bureau_fee_rate ?? 0)
+      };
+      const fee = Math.round(grossAmt * (rateMap[channel] ?? 0));
+      const net = Math.max(0, grossAmt - fee);
+
+      let proofUrl = null;
+      const f = document.getElementById('dp-proof-file')?.files?.[0];
+      if (f && window.compressImageFile) {
+        try { proofUrl = await window.compressImageFile(f, 900, 0.78); } catch (err) {}
+      }
+
+      const { error } = await window.db.from('kouriplus_withdrawals').insert({
+        driver_id: activeInspectedDriver.id,
+        driver_name: activeInspectedDriver.name,
+        driver_phone: activeInspectedDriver.phone || '',
+        gross_amount: grossAmt,
+        transfer_fee: fee,
+        net_payout: net,
+        channel,
+        cycle_type: wdSettingsCache.cycle || 'weekly',
+        status: 'paid',
+        payment_reference: ref,
+        proof_url: proofUrl,
+        notes: notes || `Virement direct comptable (${ref})`,
+        processed_by: window.adminNav?.currentUser?.email || 'comptable',
+        paid_at: new Date().toISOString()
+      });
+
+      if (error) {
+        showToast('error', 'Erreur', error.message);
+        return;
+      }
+      showToast('success', 'Virement Enregistré', `${fmt(net)} versés à ${activeInspectedDriver.name} (Réf : ${ref}).`);
+      document.getElementById('modal-driver-finance').style.display = 'none';
+      await loadAccountingData();
+    });
+
+    document.getElementById('form-pay-proof')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!pendingProofWithdrawalId) return;
+      const ref = document.getElementById('pp-ref').value.trim();
+      let proofUrl = null;
+      const f = document.getElementById('pp-file')?.files?.[0];
+      if (f && window.compressImageFile) {
+        try { proofUrl = await window.compressImageFile(f, 900, 0.78); } catch (err) {}
+      }
+      document.getElementById('modal-pay-proof').style.display = 'none';
+      await processWithdrawal(pendingProofWithdrawalId, 'paid', { payment_reference: ref, proof_url: proofUrl });
+      pendingProofWithdrawalId = null;
+    });
 
     document.getElementById('btn-save-wd-settings')?.addEventListener('click', async () => {
       const payload = {
