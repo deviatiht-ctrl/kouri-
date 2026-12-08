@@ -48,7 +48,7 @@
   <div id="kouri-navbar"></div>
 
   <!-- Hero Section with Interactive Map (Editorial 2-Column Layout) -->
-  <header style="padding-top: clamp(88px, 12vw, 125px); padding-bottom: clamp(40px, 6vw, 70px); background:#000000;">
+  <header style="padding-top: clamp(88px, 12vw, 125px); padding-bottom: clamp(40px, 6vw, 70px); background: transparent;">
     <div class="container">
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: clamp(32px, 5vw, 56px); align-items: center;">
         
@@ -69,7 +69,7 @@
               <div class="form-group" style="margin-bottom: 0; position:relative;">
                 <div class="input-with-icon" style="position:relative;">
                   <i data-lucide="circle-dot" class="input-icon" style="color:var(--ink);"></i>
-                  <input type="text" id="hero-input-pickup" class="form-input" placeholder="Kote pou pran w lan" value="Aéroport Toussaint Louverture" style="padding-right: 40px;" autocomplete="off">
+                  <input type="text" id="hero-input-pickup" class="form-input" placeholder="Kote pou pran w lan" value="Aéroport Toussaint Louverture" style="padding-right: 44px; text-overflow: ellipsis;" autocomplete="off">
                   <button type="button" id="hero-btn-locate" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--text-muted); cursor:pointer; padding:6px; display:flex; align-items:center; justify-content:center;" title="Itilize pozisyon mwen">
                     <i data-lucide="crosshair" style="width:16px; height:16px;"></i>
                   </button>
@@ -211,7 +211,7 @@
         <h2 data-i18n="pricing_teaser_title">Opsyon machin ki adapte a bezwen ou</h2>
       </div>
 
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
             <i data-lucide="bike" style="width:32px; height:32px; color:var(--ink);"></i>
@@ -224,7 +224,7 @@
           </div>
         </div>
 
-        <div class="card" style="border-color: var(--ink);">
+        <div class="card" style="border-color: var(--primary);">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
             <i data-lucide="car" style="width:32px; height:32px; color:var(--accent);"></i>
             <span class="badge badge-primary" data-i18n="cat_standard_badge">Popilè</span>
@@ -264,7 +264,7 @@
   </section>
 
   <!-- Safety & SOS Section -->
-  <section style="border-top: 1px solid var(--border); background:#000000;">
+  <section style="border-top: 1px solid var(--border); background: transparent;">
     <div class="container">
       <div style="max-width: 720px;">
         <div class="badge badge-danger" style="margin-bottom: 16px;">
@@ -312,7 +312,7 @@
   </section>
 
   <!-- PWA Install Section -->
-  <section id="install-pwa" style="border-top: 1px solid var(--border); background:#000000;">
+  <section id="install-pwa" style="border-top: 1px solid var(--border); background: transparent;">
     <div class="container">
       <div class="card" style="padding: 40px; border-radius: var(--radius-xl); border: 1.5px solid var(--primary);">
         <div style="max-width: 650px;">

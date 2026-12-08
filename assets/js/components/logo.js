@@ -54,12 +54,15 @@ class LogoComponent {
   applyBranding(settings) {
     if (!settings) return;
 
-    // Apply CSS Variables if configured
-    if (settings.primary_color) {
-      document.documentElement.style.setProperty('--ink', settings.primary_color);
+    // Never override --ink with dark colors on the black theme;
+    // only apply non-legacy accent/primary overrides.
+    const isLegacyPrimary = !settings.primary_color || settings.primary_color.toUpperCase() === '#0B0F1A';
+    const isLegacyAccent = !settings.accent_color || settings.accent_color.toUpperCase() === '#2563EB';
+
+    if (!isLegacyPrimary) {
       document.documentElement.style.setProperty('--primary', settings.primary_color);
     }
-    if (settings.accent_color) {
+    if (!isLegacyAccent) {
       document.documentElement.style.setProperty('--accent', settings.accent_color);
     }
 
@@ -100,8 +103,8 @@ class LogoComponent {
       content = `
         <div style="display:inline-flex; align-items:center; gap:8px; white-space:nowrap;">
           ${roundImgTag}
-          <span style="font-family:'Plus Jakarta Sans','Inter',sans-serif; font-size:${Math.max(16, height * 0.55)}px; font-weight:800; letter-spacing:-0.5px; color:var(--ink, #0B0F1A); line-height:1; display:inline-flex; align-items:center; white-space:nowrap;">
-            KOURI <span style="display:inline-flex; align-items:center; justify-content:center; background:#2563EB; color:#FFFFFF; width:${Math.max(16, height * 0.48)}px; height:${Math.max(16, height * 0.48)}px; border-radius:6px; font-size:${Math.max(11, height * 0.35)}px; font-weight:900; vertical-align:middle; margin-left:4px; flex-shrink:0;">+</span>
+          <span style="font-family:'Plus Jakarta Sans','Inter',sans-serif; font-size:${Math.max(16, height * 0.55)}px; font-weight:800; letter-spacing:-0.5px; color:var(--text-main, #FFFFFF); line-height:1; display:inline-flex; align-items:center; white-space:nowrap;">
+            KOURI <span style="display:inline-flex; align-items:center; justify-content:center; background:var(--primary, #FC5D00); color:#FFFFFF; width:${Math.max(16, height * 0.48)}px; height:${Math.max(16, height * 0.48)}px; border-radius:6px; font-size:${Math.max(11, height * 0.35)}px; font-weight:900; vertical-align:middle; margin-left:4px; flex-shrink:0; box-shadow:0 2px 8px rgba(252,93,0,0.45);">+</span>
           </span>
         </div>
       `;

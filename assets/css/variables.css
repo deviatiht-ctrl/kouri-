@@ -27,16 +27,20 @@
 
   /* Neutral Surface, Border & Text Tokens */
   --page-bg: #000000;
-  --surface: #0A0A0A;
-  --surface-alt: #141414;
-  --surface-hover: #1C1C1C;
-  --border: #262626;
-  --border-subtle: #171717;
+  --surface: rgba(12, 12, 12, 0.82);
+  --surface-alt: rgba(24, 20, 18, 0.88);
+  --surface-hover: rgba(34, 26, 22, 0.92);
+  --border: rgba(255, 255, 255, 0.12);
+  --border-subtle: rgba(255, 255, 255, 0.06);
   --border-focus: #FC5D00;
+  --glow-accent: 0 10px 30px -6px rgba(252, 93, 0, 0.42);
+  --bg-gradient-ambient:
+    radial-gradient(ellipse 115% 52% at 50% -6%, rgba(252, 93, 0, 0.78) 0%, rgba(252, 93, 0, 0.36) 38%, rgba(252, 93, 0, 0.08) 64%, transparent 82%),
+    linear-gradient(180deg, #FC5D00 0%, rgba(252, 93, 0, 0.48) 14%, rgba(252, 93, 0, 0.14) 32%, #000000 56%, #000000 100%);
   
   --text-main: #FFFFFF;
-  --text-muted: #A1A1AA;
-  --text-light: #71717A;
+  --text-muted: #D4D4D8;
+  --text-light: #A1A1AA;
   --text-inverse: #000000;
 
   /* Typography */
