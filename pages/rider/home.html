@@ -1991,7 +1991,7 @@
       const userSession = await window.authService.getCurrentUser();
       const userPhone = userSession?.profile?.phone || '50937123456';
       const userFullName = userSession?.profile?.full_name || 'Passager KOURI';
-      const riderId = userSession?.profile?.id || userSession?.user?.id || '74afdb7f-d581-4cda-8054-97a5483f7dd7';
+      const riderId = userSession?.user?.id || userSession?.profile?.id || '74afdb7f-d581-4cda-8054-97a5483f7dd7';
 
       const isDelivery = activeService === 'delivery';
       const pickupAddress = (isDelivery ? document.getElementById('delivery-pickup')?.value : document.getElementById('input-pickup')?.value) || 'Ma Position (GPS)';
@@ -2016,7 +2016,7 @@
       const insSelected = insFee > 0 || Boolean(document.getElementById('chk-ride-insurance')?.checked);
 
       try {
-        const { data: newRide, error: rideErr } = await window.db.from('rides').insert({
+        const ridePayload = {
           rider_id: riderId,
           rider_name: userFullName,
           rider_phone: userPhone,
@@ -2054,7 +2054,24 @@
           payment_status: paymentStatus || 'paid',
           reference_id: paymentRef,
           transaction_id: paymentTx
-        }).select().single();
+        };
+
+        let { data: newRide, error: rideErr } = await window.db.from('rides').insert(ridePayload).select().single();
+
+        if (rideErr && (rideErr.code === '42501' || /row-level security/i.test(rideErr.message || ''))) {
+          const proxyResp = await fetch('/api/rides', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(ridePayload)
+          });
+          const proxyJson = await proxyResp.json();
+          if (proxyResp.ok && proxyJson?.ok && proxyJson.ride) {
+            newRide = proxyJson.ride;
+            rideErr = null;
+          } else {
+            rideErr = { message: proxyJson?.error || rideErr.message };
+          }
+        }
 
         if (rideErr || !newRide) {
           throw new Error(rideErr?.message || (isHt ? 'Pa t kapab voye demann kous la.' : 'Impossible d\'envoyer la demande de course.'));

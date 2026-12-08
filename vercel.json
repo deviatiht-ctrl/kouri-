@@ -8,6 +8,10 @@
     {
       "source": "/api/payment/(.*)",
       "destination": "/api/payment"
+    },
+    {
+      "source": "/api/rides/(.*)",
+      "destination": "/api/rides"
     }
   ],
   "headers": [

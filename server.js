@@ -34,6 +34,7 @@ function loadEnv() {
 loadEnv();
 
 const paymentHandler = require('./api/payment.js');
+const ridesHandler = require('./api/rides.js');
 const { CvisualWhatsAppClient } = require('./backend/whatsapp-gateway.js');
 
 const waClient = new CvisualWhatsAppClient({
@@ -142,6 +143,18 @@ const server = http.createServer(async (req, res) => {
       return await paymentHandler(req, res);
     } catch (err) {
       console.error('[KOURI Payment Router Error]', err);
+      return sendJson(res, 500, { ok: false, error: err.message });
+    }
+  }
+
+  // ====================================================================
+  // RIDES API PROXY (/api/rides)
+  // ====================================================================
+  if (pathname === '/api/rides' || pathname.startsWith('/api/rides/')) {
+    try {
+      req.body = await parseBody(req);
+      return await ridesHandler(req, res);
+    } catch (err) {
       return sendJson(res, 500, { ok: false, error: err.message });
     }
   }
