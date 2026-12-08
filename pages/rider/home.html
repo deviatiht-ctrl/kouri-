@@ -1769,6 +1769,7 @@
           category,
           paymentMethod: 'wallet',
           paymentStatus: 'paid',
+          paidViaWallet: j.paid_via_wallet || 0,
           paidViaCredit: j.paid_via_credit || 0,
           calc
         });
@@ -1983,7 +1984,7 @@
       simBtn.addEventListener('click', () => window.simulateRiderTrip());
     }
 
-    async function dispatchRealRide({ fare, clientTotal = null, category, paymentMethod, paymentStatus, paymentRef = null, paymentTx = null, paidViaCredit = 0, calc = {} }) {
+    async function dispatchRealRide({ fare, clientTotal = null, category, paymentMethod, paymentStatus, paymentRef = null, paymentTx = null, paidViaWallet = 0, paidViaCredit = 0, calc = {} }) {
       showStep('step-searching', 'half');
       lastKnownStatus = 'requested';
 
@@ -2126,6 +2127,22 @@
           });
         }
       } catch (e) {
+        if (paymentMethod === 'wallet' && paymentStatus === 'paid' && (paidViaWallet > 0 || paidViaCredit > 0)) {
+          try {
+            const rfRes = await fetch('/api/payment/refund_wallet', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ user_id: riderId, paid_via_wallet: paidViaWallet, paid_via_credit: paidViaCredit })
+            });
+            const rfJson = await rfRes.json();
+            if (rfRes.ok && rfJson?.ok && typeof rfJson.wallet_balance === 'number') {
+              const hb = document.getElementById('rider-header-bal');
+              if (hb) hb.textContent = `${rfJson.wallet_balance.toLocaleString('fr-FR')} G`;
+              const wbSub = document.getElementById('pay-card-wallet-sub');
+              if (wbSub) wbSub.textContent = `Solde : ${rfJson.wallet_balance.toLocaleString('fr-FR')} HTG`;
+            }
+          } catch (_) {}
+        }
         showToast('error', isHt ? 'Erè' : 'Erreur', e.message || (isHt ? 'Pa t kapab voye demann kous la.' : 'Impossible d\'envoyer la demande de course.'));
         showStep('step-categories', 'full');
       }

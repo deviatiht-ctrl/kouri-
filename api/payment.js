@@ -423,6 +423,35 @@ module.exports = async (req, res) => {
       });
     }
 
+    // 2c. REFUND WALLET (Rollback when ride creation fails after debit)
+    if (action === 'refund_wallet' && req.method === 'POST') {
+      const { user_id, paid_via_wallet = 0, paid_via_credit = 0 } = req.body || {};
+      const uid = asUuidOrNull(user_id);
+      const walletRefund = Math.max(0, Number(paid_via_wallet || 0));
+      const creditRefund = Math.max(0, Number(paid_via_credit || 0));
+      if (!uid || (walletRefund <= 0 && creditRefund <= 0)) {
+        return res.status(400).json({ ok: false, error: 'Paramètres de remboursement invalides.' });
+      }
+      const profRes = await requestJson(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${uid}&select=wallet_balance,credit_used`, {
+        method: 'GET',
+        headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
+      });
+      const prof = Array.isArray(profRes.data) ? profRes.data[0] : null;
+      if (!prof) {
+        return res.status(404).json({ ok: false, error: 'Profil introuvable.' });
+      }
+      const newBalance = Number(prof.wallet_balance || 0) + walletRefund;
+      const newCreditUsed = Math.max(0, Number(prof.credit_used || 0) - creditRefund);
+      const updRes = await requestJson(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${uid}`, {
+        method: 'PATCH',
+        headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}`, 'Prefer': 'return=representation' }
+      }, { wallet_balance: newBalance, credit_used: newCreditUsed });
+      if (updRes.status >= 400) {
+        return res.status(500).json({ ok: false, error: 'Échec du remboursement portefeuille.' });
+      }
+      return res.status(200).json({ ok: true, wallet_balance: newBalance, credit_used: newCreditUsed });
+    }
+
     // 3. PAYMENT SETTINGS & CHANNELS
     if (action === 'config' || action === 'settings') {
       return res.status(200).json({
