@@ -432,24 +432,20 @@ module.exports = async (req, res) => {
       if (!uid || (walletRefund <= 0 && creditRefund <= 0)) {
         return res.status(400).json({ ok: false, error: 'Paramètres de remboursement invalides.' });
       }
-      const profRes = await requestJson(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${uid}&select=wallet_balance,credit_used`, {
-        method: 'GET',
-        headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
+      const rpcRes = await rpcCall('kouriplus_refund_wallet', {
+        p_secret: PAYMENT_SERVER_SECRET,
+        p_user_id: uid,
+        p_wallet_amount: walletRefund,
+        p_credit_amount: creditRefund
       });
-      const prof = Array.isArray(profRes.data) ? profRes.data[0] : null;
-      if (!prof) {
-        return res.status(404).json({ ok: false, error: 'Profil introuvable.' });
+      if (rpcRes.status >= 400 || !rpcRes.data || rpcRes.data.message) {
+        return res.status(500).json({ ok: false, error: rpcRes.data?.message || 'Échec du remboursement portefeuille.' });
       }
-      const newBalance = Number(prof.wallet_balance || 0) + walletRefund;
-      const newCreditUsed = Math.max(0, Number(prof.credit_used || 0) - creditRefund);
-      const updRes = await requestJson(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${uid}`, {
-        method: 'PATCH',
-        headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}`, 'Prefer': 'return=representation' }
-      }, { wallet_balance: newBalance, credit_used: newCreditUsed });
-      if (updRes.status >= 400) {
-        return res.status(500).json({ ok: false, error: 'Échec du remboursement portefeuille.' });
-      }
-      return res.status(200).json({ ok: true, wallet_balance: newBalance, credit_used: newCreditUsed });
+      return res.status(200).json({
+        ok: true,
+        wallet_balance: Number(rpcRes.data.wallet_balance || 0),
+        credit_used: Number(rpcRes.data.credit_used || 0)
+      });
     }
 
     // 3. PAYMENT SETTINGS & CHANNELS
