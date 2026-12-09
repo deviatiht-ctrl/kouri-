@@ -1074,12 +1074,22 @@
           rideId: activeRideId,
           role: 'driver',
           selfName: driverName,
+          selfAvatar: driverObj?.avatar_url || driverObj?.photo_url || '',
           peerName: ride.rider_name || 'Passager KOURI',
+          peerAvatar: ride.rider_avatar || '',
+          peerRoleLabel: 'Passager KOURI +',
           onBadgeUpdate: (count) => {
             const b = document.getElementById('driver-chat-badge');
             if (b) { b.style.display = count > 0 ? 'flex' : 'none'; b.textContent = String(count); }
           }
         });
+        if (window.db && ride.rider_id) {
+          window.db.from('kouriplus_profiles').select('avatar_url, full_name').eq('id', ride.rider_id).maybeSingle().then(({ data: rp }) => {
+            if (rp && (rp.avatar_url || rp.full_name)) {
+              window.kouriComm.updatePeer({ peerName: rp.full_name || ride.rider_name, peerAvatar: rp.avatar_url || '' });
+            }
+          }).catch(() => {});
+        }
       }
 
       if (window.whatsappClient) {

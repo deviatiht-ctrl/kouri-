@@ -12,7 +12,10 @@
       this.rideId = null;
       this.role = 'rider'; // 'rider' | 'driver'
       this.selfName = 'Utilisateur KOURI';
+      this.selfAvatar = '';
       this.peerName = 'Chauffeur KOURI';
+      this.peerAvatar = '';
+      this.peerRoleLabel = 'KOURI +';
       this.channel = null;
       this.messages = [];
       this.unreadCount = 0;
@@ -48,10 +51,13 @@
             <!-- Chat Header -->
             <div style="padding:14px 16px; background:linear-gradient(135deg, #FC5D00 0%, #9E3800 100%); color:#FFFFFF; display:flex; align-items:center; justify-content:space-between; gap:10px;">
               <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-                <div style="width:38px; height:38px; border-radius:50%; background:rgba(0,0,0,0.35); display:flex; align-items:center; justify-content:center; font-weight:800; flex-shrink:0;" id="kouri-chat-avatar">K</div>
+                <div style="width:40px; height:40px; border-radius:50%; background:rgba(0,0,0,0.35); border:1.5px solid rgba(255,255,255,0.45); display:flex; align-items:center; justify-content:center; font-weight:800; flex-shrink:0; overflow:hidden; position:relative;" id="kouri-chat-avatar">
+                  <span id="kouri-chat-avatar-txt">K</span>
+                  <img id="kouri-chat-avatar-img" src="" alt="" style="display:none; width:100%; height:100%; object-fit:cover;">
+                </div>
                 <div style="min-width:0;">
                   <div style="font-weight:800; font-size:0.95rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="kouri-chat-peer">KOURI +</div>
-                  <div style="font-size:0.72rem; opacity:0.9;">Messagerie directe • En ligne</div>
+                  <div style="font-size:0.72rem; opacity:0.9;" id="kouri-chat-sub">Messagerie directe • En ligne</div>
                 </div>
               </div>
               <div style="display:flex; align-items:center; gap:6px;">
@@ -84,15 +90,22 @@
           </div>
         </div>
 
-        <!-- In-App Voice Call Overlay (WhatsApp Style) -->
-        <div id="kouri-call-overlay" style="display:none; position:fixed; inset:0; z-index:10040; background:linear-gradient(180deg, #4A1B00 0%, #120600 40%, #000000 100%); align-items:center; justify-content:center; padding:24px;">
+        <!-- In-App Voice Call Overlay (WhatsApp Style with KOURI+ Logo & Profile) -->
+        <div id="kouri-call-overlay" style="display:none; position:fixed; inset:0; z-index:10040; background:linear-gradient(180deg, #FC5D00 0%, #5A2100 18%, #120600 42%, #000000 100%); align-items:center; justify-content:center; padding:24px;">
           <div style="width:100%; max-width:360px; text-align:center; color:#FFFFFF;">
-            <div style="font-size:0.78rem; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:#FC5D00; margin-bottom:20px;">
-              Appel Audio KOURI +
+            <div style="display:flex; flex-direction:column; align-items:center; gap:6px; margin-bottom:26px;">
+              <img src="/assets/img/logo-white-trimmed.png" alt="KOURI +" style="height:44px; width:auto; object-fit:contain; filter:drop-shadow(0 4px 12px rgba(0,0,0,0.35));">
+              <div style="font-size:0.72rem; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:rgba(255,255,255,0.88);">
+                Appel Audio Sécurisé
+              </div>
             </div>
-            <div style="width:104px; height:104px; border-radius:50%; background:rgba(252,93,0,0.2); border:2.5px solid #FC5D00; display:flex; align-items:center; justify-content:center; margin:0 auto 18px; font-size:2.2rem; font-weight:800; box-shadow:0 0 36px rgba(252,93,0,0.35);" id="kouri-call-avatar">K</div>
-            <h2 style="font-size:1.55rem; font-weight:800; margin:0 0 6px; color:#FFFFFF;" id="kouri-call-peer">Chauffeur KOURI</h2>
-            <div style="font-size:0.95rem; color:#D4D4D8; margin-bottom:44px;" id="kouri-call-status">Appel en cours...</div>
+            <div style="width:116px; height:116px; border-radius:50%; background:rgba(0,0,0,0.55); border:3px solid #FC5D00; display:flex; align-items:center; justify-content:center; margin:0 auto 16px; font-size:2.4rem; font-weight:800; box-shadow:0 0 40px rgba(252,93,0,0.45); overflow:hidden; position:relative;" id="kouri-call-avatar">
+              <span id="kouri-call-avatar-txt">K</span>
+              <img id="kouri-call-avatar-img" src="" alt="" style="display:none; width:100%; height:100%; object-fit:cover;">
+            </div>
+            <h2 style="font-size:1.55rem; font-weight:800; margin:0 0 4px; color:#FFFFFF;" id="kouri-call-peer">Chauffeur KOURI</h2>
+            <div style="font-size:0.8rem; font-weight:600; color:#FCD34D; margin-bottom:8px;" id="kouri-call-sub">KOURI +</div>
+            <div style="font-size:0.95rem; color:#D4D4D8; margin-bottom:42px;" id="kouri-call-status">Appel en cours...</div>
 
             <!-- Outgoing / Connected Controls -->
             <div id="kouri-call-active-controls" style="display:flex; justify-content:center; gap:24px; align-items:center;">
@@ -153,7 +166,7 @@
       if (window.lucide) window.lucide.createIcons();
     }
 
-    async attachRide({ rideId, role, selfName, peerName, onBadgeUpdate, onDelayReceived }) {
+    async attachRide({ rideId, role, selfName, selfAvatar = '', peerName, peerAvatar = '', peerRoleLabel = '', onBadgeUpdate, onDelayReceived }) {
       this._ensureUI();
       if (!rideId) return;
 
@@ -161,7 +174,10 @@
       this.rideId = rideId;
       this.role = role || this.role;
       this.selfName = selfName || this.selfName;
+      if (selfAvatar) this.selfAvatar = selfAvatar;
       this.peerName = peerName || this.peerName;
+      if (peerAvatar) this.peerAvatar = peerAvatar;
+      if (peerRoleLabel) this.peerRoleLabel = peerRoleLabel;
       if (onBadgeUpdate) this.onBadgeUpdate = onBadgeUpdate;
       if (onDelayReceived) this.onDelayReceived = onDelayReceived;
 
@@ -233,16 +249,49 @@
       this.hangupCall(false);
     }
 
+    updatePeer({ peerName, peerAvatar, peerRoleLabel }) {
+      if (peerName) this.peerName = peerName;
+      if (peerAvatar) this.peerAvatar = peerAvatar;
+      if (peerRoleLabel) this.peerRoleLabel = peerRoleLabel;
+      this._updatePeerLabels();
+    }
+
     _updatePeerLabels() {
       const initial = (this.peerName || 'K').trim().charAt(0).toUpperCase();
       const cp = document.getElementById('kouri-chat-peer');
-      const ca = document.getElementById('kouri-chat-avatar');
+      const cs = document.getElementById('kouri-chat-sub');
+      const caTxt = document.getElementById('kouri-chat-avatar-txt');
+      const caImg = document.getElementById('kouri-chat-avatar-img');
       const kp = document.getElementById('kouri-call-peer');
-      const ka = document.getElementById('kouri-call-avatar');
+      const ks = document.getElementById('kouri-call-sub');
+      const kaTxt = document.getElementById('kouri-call-avatar-txt');
+      const kaImg = document.getElementById('kouri-call-avatar-img');
+
       if (cp) cp.textContent = this.peerName;
-      if (ca) ca.textContent = initial;
+      if (cs) cs.textContent = `${this.peerRoleLabel || 'KOURI +'} • En ligne`;
       if (kp) kp.textContent = this.peerName;
-      if (ka) ka.textContent = initial;
+      if (ks) ks.textContent = this.peerRoleLabel || (this.role === 'rider' ? 'Chauffeur KOURI +' : 'Passager KOURI +');
+
+      if (caTxt) caTxt.textContent = initial;
+      if (kaTxt) kaTxt.textContent = initial;
+
+      const applyImg = (imgEl, txtEl) => {
+        if (!imgEl || !txtEl) return;
+        if (this.peerAvatar) {
+          imgEl.src = this.peerAvatar;
+          imgEl.style.display = 'block';
+          txtEl.style.display = 'none';
+          imgEl.onerror = () => {
+            imgEl.style.display = 'none';
+            txtEl.style.display = 'inline';
+          };
+        } else {
+          imgEl.style.display = 'none';
+          txtEl.style.display = 'inline';
+        }
+      };
+      applyImg(caImg, caTxt);
+      applyImg(kaImg, kaTxt);
     }
 
     _emitBadge() {
@@ -490,7 +539,7 @@
           await this.channel.send({
             type: 'broadcast',
             event: 'call_offer',
-            payload: { from: this.role, callerName: this.selfName, sdp: offer }
+            payload: { from: this.role, callerName: this.selfName, callerAvatar: this.selfAvatar, sdp: offer }
           });
         }
       } catch (err) {
@@ -507,6 +556,9 @@
       this.pendingIce = [];
       if (payload.callerName) {
         this.peerName = payload.callerName;
+      }
+      if (payload.callerAvatar) {
+        this.peerAvatar = payload.callerAvatar;
       }
       this.callState = 'ringing';
       this._showCallOverlay('incoming', 'Appel audio entrant KOURI +...');

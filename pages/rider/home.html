@@ -1867,7 +1867,10 @@
             rideId: updated.id || activeRideId,
             role: 'rider',
             selfName: updated.rider_name || 'Passager KOURI',
+            selfAvatar: document.getElementById('drawer-user-avatar')?.src || '',
             peerName: drvName,
+            peerAvatar: document.getElementById('driver-avatar')?.src || '',
+            peerRoleLabel: `Chauffeur • ${updated.vehicle_info || 'KOURI +'}`,
             onBadgeUpdate: (count) => {
               const b = document.getElementById('rider-chat-badge');
               if (b) { b.style.display = count > 0 ? 'flex' : 'none'; b.textContent = String(count); }
@@ -1879,11 +1882,22 @@
         // Load real driver availability, discipline & acceptance rate (EXPERLOG D)
         if (window.db && updated.driver_id) {
           window.db.from('kouriplus_drivers')
-            .select('is_online, discipline_score, acceptance_rate, rating, vehicle_make, vehicle_model, vehicle_color')
+            .select('*')
             .eq('id', updated.driver_id)
             .maybeSingle()
             .then(({ data: drv }) => {
               if (!drv) return;
+              const drvPhoto = drv.avatar_url || drv.photo_url || '';
+              const avImg = document.getElementById('driver-avatar');
+              if (avImg && drvPhoto) avImg.src = drvPhoto;
+              const vehTxt = drv.vehicle_make ? `${drv.vehicle_make} ${drv.vehicle_model || ''}${drv.vehicle_color ? ` (${drv.vehicle_color})` : ''}`.trim() : '';
+              if (window.kouriComm) {
+                window.kouriComm.updatePeer({
+                  peerName: drv.full_name || drvName,
+                  peerAvatar: drvPhoto,
+                  peerRoleLabel: vehTxt ? `Chauffeur • ${vehTxt}` : 'Chauffeur KOURI +'
+                });
+              }
               const ratEl = document.getElementById('driver-rating');
               if (ratEl && drv.rating != null) ratEl.textContent = Number(drv.rating).toFixed(2);
               const vehEl = document.getElementById('driver-vehicle-label');
