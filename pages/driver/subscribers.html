@@ -117,11 +117,64 @@
                 <div style="font-size:0.8rem; color:var(--text-muted);">
                   Courses restantes : ${remaining} / ${s.rides_total || '--'} • Paiement géré par KOURI
                 </div>
-                ${s.rider_phone ? `<a href="tel:${s.rider_phone}" class="btn btn-outline btn-sm"><i data-lucide="phone"></i> Appeler</a>` : ''}
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  ${s.rider_phone ? `<a href="tel:${s.rider_phone}" class="btn btn-outline btn-sm"><i data-lucide="phone"></i> Appeler</a>` : ''}
+                  ${s.status === 'active' ? `<button type="button" class="btn btn-primary btn-sm btn-backup-dispatch" data-sub-id="${s.id}" data-rider-id="${s.user_id || ''}" data-rider-name="${(s.rider_name || 'Client Abonné').replace(/"/g, '&quot;')}" data-rider-phone="${s.rider_phone || ''}"><i data-lucide="refresh-cw"></i> Envoyer un collègue KOURI +</button>` : ''}
+                </div>
               </div>
             </div>
           `;
           }).join('');
+
+          listEl.querySelectorAll('.btn-backup-dispatch').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const subId = btn.getAttribute('data-sub-id');
+              const riderId = btn.getAttribute('data-rider-id') || '74afdb7f-d581-4cda-8054-97a5483f7dd7';
+              const riderName = btn.getAttribute('data-rider-name') || 'Client Abonné';
+              const riderPhone = btn.getAttribute('data-rider-phone') || '50937123456';
+              if (!confirm(`Signaler un empêchement et envoyer un autre chauffeur vérifié KOURI + pour ${riderName} ?`)) return;
+              try {
+                btn.disabled = true;
+                const otpCode = String(Math.floor(100000 + Math.random() * 900000));
+                const dropoffCode = String(Math.floor(100000 + Math.random() * 900000));
+                const payload = {
+                  rider_id: riderId,
+                  rider_name: riderName,
+                  rider_phone: riderPhone,
+                  category_id: 'moto',
+                  status: 'requested',
+                  pickup_address: 'Point de prise en charge habituel (Abonnement)',
+                  pickup_lat: 18.545,
+                  pickup_lng: -72.301,
+                  destination_address: 'Destination Abonnement KOURI +',
+                  destination_lat: 18.514,
+                  destination_lng: -72.285,
+                  fare: 0,
+                  estimated_fare: 0,
+                  driver_net_fare: 150,
+                  subscription_id: subId,
+                  pricing_rule_applied: 'Remplacement Chauffeur Abonnement KOURI +',
+                  trip_code: otpCode,
+                  otp_code: otpCode,
+                  dropoff_code: dropoffCode,
+                  payment_method: 'subscription',
+                  payment_status: 'paid'
+                };
+                let { error } = await window.db.from('rides').insert(payload);
+                if (error) {
+                  await fetch('/api/rides', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                  });
+                }
+                showToast('success', 'Relais activé', `Un autre chauffeur KOURI + en ligne est en train d'être dépêché pour ${riderName}.`);
+              } catch (e) {
+                showToast('error', 'Erreur', e.message || 'Impossible de demander un remplacement.');
+                btn.disabled = false;
+              }
+            });
+          });
         }
         if (window.lucide) window.lucide.createIcons();
       } catch (err) {

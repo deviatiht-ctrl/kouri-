@@ -600,6 +600,11 @@
           <div style="font-size:0.78rem; color:var(--text-muted); text-align:center; margin-top:12px;">
             Communiquez ce code de sécurité au chauffeur au moment de monter.
           </div>
+
+          <button type="button" id="btn-cancel-assigned" class="btn btn-outline btn-sm btn-block" style="margin-top:12px; border-color:rgba(239,68,68,0.45); color:var(--danger);">
+            <i data-lucide="x-circle" style="width:15px; height:15px;"></i>
+            <span>Annuler la course (Remboursement partiel 70%)</span>
+          </button>
         </div>
 
         <!-- 5. STEP: TRIP IN PROGRESS -->
@@ -1797,6 +1802,7 @@
     // Live Real-Time Driver Dispatch (100% Real Supabase — NO Demo)
     // -------------------------------------------------------------
     let activeRideId = null;
+    let activeRidePayment = null;
     let ridePollInterval = null;
     let rideRealtimeChannel = null;
     let lastKnownStatus = null;
@@ -2120,6 +2126,13 @@
         }
 
         activeRideId = newRide.id;
+        activeRidePayment = {
+          riderId,
+          method: paymentMethod,
+          status: paymentStatus,
+          paidViaWallet: Number(paidViaWallet || 0),
+          paidViaCredit: Number(paidViaCredit || 0)
+        };
         stopRideWatchers();
 
         // Watch via Realtime + 3s Polling fallback
@@ -2178,17 +2191,75 @@
       triggerRideBooking();
     });
 
-    document.getElementById('btn-cancel-search')?.addEventListener('click', async () => {
+    async function cancelActiveRideWithPartialRefund() {
+      const isHt = window.i18n?.getLang() === 'ht';
+      const prevStatus = lastKnownStatus;
+      const payInfo = activeRidePayment;
+      const cancelRideId = activeRideId;
+
       stopRideWatchers();
       stopRideSimulation();
-      const isHt = window.i18n?.getLang() === 'ht';
-      if (window.db && activeRideId) {
-        try { await window.db.from('rides').update({ status: 'cancelled_by_rider' }).eq('id', activeRideId); } catch (e) {}
+
+      if (window.db && cancelRideId) {
+        const hasPaidWallet = payInfo && payInfo.method === 'wallet' && payInfo.status === 'paid' && (payInfo.paidViaWallet > 0 || payInfo.paidViaCredit > 0);
+        try {
+          await window.db.from('rides').update({
+            status: 'cancelled_by_rider',
+            payment_status: hasPaidWallet ? 'partially_refunded' : undefined
+          }).eq('id', cancelRideId);
+        } catch (e) {}
       }
+
+      let toastTitle = isHt ? 'Demann Anile' : 'Course Annulée';
+      let toastMsg = isHt ? 'Demann kous la anile.' : 'Votre demande de course a été annulée.';
+
+      if (payInfo && payInfo.method === 'wallet' && payInfo.status === 'paid' && (payInfo.paidViaWallet > 0 || payInfo.paidViaCredit > 0)) {
+        // Partial refund policy: 80% refunded while searching, 70% refunded once driver assigned/arrived
+        const refundRate = (prevStatus === 'assigned' || prevStatus === 'arrived') ? 0.70 : 0.80;
+        const pctLabel = Math.round(refundRate * 100);
+        const feePctLabel = 100 - pctLabel;
+        const refundWallet = Math.round(payInfo.paidViaWallet * refundRate);
+        const refundCredit = Math.round(payInfo.paidViaCredit * refundRate);
+        const totalPaid = payInfo.paidViaWallet + payInfo.paidViaCredit;
+        const totalRefunded = refundWallet + refundCredit;
+        const feeRetained = Math.max(0, totalPaid - totalRefunded);
+
+        try {
+          const rfRes = await fetch('/api/payment/refund_wallet', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              user_id: payInfo.riderId,
+              paid_via_wallet: refundWallet,
+              paid_via_credit: refundCredit
+            })
+          });
+          const rfJson = await rfRes.json();
+          if (rfRes.ok && rfJson?.ok && typeof rfJson.wallet_balance === 'number') {
+            const hb = document.getElementById('rider-header-bal');
+            if (hb) hb.textContent = `${rfJson.wallet_balance.toLocaleString('fr-FR')} G`;
+            const wbSub = document.getElementById('pay-card-wallet-sub');
+            if (wbSub) wbSub.textContent = `Solde : ${rfJson.wallet_balance.toLocaleString('fr-FR')} HTG`;
+          }
+          toastTitle = isHt ? 'Ranbousman Pasyèl' : 'Remboursement Partiel';
+          toastMsg = isHt
+            ? `Kous anile : ${totalRefunded} HTG (${pctLabel}%) retounen nan bous ou, ${feeRetained} HTG (${feePctLabel}%) kenbe kòm frè anilasyon.`
+            : `Course annulée : ${totalRefunded} HTG (${pctLabel}%) remboursés, ${feeRetained} HTG (${feePctLabel}%) retenus en frais d'annulation.`;
+        } catch (_) {}
+      }
+
       activeRideId = null;
+      activeRidePayment = null;
       lastKnownStatus = null;
       showStep('step-categories', 'full');
-      showToast('info', isHt ? 'Demann Anile' : 'Demande Annulée', isHt ? 'Demann kous la anile.' : 'Votre demande de course a été annulée.');
+      showToast('info', toastTitle, toastMsg);
+    }
+
+    document.getElementById('btn-cancel-search')?.addEventListener('click', cancelActiveRideWithPartialRefund);
+    document.getElementById('btn-cancel-assigned')?.addEventListener('click', () => {
+      if (confirm('Annuler cette course ? Selon la politique KOURI +, seul un remboursement partiel de 70% sera crédité à votre portefeuille (30% retenus).')) {
+        cancelActiveRideWithPartialRefund();
+      }
     });
 
     // Share ride link

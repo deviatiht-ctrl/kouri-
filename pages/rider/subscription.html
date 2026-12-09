@@ -300,9 +300,14 @@
                 </div>
               </div>
             </div>
-            <div style="display:flex; gap:8px; align-items:center;">
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
               ${sub.driver_phone ? `<a href="tel:${sub.driver_phone}" class="btn btn-outline btn-sm"><i data-lucide="phone"></i> Appeler</a>` : ''}
+              ${!isPending ? `<a href="/pages/rider/home.html?backup_sub=${encodeURIComponent(sub.id)}" class="btn btn-primary btn-sm"><i data-lucide="refresh-cw"></i> Demander un chauffeur KOURI +</a>` : ''}
             </div>
+          </div>
+          <div style="font-size:0.75rem; color:var(--text-muted); margin-top:8px;">
+            <i data-lucide="shield-check" style="width:13px; height:13px; color:var(--success); vertical-align:middle;"></i>
+            Si votre chauffeur dédié a un problème, un autre chauffeur vérifié KOURI + peut prendre le relais immédiatement sans frais supplémentaires.
           </div>
         `
         : `
@@ -317,7 +322,7 @@
         `;
 
       container.innerHTML = `
-        <div class="card" style="border: 2px solid ${isPending ? 'var(--warning, #D97706)' : 'var(--ink)'}; box-shadow: var(--shadow-sm); background:var(--surface);">
+        <div class="card" style="border: 2px solid ${isPending ? 'var(--warning, #D97706)' : 'var(--primary)'}; box-shadow: var(--shadow-sm); background:var(--surface);">
           <div class="card-header">
             <div>
               <span class="badge ${isPending ? 'badge-warning' : 'badge-success'}" style="margin-bottom:6px;">

@@ -214,7 +214,16 @@
             </div>
           </div>
 
-          <button type="submit" id="btn-submit-rider" class="btn btn-primary btn-block btn-lg" style="margin-top: 12px;">
+          <div style="background:var(--surface-alt); border:1.5px solid var(--border); border-radius:var(--radius-md); padding:12px 14px; margin-bottom:14px;">
+            <label style="display:flex; align-items:flex-start; gap:10px; cursor:pointer; font-size:0.82rem; color:var(--text-muted); line-height:1.45;">
+              <input type="checkbox" id="rider-accept-policies" required style="width:18px; height:18px; margin-top:2px; accent-color:var(--primary); flex-shrink:0; cursor:pointer;">
+              <span>
+                J'ai lu et j'accepte les <a href="/terms.html" target="_blank" style="font-weight:700; text-decoration:underline;">Conditions d'Utilisation & Règles</a> (géolocalisation GPS, tarifs par zone, assurance +10%, remboursement partiel 80%/70% en cas d'annulation, remplacement chauffeur abonnement) ainsi que la <a href="/privacy.html" target="_blank" style="font-weight:700; text-decoration:underline;">Politique de Confidentialité</a>.
+              </span>
+            </label>
+          </div>
+
+          <button type="submit" id="btn-submit-rider" class="btn btn-primary btn-block btn-lg" style="margin-top: 8px;">
             <i data-lucide="user-plus"></i>
             <span>S'inscrire sur KOURI</span>
           </button>
@@ -449,13 +458,22 @@
 
               <div style="padding:12px 14px; background:rgba(217,119,6,0.08); border:1px solid rgba(217,119,6,0.28); border-radius:var(--radius-md); margin-bottom:14px; display:flex; gap:10px; align-items:flex-start;">
                 <i data-lucide="shield-alert" style="width:20px; height:20px; color:#D97706; flex-shrink:0; margin-top:2px;"></i>
-                <div style="font-size:0.8rem; color:#92400E; line-height:1.4;">
+                <div style="font-size:0.8rem; color:#FCD34D; line-height:1.4;">
                   <strong>Processus de validation :</strong> Votre compte est créé immédiatement afin de vous permettre de vous connecter et suivre votre dossier. L'accès pour prendre des courses sera activé dès que l'administrateur KOURI aura analysé et validé vos documents.
                 </div>
               </div>
 
-              <div id="drv-summary-box" style="background:var(--surface-alt); border:1px solid var(--border); border-radius:var(--radius-md); padding:14px; margin-bottom:16px; font-size:0.85rem;">
+              <div id="drv-summary-box" style="background:var(--surface-alt); border:1px solid var(--border); border-radius:var(--radius-md); padding:14px; margin-bottom:14px; font-size:0.85rem;">
                 <!-- Dynamically filled -->
+              </div>
+
+              <div style="background:var(--surface-alt); border:1.5px solid var(--border); border-radius:var(--radius-md); padding:12px 14px; margin-bottom:16px;">
+                <label style="display:flex; align-items:flex-start; gap:10px; cursor:pointer; font-size:0.82rem; color:var(--text-muted); line-height:1.45;">
+                  <input type="checkbox" id="driver-accept-policies" required style="width:18px; height:18px; margin-top:2px; accent-color:var(--primary); flex-shrink:0; cursor:pointer;">
+                  <span>
+                    J'ai lu et j'accepte les <a href="/terms.html" target="_blank" style="font-weight:700; text-decoration:underline;">Conditions d'Utilisation & Règles Chauffeur</a> (suivi GPS actif, codes départ/arrivée, tarifs par zone, assurance, remplacement abonnement) et la <a href="/privacy.html" target="_blank" style="font-weight:700; text-decoration:underline;">Politique de Confidentialité</a>.
+                  </span>
+                </label>
               </div>
 
               <div style="display:flex; gap:10px;">
@@ -689,6 +707,10 @@
     // Rider submit
     riderForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!document.getElementById('rider-accept-policies')?.checked) {
+        showToast('error', 'Acceptation requise', 'Veuillez lire et cocher la Politique de Confidentialité et les Conditions d\'Utilisation pour vous inscrire.');
+        return;
+      }
       const full_name = document.getElementById('rider-name').value.trim();
       const phone = document.getElementById('rider-phone').value.trim();
       const email = document.getElementById('rider-email').value.trim();
@@ -711,6 +733,10 @@
     document.getElementById('register-driver-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!validateDriverStep(1) || !validateDriverStep(2) || !validateDriverStep(3)) return;
+      if (!document.getElementById('driver-accept-policies')?.checked) {
+        showToast('error', 'Acceptation requise', 'Veuillez lire et cocher la Politique de Confidentialité et les Conditions d\'Utilisation pour soumettre votre dossier.');
+        return;
+      }
 
       const full_name = document.getElementById('drv-name').value.trim();
       const phone = document.getElementById('drv-phone').value.trim();
