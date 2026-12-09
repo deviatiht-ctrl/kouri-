@@ -76,9 +76,15 @@
   transition: all var(--transition-fast);
 }
 
-.navbar-link:hover, .navbar-link.active {
-  color: var(--accent);
-  background-color: var(--accent-subtle);
+.navbar-link:hover {
+  color: #FFFFFF;
+  background-color: rgba(252, 93, 0, 0.22);
+}
+
+.navbar-link.active {
+  color: #FFFFFF;
+  background: var(--primary);
+  box-shadow: 0 2px 10px rgba(252, 93, 0, 0.38);
 }
 
 .navbar-actions {

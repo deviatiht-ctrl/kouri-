@@ -48,8 +48,8 @@
     /* Driver Status Pill on Map */
     .driver-status-floating {
       position: absolute;
-      top: 86px;
-      left: 460px;
+      top: 88px;
+      left: 550px;
       z-index: 1000;
       background: rgba(12, 12, 12, 0.92);
       backdrop-filter: blur(14px);
@@ -63,6 +63,10 @@
       gap: 10px;
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
     }
+    .map-watermark {
+      top: 88px !important;
+      left: 20px !important;
+    }
     @media (min-width: 769px) {
       #driver-sheet {
         padding-top: 84px !important;
@@ -75,11 +79,15 @@
         right: 0;
       }
       .driver-status-floating {
-        top: 68px !important;
+        top: 66px !important;
         left: 12px !important;
         padding: 6px 12px !important;
         gap: 6px !important;
         max-width: calc(100vw - 80px) !important;
+      }
+      .map-watermark {
+        top: 112px !important;
+        left: 12px !important;
       }
       #driver-sync-badge span {
         display: none !important;
@@ -352,8 +360,8 @@
             </div>
           </div>
 
-          <div style="display:grid; grid-template-columns: 1fr 2fr; gap:8px; margin-bottom:10px;">
-            <button type="button" id="btn-report-delay" class="btn btn-outline btn-md" style="border-color:#D97706; color:#B45309;">
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:10px;">
+            <button type="button" id="btn-report-delay" class="btn btn-outline btn-md" style="border-color:#D97706; color:#FCD34D; font-size:0.82rem; padding:0 10px;">
               <i data-lucide="alert-circle"></i>
               <span>Signaler un retard</span>
             </button>
