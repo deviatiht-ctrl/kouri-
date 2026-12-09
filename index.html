@@ -17,7 +17,7 @@
   <link rel="manifest" href="/manifest.json">
   
   <!-- Favicon & PWA -->
-  <link rel="icon" type="image/svg+xml" href="/assets/img/icon.svg">
+  <link rel="icon" type="image/svg+xml" href="/assets/icons/favicon-32.png">
   
   
 
@@ -48,8 +48,15 @@
   <div id="kouri-navbar"></div>
 
   <!-- Hero Section with Interactive Map (Editorial 2-Column Layout) -->
-  <header style="padding-top: clamp(88px, 12vw, 125px); padding-bottom: clamp(40px, 6vw, 70px); background: transparent;">
+  <header style="padding-top: clamp(84px, 11vw, 118px); padding-bottom: clamp(40px, 6vw, 70px); background: transparent;">
     <div class="container">
+      <!-- Dedicated Personal Space for Brand Logo (Not in Navbar) -->
+      <div style="margin-bottom: clamp(20px, 3vw, 32px); display: flex; align-items: center;">
+        <div data-kouri-logo data-logo-height="78">
+          <img src="/assets/img/logo-white-trimmed.png" alt="KOURI +" style="height:78px; width:auto; object-fit:contain; display:block;">
+        </div>
+      </div>
+
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: clamp(32px, 5vw, 56px); align-items: center;">
         
         <!-- Left Column: Editorial Headline & Quick Booking Card -->
@@ -151,7 +158,7 @@
             <div id="hero-map">
               <!-- Watermark Logo -->
               <div class="map-watermark" data-kouri-logo data-logo-height="24">
-                <img src="/assets/logo-circle.png" alt="KOURI +" style="height:24px; width:24px; border-radius:50%; object-fit:contain; background:var(--surface); border:1px solid rgba(11,15,26,0.1);">
+                <img src="/assets/img/logo-white-trimmed.png" alt="KOURI +" style="height:24px; width:24px; border-radius:50%; object-fit:contain; background:var(--surface); border:1px solid rgba(11,15,26,0.1);">
               </div>
             </div>
 
@@ -340,8 +347,8 @@
   <footer class="site-footer">
     <div class="container">
       <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px;">
-        <div data-kouri-logo data-logo-height="32">
-          <img src="/assets/logo-circle.png" alt="KOURI +" style="height:32px; width:32px; border-radius:50%; object-fit:contain; background:var(--surface); border:1px solid rgba(11,15,26,0.1);">
+        <div data-kouri-logo data-logo-height="46">
+          <img src="/assets/img/logo-white-trimmed.png" alt="KOURI +" style="height:46px; width:auto; object-fit:contain; display:block;">
         </div>
         <div style="display: flex; gap: 20px; font-size: 0.85rem;">
           <a href="/terms.html" style="color:var(--text-muted);" data-i18n="footer_terms">Kondisyon Itilizasyon</a>

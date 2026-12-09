@@ -246,11 +246,6 @@ class NavigationBar {
             <button type="button" class="navbar-mobile-menu-btn" id="btn-navbar-menu" aria-label="Menu Principal">
               <i data-lucide="menu"></i>
             </button>
-            <div data-kouri-logo data-logo-height="34" class="navbar-brand">
-              <a href="/" style="display:flex; align-items:center; text-decoration:none;">
-                <img src="/assets/logo-circle.png" alt="KOURI +" style="height:34px; width:34px; border-radius:50%; object-fit:contain; background:#FFFFFF; border:1px solid rgba(11,15,26,0.1);">
-              </a>
-            </div>
           </div>
           <nav class="navbar-links">
             ${links}

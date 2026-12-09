@@ -6,9 +6,10 @@
  * ======================================================================
  */
 
-const DEFAULT_LOGO_URL = '/assets/logo-circle.png';
-const DEFAULT_ICON_URL = '/assets/logo-circle.png';
-const DEFAULT_CIRCLE_LOGO_URL = '/assets/logo-circle.png';
+const DEFAULT_LOGO_URL = '/assets/img/logo-white-trimmed.png';
+const DEFAULT_OFFICIAL_LOGO_URL = '/assets/img/logo-official-trimmed.png';
+const DEFAULT_ICON_URL = '/assets/icons/apple-touch-icon.png';
+const DEFAULT_CIRCLE_LOGO_URL = '/assets/icons/apple-touch-icon.png';
 
 class LogoComponent {
   constructor() {
@@ -79,35 +80,33 @@ class LogoComponent {
   }
 
   getLogoUrl() {
-    return (this.cachedSettings && this.cachedSettings.logo_url) || DEFAULT_LOGO_URL;
+    const custom = this.cachedSettings && this.cachedSettings.logo_url;
+    if (custom && !custom.includes('logo-circle.png') && !custom.includes('logo-placeholder')) {
+      return custom;
+    }
+    return DEFAULT_LOGO_URL;
   }
 
   getIconUrl() {
-    return (this.cachedSettings && this.cachedSettings.icon_url) || DEFAULT_ICON_URL;
+    const custom = this.cachedSettings && this.cachedSettings.icon_url;
+    if (custom && !custom.includes('logo-circle.png') && !custom.includes('icon-placeholder')) {
+      return custom;
+    }
+    return DEFAULT_ICON_URL;
   }
 
   renderLogoHTML(options = {}) {
-    const { variant = 'full', height = 36, className = '', linkToHome = true } = options;
-    const url = (variant === 'icon' || variant === 'circle' || variant === 'round') ? this.getIconUrl() : this.getLogoUrl();
+    const { variant = 'full', height = 36, className = '', linkToHome = true, theme = 'dark' } = options;
     const appName = (this.cachedSettings && this.cachedSettings.app_name) || 'KOURI +';
-
-    // Round circular styling with clean inner breathing room
-    const pad = Math.max(2, Math.round(height * 0.08));
-    const roundImgTag = `<span class="kouri-logo-circle ${className}" style="height:${height}px; width:${height}px; min-width:${height}px; border-radius:50%; background:#FFFFFF; display:inline-flex; align-items:center; justify-content:center; overflow:hidden; padding:${pad}px; border:1.5px solid rgba(11,15,26,0.1); box-shadow:0 1px 3px rgba(0,0,0,0.08); vertical-align:middle; box-sizing:border-box;"><img src="${url}" alt="${appName}" class="kouri-logo-img" style="width:100%; height:100%; object-fit:contain; display:block;" onerror="this.onerror=null;this.src='/assets/logo.jfif';"></span>`;
 
     let content = '';
     if (variant === 'icon' || variant === 'circle' || variant === 'round') {
-      content = roundImgTag;
+      const iconUrl = this.getIconUrl();
+      content = `<img src="${iconUrl}" alt="${appName}" class="kouri-logo-icon ${className}" style="height:${height}px; width:${height}px; border-radius:22%; object-fit:contain; background:#FFFFFF; border:1px solid rgba(255,255,255,0.18); box-shadow:0 2px 8px rgba(0,0,0,0.35); display:block;" onerror="this.onerror=null;this.src='/assets/img/logo-official-trimmed.png';">`;
     } else {
-      // Full lockup: Round circle emblem + bold 'KOURI' wordmark + '+' badge
-      content = `
-        <div style="display:inline-flex; align-items:center; gap:8px; white-space:nowrap;">
-          ${roundImgTag}
-          <span style="font-family:'Plus Jakarta Sans','Inter',sans-serif; font-size:${Math.max(16, height * 0.55)}px; font-weight:800; letter-spacing:-0.5px; color:var(--text-main, #FFFFFF); line-height:1; display:inline-flex; align-items:center; white-space:nowrap;">
-            KOURI <span style="display:inline-flex; align-items:center; justify-content:center; background:var(--primary, #FC5D00); color:#FFFFFF; width:${Math.max(16, height * 0.48)}px; height:${Math.max(16, height * 0.48)}px; border-radius:6px; font-size:${Math.max(11, height * 0.35)}px; font-weight:900; vertical-align:middle; margin-left:4px; flex-shrink:0; box-shadow:0 2px 8px rgba(252,93,0,0.45);">+</span>
-          </span>
-        </div>
-      `;
+      const logoUrl = theme === 'light' ? DEFAULT_OFFICIAL_LOGO_URL : this.getLogoUrl();
+      const imgHeight = Math.max(26, height);
+      content = `<img src="${logoUrl}" alt="${appName}" class="kouri-logo-img ${className}" style="height:${imgHeight}px; width:auto; max-width:100%; object-fit:contain; display:block;" onerror="this.onerror=null;this.src='${DEFAULT_LOGO_URL}';">`;
     }
 
     if (linkToHome) {
@@ -121,8 +120,9 @@ class LogoComponent {
     logoContainers.forEach(el => {
       const variant = el.getAttribute('data-logo-variant') || 'full';
       const height = parseInt(el.getAttribute('data-logo-height') || '36', 10);
+      const theme = el.getAttribute('data-logo-theme') || 'dark';
       const link = el.getAttribute('data-logo-link') !== 'false';
-      el.innerHTML = this.renderLogoHTML({ variant, height, linkToHome: link });
+      el.innerHTML = this.renderLogoHTML({ variant, height, linkToHome: link, theme });
     });
   }
 }

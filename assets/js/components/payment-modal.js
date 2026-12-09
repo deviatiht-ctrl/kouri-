@@ -18,7 +18,7 @@
           <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; padding-bottom:8px; border-bottom:1px solid var(--border); flex-shrink:0;">
             <div style="display:flex; align-items:center; gap:8px; min-width:0;">
               <div style="width:32px; height:32px; border-radius:50%; background:#FFFFFF; border:1.5px solid var(--border); display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0;">
-                <img id="kouri-pay-logo-img" src="/assets/logo-circle.png" alt="KOURI +" style="width:100%; height:100%; object-fit:contain; display:block;" onerror="this.onerror=null;this.src='/assets/logo.jfif';">
+                <img id="kouri-pay-logo-img" src="/assets/img/logo-white-trimmed.png" alt="KOURI +" style="width:100%; height:100%; object-fit:contain; display:block;" onerror="this.onerror=null;this.src='/assets/logo.jfif';">
               </div>
               <div style="min-width:0;">
                 <h3 style="font-size:0.95rem; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="kouri-pay-title" data-i18n="payment_inapp_title">Peman Sekirize KOURI +</h3>

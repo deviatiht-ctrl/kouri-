@@ -10,7 +10,7 @@
   const DEFAULT_LOGOS = {
     moncash: '/assets/img/moncash-logo.svg',
     natcash: '/assets/img/natcash-logo.svg',
-    wallet: '/assets/logo-circle.png'
+    wallet: '/assets/img/logo-white-trimmed.png'
   };
 
   window.getPaymentLogos = function() {

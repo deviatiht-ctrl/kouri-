@@ -268,8 +268,8 @@ class AdminNav {
 
     sidebar.innerHTML = `
       <div class="admin-sidebar-header">
-        <div data-kouri-logo data-logo-height="30">
-          <img src="/assets/logo-circle.png" alt="KOURI +" style="height:30px; width:30px; border-radius:50%; object-fit:contain; background:#FFFFFF;">
+        <div data-kouri-logo data-logo-height="42">
+          <img src="/assets/img/logo-white-trimmed.png" alt="KOURI +" style="height:30px; width:30px; border-radius:50%; object-fit:contain; background:#FFFFFF;">
         </div>
         <button type="button" class="btn btn-ghost btn-sm" id="btn-close-drawer" aria-label="Fermer le menu">
           <i data-lucide="x"></i>

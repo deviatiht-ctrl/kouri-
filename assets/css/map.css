@@ -354,13 +354,14 @@
   top: 24px;
   left: 24px;
   z-index: var(--z-map-controls);
-  opacity: 0.85;
+  opacity: 0.95;
   pointer-events: none;
-  background: rgba(12, 12, 12, 0.85);
+  background: rgba(0, 0, 0, 0.86);
   backdrop-filter: blur(12px);
-  padding: 6px 12px;
+  padding: 6px 14px;
   border-radius: var(--radius-full);
-  border: 1px solid var(--border);
+  border: 1px solid rgba(252, 93, 0, 0.4);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
   display: flex;
   align-items: center;
   gap: 6px;
