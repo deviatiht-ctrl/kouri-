@@ -415,8 +415,8 @@ export class KouriMap {
     const icon = window.L.divIcon({
       html: el,
       className: '',
-      iconSize: [32, 32],
-      iconAnchor: [16, 16]
+      iconSize: [44, 52],
+      iconAnchor: [22, 50]
     });
     this.pickupMarker = window.L.marker([lat, lng], {
       icon,
@@ -442,8 +442,8 @@ export class KouriMap {
     const icon = window.L.divIcon({
       html: el,
       className: '',
-      iconSize: [32, 32],
-      iconAnchor: [16, 16]
+      iconSize: [44, 52],
+      iconAnchor: [22, 50]
     });
     this.destMarker = window.L.marker([lat, lng], { icon, zIndexOffset: 100 }).addTo(this.map);
   }

@@ -210,44 +210,74 @@
   100% { transform: scale(2.2); opacity: 0; }
 }
 
-/* 2. Pickup Marker (Circle with accent dot) */
-.marker-pickup {
-  width: 32px;
-  height: 32px;
-  background: #000000;
-  color: #FFFFFF;
+/* 2. Pickup / Client Marker (Sleek Radar Pin with Pulsing Ring) */
+.marker-pickup-wrap {
+  position: relative;
+  width: 44px;
+  height: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.marker-pickup-pulse {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  width: 26px;
+  height: 26px;
+  margin-left: -13px;
   border-radius: 50%;
-  border: 3px solid var(--primary);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  background: rgba(252, 93, 0, 0.32);
+  animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}
+
+.marker-pickup {
+  position: relative;
+  width: 38px;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+  z-index: 2;
 }
 
 .marker-pickup svg {
-  width: 16px;
-  height: 16px;
+  width: 38px;
+  height: 44px;
 }
 
-/* 3. Destination Marker (Square) */
-.marker-destination {
-  width: 32px;
-  height: 32px;
-  background: var(--accent);
-  color: #FFFFFF;
-  border-radius: 8px;
-  border: 3px solid #FFFFFF;
-  box-shadow: 0 4px 12px rgba(252, 93, 0, 0.4);
+/* 3. Destination Marker (Sleek Checkered/Target Flag Pin) */
+.marker-destination-wrap {
+  position: relative;
+  width: 44px;
+  height: 52px;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
+  pointer-events: auto;
   cursor: pointer;
 }
 
+.marker-destination {
+  position: relative;
+  width: 38px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 6px 16px rgba(252, 93, 0, 0.48));
+  z-index: 2;
+}
+
 .marker-destination svg {
-  width: 16px;
-  height: 16px;
+  width: 38px;
+  height: 44px;
 }
 
 /* 4. Car / Vehicle Rotation Marker */
@@ -261,21 +291,21 @@
   position: absolute;
   top: -26px;
   white-space: nowrap;
-  background: #000000;
+  background: rgba(0, 0, 0, 0.92);
   color: #FFFFFF;
-  padding: 3px 8px;
+  padding: 3px 9px;
   border-radius: var(--radius-full);
   font-size: 11px;
   font-weight: 700;
-  box-shadow: 0 4px 10px rgba(11, 15, 26, 0.25);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
   pointer-events: none;
   z-index: 10;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(252, 93, 0, 0.55);
 }
 
 .marker-vehicle {
-  width: 44px;
-  height: 44px;
+  width: 46px;
+  height: 46px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -284,21 +314,37 @@
 }
 
 .marker-vehicle-inner {
-  width: 38px;
-  height: 38px;
-  background: #0A0A0A;
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(145deg, #161616, #000000);
+  color: #FC5D00;
   border-radius: 50%;
-  border: 2px solid var(--accent);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+  border: 2px solid #FC5D00;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5), 0 0 12px rgba(252, 93, 0, 0.25);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
+.marker-vehicle-inner.veh-moto {
+  border-color: #FC5D00;
+  color: #FFFFFF;
+  background: linear-gradient(145deg, #FC5D00, #B84200);
+}
+
+.marker-vehicle-inner.veh-comfort {
+  border-color: #F59E0B;
+  color: #FCD34D;
+}
+
+.marker-vehicle-inner.veh-van {
+  border-color: #FFFFFF;
+  color: #FFFFFF;
+}
+
 .marker-vehicle-inner svg {
-  width: 20px;
-  height: 20px;
-  color: var(--ink);
+  width: 21px;
+  height: 21px;
 }
 
 /* Autocomplete Search Dropdown */
@@ -351,20 +397,29 @@
 /* Map Watermark Logo */
 .map-watermark {
   position: absolute;
-  top: 24px;
-  left: 24px;
-  z-index: var(--z-map-controls);
-  opacity: 0.95;
+  top: 20px;
+  left: 20px;
+  z-index: 1000 !important;
+  opacity: 0.98;
   pointer-events: none;
-  background: rgba(0, 0, 0, 0.86);
-  backdrop-filter: blur(12px);
-  padding: 6px 14px;
+  background: rgba(0, 0, 0, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  padding: 7px 14px;
   border-radius: var(--radius-full);
-  border: 1px solid rgba(252, 93, 0, 0.4);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(252, 93, 0, 0.45);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+@media (max-width: 768px) {
+  .map-watermark {
+    top: 14px;
+    left: 14px;
+    padding: 5px 11px;
+  }
 }
 
 .map-watermark img {

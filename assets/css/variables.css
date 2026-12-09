@@ -75,7 +75,7 @@
   --z-header: 40;
   --z-drawer: 50;
   --z-modal: 60;
-  --z-toast: 100;
+  --z-toast: 10050;
 
   /* Transitions */
   --transition-fast: 150ms cubic-bezier(0.16, 1, 0.3, 1);

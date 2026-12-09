@@ -500,15 +500,24 @@ section {
 /* Toast Container */
 #toast-container {
   position: fixed;
-  top: 24px;
-  right: 24px;
-  z-index: var(--z-toast);
+  top: 92px;
+  right: 20px;
+  z-index: 10050 !important;
   display: flex;
   flex-direction: column;
   gap: 10px;
   pointer-events: none;
   max-width: 380px;
-  width: calc(100% - 48px);
+  width: calc(100% - 40px);
+}
+
+@media (max-width: 768px) {
+  #toast-container {
+    top: 72px;
+    right: 12px;
+    width: calc(100% - 24px);
+    max-width: none;
+  }
 }
 
 .toast {
