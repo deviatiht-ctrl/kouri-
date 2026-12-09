@@ -269,11 +269,11 @@
             <div class="countdown-fill" id="countdown-progress"></div>
           </div>
 
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px;">
-            <div class="badge badge-accent" style="white-space:nowrap; flex-shrink:0;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px; flex-wrap:wrap;">
+            <div class="badge badge-accent" style="white-space:nowrap;">
               <i data-lucide="zap"></i> <span data-i18n="new_ride_request">Nouvelle course !</span> (<span id="countdown-seconds">20</span>s)
             </div>
-            <div style="text-align:right; flex-shrink:0;">
+            <div style="text-align:right; margin-left:auto;">
               <div style="font-size:0.68rem; color:var(--text-muted); font-weight:700; text-transform:uppercase;">Votre gain net</div>
               <div id="req-driver-net-fare" style="font-weight:800; font-size:1.2rem; color:var(--success); white-space:nowrap;" data-money-htg="0">
                 0 HTG
@@ -414,7 +414,7 @@
             <label class="form-label" for="driver-input-dropoff-code" style="font-size:0.8rem;">
               <span>Code d'arrivée à 6 chiffres (donné par le passager à destination)</span>
             </label>
-            <input type="number" id="driver-input-dropoff-code" class="form-input" placeholder="Ex: 419827" style="font-size:1.35rem; text-align:center; letter-spacing:6px; font-weight:800; font-family:var(--font-heading);" maxlength="6">
+            <input type="text" inputmode="numeric" pattern="[0-9]*" id="driver-input-dropoff-code" class="form-input" placeholder="Ex: 419827" style="font-size:1.35rem; text-align:center; letter-spacing:6px; font-weight:800; font-family:var(--font-heading);" maxlength="6">
           </div>
 
           <!-- Offline notice banner inside card -->
@@ -1251,6 +1251,9 @@
       };
 
       if (prevPoint) updateDestDist(prevPoint.lat, prevPoint.lng);
+      else if (destDistEl && activeRideData?.distance_km) {
+        destDistEl.textContent = `À ${Number(activeRideData.distance_km).toFixed(2)} km`;
+      }
 
       if (!navigator.geolocation) {
         if (gpsStatusEl) {
@@ -1406,8 +1409,10 @@
       // Refresh driver earnings & points in header
       await loadDriverVerificationState();
 
-      // Clear map route
+      // Clear map route & pins
       routingService.clearRoute(kmap.map);
+      if (kmap.pickupMarker) { kmap.map.removeLayer(kmap.pickupMarker); kmap.pickupMarker = null; }
+      if (kmap.destMarker) { kmap.map.removeLayer(kmap.destMarker); kmap.destMarker = null; }
     });
 
     // Ready for next
