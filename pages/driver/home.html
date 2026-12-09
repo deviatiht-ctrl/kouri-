@@ -337,9 +337,12 @@
           </div>
 
           <div class="card" style="padding:14px; margin-bottom:10px;">
-            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; gap:8px;">
               <div style="font-weight:700;" id="enroute-rider-name">Passager KOURI</div>
-              <a href="tel:" class="btn btn-outline btn-sm" id="enroute-call-btn"><i data-lucide="phone"></i> <span>Appeler</span></a>
+              <div style="display:flex; gap:6px; flex-shrink:0;">
+                <button type="button" class="btn btn-outline btn-sm" id="enroute-call-btn" title="Appel vocal KOURI +"><i data-lucide="phone"></i> <span>Appeler</span></button>
+                <button type="button" class="btn btn-outline btn-sm" id="enroute-chat-btn" style="position:relative;" title="Message"><i data-lucide="message-square"></i><span id="driver-chat-badge" style="display:none; position:absolute; top:-5px; right:-5px; background:var(--primary); color:#FFF; font-size:9px; font-weight:800; min-width:16px; height:16px; border-radius:9999px; align-items:center; justify-content:center; padding:0 4px;">0</span></button>
+              </div>
             </div>
             <div style="font-size:0.85rem; color:var(--text-muted);" id="enroute-pickup-addr">
               Adresse : Point de prise en charge
@@ -471,6 +474,7 @@
   <script src="/assets/js/components/payment-modal.js"></script>
   <script src="/assets/js/auth.js"></script>
   <script src="/assets/js/whatsapp-client.js"></script>
+  <script src="/assets/js/components/ride-comm.js"></script>
   <script src="/assets/js/navbar.js"></script>
   <script src="/assets/js/offline/db.js"></script>
   <script src="/assets/js/offline/outbox.js"></script>
@@ -1026,8 +1030,6 @@
 
       const enrouteName = document.getElementById('enroute-rider-name');
       if (enrouteName) enrouteName.textContent = ride.rider_name || 'Passager KOURI';
-      const callBtn = document.getElementById('enroute-call-btn');
-      if (callBtn && ride.rider_phone) callBtn.href = `tel:${ride.rider_phone}`;
       const addrBox = document.getElementById('enroute-pickup-addr');
       if (addrBox && ride.pickup_address) addrBox.textContent = `Adresse : ${ride.pickup_address}`;
       const destBox = document.getElementById('progress-dest-addr');
@@ -1065,6 +1067,19 @@
             driver_eta_deadline: new Date(pickupDeadlineMs).toISOString()
           }).eq('id', activeRideId);
         } catch(e) {}
+      }
+
+      if (window.kouriComm && activeRideId) {
+        window.kouriComm.attachRide({
+          rideId: activeRideId,
+          role: 'driver',
+          selfName: driverName,
+          peerName: ride.rider_name || 'Passager KOURI',
+          onBadgeUpdate: (count) => {
+            const b = document.getElementById('driver-chat-badge');
+            if (b) { b.style.display = count > 0 ? 'flex' : 'none'; b.textContent = String(count); }
+          }
+        });
       }
 
       if (window.whatsappClient) {
@@ -1120,7 +1135,10 @@
           }).eq('id', activeRideId);
         } catch (e) {}
       }
-      showToast('success', 'Retard signalé', 'Vos points de discipline sont protégés pour cette course.');
+      if (window.kouriComm) {
+        await window.kouriComm.sendDelayNotice(reason);
+      }
+      showToast('success', 'Retard signalé', 'Le passager a été notifié en direct et vos points sont protégés.');
     });
 
     document.getElementById('btn-decline-ride')?.addEventListener('click', async () => {
@@ -1415,8 +1433,16 @@
       if (kmap.destMarker) { kmap.map.removeLayer(kmap.destMarker); kmap.destMarker = null; }
     });
 
+    document.getElementById('enroute-call-btn')?.addEventListener('click', () => {
+      if (window.kouriComm) window.kouriComm.startCall();
+    });
+    document.getElementById('enroute-chat-btn')?.addEventListener('click', () => {
+      if (window.kouriComm) window.kouriComm.openChat();
+    });
+
     // Ready for next
     document.getElementById('btn-driver-ready-next')?.addEventListener('click', () => {
+      if (window.kouriComm) window.kouriComm.detach();
       activeRideId = null;
       activeRideData = null;
       if (typeof kmap.clearRoute === 'function') kmap.clearRoute();

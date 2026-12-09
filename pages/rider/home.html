@@ -569,11 +569,12 @@
 
             <!-- Action buttons: Call, Chat, Share, SOS -->
             <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:8px; margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
-              <a href="tel:+50937000000" id="btn-call-driver" class="btn btn-outline btn-sm" title="Appeler">
+              <button type="button" id="btn-call-driver" class="btn btn-outline btn-sm" title="Appel vocal KOURI +">
                 <i data-lucide="phone"></i>
-              </a>
-              <button type="button" id="btn-chat-driver" class="btn btn-outline btn-sm" title="Message">
+              </button>
+              <button type="button" id="btn-chat-driver" class="btn btn-outline btn-sm" style="position:relative;" title="Message">
                 <i data-lucide="message-square"></i>
+                <span id="rider-chat-badge" style="display:none; position:absolute; top:-5px; right:-5px; background:var(--primary); color:#FFF; font-size:9px; font-weight:800; min-width:16px; height:16px; border-radius:9999px; align-items:center; justify-content:center; padding:0 4px;">0</span>
               </button>
               <button type="button" id="btn-share-ride" class="btn btn-outline btn-sm" title="Partager la course">
                 <i data-lucide="share-2"></i>
@@ -582,6 +583,11 @@
                 <i data-lucide="alert-triangle"></i>
               </button>
             </div>
+          </div>
+
+          <!-- Driver Delay Alert Banner -->
+          <div id="rider-delay-banner" style="display:none; padding:10px 12px; background:rgba(245,158,11,0.14); border:1px solid rgba(245,158,11,0.45); border-radius:var(--radius-md); margin-bottom:12px; font-size:0.82rem; color:#FCD34D;">
+            <strong>⚠️ Retard signalé par le chauffeur :</strong> <span id="rider-delay-reason-text"></span>
           </div>
 
           <!-- Offline Security Code & QR -->
@@ -827,6 +833,7 @@
   <script src="/assets/js/offline/outbox.js"></script>
   <script src="/assets/js/offline/sync.js"></script>
   <script src="/assets/js/whatsapp-client.js"></script>
+  <script src="/assets/js/components/ride-comm.js"></script>
 
   <!-- Map System Modules -->
   <script type="module">
@@ -1822,19 +1829,52 @@
       }
     }
 
+    let lastDelayReasonShown = '';
+
+    function showRiderDelayBanner(reason) {
+      if (!reason) return;
+      const banner = document.getElementById('rider-delay-banner');
+      const txt = document.getElementById('rider-delay-reason-text');
+      if (txt) txt.textContent = reason;
+      if (banner) banner.style.display = 'block';
+      if (lastDelayReasonShown !== reason) {
+        lastDelayReasonShown = reason;
+        showToast('warning', 'Retard signalé', reason);
+      }
+    }
+
     function applyRideUpdate(updated) {
-      if (!updated || updated.status === lastKnownStatus) return;
+      if (!updated) return;
+
+      if (updated.driver_delay_reported && updated.driver_delay_reason) {
+        showRiderDelayBanner(updated.driver_delay_reason);
+      }
+
+      if (updated.status === lastKnownStatus) return;
       lastKnownStatus = updated.status;
       const isHt = window.i18n?.getLang() === 'ht';
 
       if (updated.status === 'accepted') {
         if (updated.driver_id) activeRideDriverId = updated.driver_id;
-        document.getElementById('driver-name').textContent = updated.driver_name || (isHt ? 'Chofè KOURI' : 'Chauffeur KOURI');
+        const drvName = updated.driver_name || (isHt ? 'Chofè KOURI' : 'Chauffeur KOURI');
+        document.getElementById('driver-name').textContent = drvName;
         document.getElementById('driver-plate').textContent = updated.vehicle_info || 'KOURI +';
-        const callBtn = document.getElementById('btn-call-driver');
-        if (callBtn && updated.driver_phone) callBtn.href = `tel:${updated.driver_phone}`;
         document.getElementById('trip-status-text').textContent = isHt ? 'Chofè a aksepte, l ap vini' : 'Chauffeur en route';
         document.getElementById('driver-eta-label').textContent = updated.eta_label || '3 min';
+
+        if (window.kouriComm && (updated.id || activeRideId)) {
+          window.kouriComm.attachRide({
+            rideId: updated.id || activeRideId,
+            role: 'rider',
+            selfName: updated.rider_name || 'Passager KOURI',
+            peerName: drvName,
+            onBadgeUpdate: (count) => {
+              const b = document.getElementById('rider-chat-badge');
+              if (b) { b.style.display = count > 0 ? 'flex' : 'none'; b.textContent = String(count); }
+            },
+            onDelayReceived: (reason) => showRiderDelayBanner(reason)
+          });
+        }
 
         // Load real driver availability, discipline & acceptance rate (EXPERLOG D)
         if (window.db && updated.driver_id) {
@@ -1879,6 +1919,8 @@
         showToast('info', isHt ? 'Kous la Kòmanse' : 'Course Démarrée', isHt ? 'Bon vwayaj!' : 'Bonne route !');
       } else if (updated.status === 'completed') {
         stopRideWatchers();
+        if (window.kouriComm) window.kouriComm.detach();
+        lastDelayReasonShown = '';
         const fEl = document.getElementById('final-fare-label');
         if (fEl) {
           fEl.setAttribute('data-money-htg', String(updated.fare || 0));
@@ -1888,6 +1930,8 @@
         showToast('success', isHt ? 'Kous Fini!' : 'Course Terminée !', isHt ? 'Mèsi paske w te vwayaje ak KOURI +.' : 'Merci d\'avoir voyagé avec KOURI +.');
       } else if (updated.status && updated.status.startsWith('cancelled')) {
         stopRideWatchers();
+        if (window.kouriComm) window.kouriComm.detach();
+        lastDelayReasonShown = '';
         showStep('step-location', 'half');
         showToast('info', isHt ? 'Kous Anile' : 'Course Annulée', isHt ? 'Kous la anile.' : 'La course a été annulée.');
       }
@@ -2267,6 +2311,14 @@
       if (confirm('Annuler cette course ? Selon la politique KOURI +, seul un remboursement partiel de 70% sera crédité à votre portefeuille (30% retenus).')) {
         cancelActiveRideWithPartialRefund();
       }
+    });
+
+    // In-App Call & Chat (WhatsApp-style)
+    document.getElementById('btn-call-driver')?.addEventListener('click', () => {
+      if (window.kouriComm) window.kouriComm.startCall();
+    });
+    document.getElementById('btn-chat-driver')?.addEventListener('click', () => {
+      if (window.kouriComm) window.kouriComm.openChat();
     });
 
     // Share ride link
