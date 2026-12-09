@@ -1520,6 +1520,13 @@
             showStep('step-categories', 'full');
             showToast('success', 'Pass Appliqué !', 'Cette course est couverte à 100% par votre abonnement actif (0 HTG).');
           });
+
+          const urlParams = new URLSearchParams(window.location.search);
+          if (urlParams.get('backup_sub')) {
+            appliedDiscountPercent = 100;
+            selectedPaymentMethod = 'subscription';
+            showToast('info', 'Relais Chauffeur KOURI +', 'Votre abonnement couvre cette course (0 HTG). Confirmez le trajet pour appeler un chauffeur disponible.');
+          }
         }
       } catch (e) {}
     }
