@@ -349,7 +349,7 @@
         if (window.db) {
           const [subRes, drvRes] = await Promise.all([
             window.db.from('kouriplus_subscriptions').select('*').eq('status', 'pending_payment').order('created_at', { ascending: false }),
-            window.db.from('kouriplus_drivers').select('id, full_name, phone, vehicle_make, vehicle_model, license_plate').eq('verification_status', 'approved')
+            window.db.from('kouriplus_drivers').select('*').eq('verification_status', 'approved')
           ]);
           currentPendingSubs = subRes.data || [];
           approvedDrivers = drvRes.data || [];
@@ -371,7 +371,7 @@
       }
 
       const driverOpts = `<option value="">-- Attribution auto / Plus tard --</option>` + approvedDrivers.map(d =>
-        `<option value="${d.id}">${d.full_name} (${d.vehicle_make || ''} ${d.vehicle_model || ''} • ${d.license_plate || ''})</option>`
+        `<option value="${d.id}">${d.full_name} (${d.vehicle_make || ''} ${d.vehicle_model || ''} • ${d.license_plate || d.plate_number || ''})</option>`
       ).join('');
 
       tbody.innerHTML = subs.map(s => {
@@ -426,7 +426,7 @@
           updates.driver_name = drv.full_name;
           updates.driver_phone = drv.phone;
           updates.driver_vehicle = `${drv.vehicle_make || ''} ${drv.vehicle_model || ''}`.trim();
-          updates.driver_plate = drv.license_plate || '';
+          updates.driver_plate = drv.license_plate || drv.plate_number || '';
         }
         const { error } = await window.db.from('kouriplus_subscriptions').update(updates).eq('id', subId);
         if (error) throw error;
