@@ -477,7 +477,7 @@
                 </div>
               </div>
               <div style="text-align:right; flex-shrink:0;">
-                <span class="badge badge-success" style="font-size:9px; padding:2px 6px;">Unique mode</span>
+                <span class="badge badge-success" style="font-size:9px; padding:2px 6px;">Mode Unique</span>
                 <div style="font-size:0.82rem; font-weight:800; color:var(--ink); margin-top:2px;" id="rider-total-summary-label">Total : 150 HTG</div>
               </div>
             </div>
@@ -1155,7 +1155,7 @@
               <span style="display:flex; align-items:center; gap:6px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
                 <i data-lucide="car" style="width:14px; height:14px; flex-shrink:0;"></i>
                 <strong style="color:var(--ink);">Autres véhicules</strong>
-                <span>(${inactiveCats.map(c => c.name.replace('Kouri ', '').replace('Voiture ', '')).join(', ')})</span>
+                <span style="overflow:hidden; text-overflow:ellipsis;">(${inactiveCats.map(c => c.name.replace('Kouri ', '').replace('Voiture ', '')).join(', ')})</span>
               </span>
               <span style="display:inline-flex; align-items:center; gap:5px; flex-shrink:0;">
                 <span class="badge badge-warning" style="font-size:9px; padding:1px 6px;">Bientôt</span>

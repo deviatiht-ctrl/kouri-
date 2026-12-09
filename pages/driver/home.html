@@ -1419,6 +1419,10 @@
     document.getElementById('btn-driver-ready-next')?.addEventListener('click', () => {
       activeRideId = null;
       activeRideData = null;
+      if (typeof kmap.clearRoute === 'function') kmap.clearRoute();
+      routingService.clearRoute(kmap.map);
+      if (kmap.pickupMarker) { kmap.map.removeLayer(kmap.pickupMarker); kmap.pickupMarker = null; }
+      if (kmap.destMarker) { kmap.map.removeLayer(kmap.destMarker); kmap.destMarker = null; }
       showDriverPanel('driver-idle-panel', 'peek');
     });
   </script>
