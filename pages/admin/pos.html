@@ -99,9 +99,13 @@
         </div>
 
         <!-- Navigation Tabs -->
-        <div class="tabs" style="margin-bottom:20px; display:flex; gap:12px; border-bottom:1px solid var(--border); padding-bottom:8px;">
+        <div class="tabs" style="margin-bottom:20px; display:flex; gap:12px; border-bottom:1px solid var(--border); padding-bottom:8px; flex-wrap:wrap;">
           <button type="button" class="btn btn-outline btn-sm active" id="tab-btn-agents" onclick="switchPosTab('agents')">
             <i data-lucide="store"></i> Liste des Points de Vente
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" id="tab-btn-requests" onclick="switchPosTab('requests')">
+            <i data-lucide="inbox"></i> Demandes en Attente
+            <span id="pos-pending-count" class="badge" style="background:var(--primary); color:#FFF; margin-left:4px; font-size:10px; padding:2px 6px;">0</span>
           </button>
           <button type="button" class="btn btn-ghost btn-sm" id="tab-btn-history" onclick="switchPosTab('history')">
             <i data-lucide="history"></i> Historique des Recharges Cash
@@ -136,6 +140,36 @@
               <tr>
                 <td colspan="8" style="text-align:center; padding:32px; color:var(--text-muted);">
                   Chargement des Points de Vente...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Tab 3: Pending POS Requests (Subscriptions & Cash Top-ups) -->
+        <div id="tab-content-requests" class="data-table-container" style="display:none;">
+          <div class="table-toolbar">
+            <h3 class="card-title">Demandes d'Abonnements & Paiements en Point de Vente</h3>
+            <button type="button" class="btn btn-outline btn-sm" onclick="loadPosData()">
+              <i data-lucide="refresh-cw"></i> Actualiser
+            </button>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Référence</th>
+                <th>Date</th>
+                <th>Client</th>
+                <th>Forfait / Demande</th>
+                <th>Montant à Encaisser</th>
+                <th>Chauffeur Dédié</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="pos-requests-tbody">
+              <tr>
+                <td colspan="7" style="text-align:center; padding:32px; color:var(--text-muted);">
+                  Chargement des demandes en attente...
                 </td>
               </tr>
             </tbody>
@@ -248,11 +282,15 @@
   <script>
     let currentAgents = [];
     let currentRecharges = [];
+    let currentPendingSubs = [];
+    let approvedDrivers = [];
 
     function switchPosTab(tab) {
       document.getElementById('tab-btn-agents').classList.toggle('active', tab === 'agents');
+      document.getElementById('tab-btn-requests').classList.toggle('active', tab === 'requests');
       document.getElementById('tab-btn-history').classList.toggle('active', tab === 'history');
       document.getElementById('tab-content-agents').style.display = tab === 'agents' ? 'block' : 'none';
+      document.getElementById('tab-content-requests').style.display = tab === 'requests' ? 'block' : 'none';
       document.getElementById('tab-content-history').style.display = tab === 'history' ? 'block' : 'none';
     }
 
@@ -307,8 +345,110 @@
 
         renderAgentsTable(currentAgents);
         renderHistoryTable(currentRecharges);
+
+        if (window.db) {
+          const [subRes, drvRes] = await Promise.all([
+            window.db.from('kouriplus_subscriptions').select('*').eq('status', 'pending_payment').order('created_at', { ascending: false }),
+            window.db.from('kouriplus_drivers').select('id, full_name, phone, vehicle_make, vehicle_model, license_plate').eq('verification_status', 'approved')
+          ]);
+          currentPendingSubs = subRes.data || [];
+          approvedDrivers = drvRes.data || [];
+          const cntEl = document.getElementById('pos-pending-count');
+          if (cntEl) cntEl.textContent = String(currentPendingSubs.length);
+          renderPendingRequestsTable(currentPendingSubs);
+        }
       } catch (err) {
         console.error('Failed to load POS data:', err);
+      }
+    }
+
+    function renderPendingRequestsTable(subs) {
+      const tbody = document.getElementById('pos-requests-tbody');
+      if (!tbody) return;
+      if (!subs || subs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:32px; color:var(--text-muted);">Aucune demande Point de Vente en attente.</td></tr>`;
+        return;
+      }
+
+      const driverOpts = `<option value="">-- Attribution auto / Plus tard --</option>` + approvedDrivers.map(d =>
+        `<option value="${d.id}">${d.full_name} (${d.vehicle_make || ''} ${d.vehicle_model || ''} • ${d.license_plate || ''})</option>`
+      ).join('');
+
+      tbody.innerHTML = subs.map(s => {
+        const dt = new Date(s.created_at || Date.now());
+        const dateStr = dt.toLocaleDateString('fr-FR', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
+        return `
+          <tr>
+            <td data-label="Référence"><strong><code>${s.payment_reference || s.id.slice(0, 8)}</code></strong></td>
+            <td data-label="Date">${dateStr}</td>
+            <td data-label="Client">
+              <div><strong>${s.rider_name || 'Client KOURI'}</strong></div>
+              <small style="color:var(--text-muted);">${s.rider_phone || ''} ${s.rider_email ? '• ' + s.rider_email : ''}</small>
+            </td>
+            <td data-label="Forfait">
+              <div style="font-weight:700;">${s.plan_name || 'Abonnement KOURI +'}</div>
+              <small style="color:var(--text-muted);">${s.rides_total || '--'} courses • ${s.schedule_slot || 'Flexible'}</small>
+            </td>
+            <td data-label="Montant"><strong style="color:var(--accent);">${Number(s.plan_price || 0).toLocaleString('fr-FR')} HTG</strong></td>
+            <td data-label="Chauffeur">
+              <select class="form-select form-select-sm pos-sub-driver" data-sub-id="${s.id}" style="min-width:190px; font-size:0.78rem; padding:6px 8px;">
+                ${driverOpts}
+              </select>
+            </td>
+            <td data-label="Actions">
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="approvePosSubscription('${s.id}')">
+                  <i data-lucide="check"></i> Valider & Activer
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm" style="color:var(--danger);" onclick="rejectPosSubscription('${s.id}')">
+                  <i data-lucide="x"></i> Refuser
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    async function approvePosSubscription(subId) {
+      try {
+        const drvSel = document.querySelector(`.pos-sub-driver[data-sub-id="${subId}"]`);
+        const drvId = drvSel?.value || '';
+        const drv = approvedDrivers.find(d => d.id === drvId) || null;
+        const updates = {
+          status: 'active',
+          updated_at: new Date().toISOString()
+        };
+        if (drv) {
+          updates.driver_id = drv.id;
+          updates.driver_name = drv.full_name;
+          updates.driver_phone = drv.phone;
+          updates.driver_vehicle = `${drv.vehicle_make || ''} ${drv.vehicle_model || ''}`.trim();
+          updates.driver_plate = drv.license_plate || '';
+        }
+        const { error } = await window.db.from('kouriplus_subscriptions').update(updates).eq('id', subId);
+        if (error) throw error;
+        showToast('success', 'Abonnement Activé !', 'Paiement Point de Vente validé et abonnement activé pour le client.');
+        await loadPosData();
+      } catch (err) {
+        showToast('error', 'Erreur', err.message || 'Impossible de valider la demande.');
+      }
+    }
+
+    async function rejectPosSubscription(subId) {
+      if (!confirm('Refuser et annuler cette demande Point de Vente ?')) return;
+      try {
+        const { error } = await window.db.from('kouriplus_subscriptions').update({
+          status: 'cancelled',
+          updated_at: new Date().toISOString()
+        }).eq('id', subId);
+        if (error) throw error;
+        showToast('info', 'Demande Refusée', 'La demande a été annulée.');
+        await loadPosData();
+      } catch (err) {
+        showToast('error', 'Erreur', err.message || 'Impossible de refuser la demande.');
       }
     }
 
