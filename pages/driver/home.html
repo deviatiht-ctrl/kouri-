@@ -1159,16 +1159,8 @@
       showDriverPanel('driver-idle-panel', 'peek');
     });
 
-    // Driver Arrived — requires active GPS, evaluates punctuality (+5 min bonus window) and updates points
+    // Driver Arrived — evaluates punctuality (+5 min bonus window) and updates points (validated via 6-digit pickup code)
     document.getElementById('btn-driver-arrived')?.addEventListener('click', async () => {
-      const isSim = String(activeRideId || '').startsWith('sim_ride_');
-      if (!isSim) {
-        const gpsPos = await getLiveDriverPosition();
-        if (!gpsPos) {
-          showToast('error', 'GPS requis', 'Activez votre GPS / localisation pour confirmer votre arrivée sur place.');
-          return;
-        }
-      }
 
       if (pickupTimerInterval) {
         clearInterval(pickupTimerInterval);
@@ -1339,29 +1331,12 @@
       );
     }
 
-    // Complete Trip (Drop-off) — requires GPS active + proximity (<=350m) + 6-digit arrival code
+    // Complete Trip (Drop-off) — validated via 6-digit arrival code (GPS is tracked in background when available, never blocks completion)
     document.getElementById('btn-driver-complete')?.addEventListener('click', async () => {
       const isSim = String(activeRideId || '').startsWith('sim_ride_');
       const dropoffInput = document.getElementById('driver-input-dropoff-code')?.value.trim() || '';
 
       if (!isSim) {
-        const gpsPos = await getLiveDriverPosition();
-        if (!gpsPos) {
-          showToast('error', 'GPS requis', 'Impossible de valider : activez votre GPS pour vérifier votre arrivée à destination.');
-          return;
-        }
-
-        const dLat = Number(activeRideData?.destination_lat);
-        const dLng = Number(activeRideData?.destination_lng);
-        if (Number.isFinite(dLat) && Number.isFinite(dLng) && dLat !== 0) {
-          const distToDestKm = haversineKm(gpsPos.lat, gpsPos.lng, dLat, dLng);
-          if (distToDestKm > 0.35) {
-            const distLabel = distToDestKm < 1 ? `${Math.round(distToDestKm * 1000)} m` : `${distToDestKm.toFixed(2)} km`;
-            showToast('error', 'Trop loin de la destination', `Vous êtes encore à ${distLabel} de la destination. Rapprochez-vous à moins de 350 m pour terminer.`);
-            return;
-          }
-        }
-
         const expectedCode = String(expectedDropoffCode || activeRideData?.dropoff_code || '').trim();
         if (expectedCode && dropoffInput !== expectedCode) {
           showToast('error', 'Code d\'arrivée incorrect', 'Demandez le code d\'arrivée à 6 chiffres affiché sur l\'écran du passager.');
